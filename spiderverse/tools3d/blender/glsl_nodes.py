@@ -309,10 +309,12 @@ TWO_BY_TWO = {'min': 'MINIMUM', 'max': 'MAXIMUM', 'pow': 'POWER', 'mod': 'FLOORE
 
 class Library:
     """The shared GLSL functions, and the node groups made of them so far. `outside` gives values from the scene:
-    name -> function(graph) that returns a Value."""
-    def __init__(self, source, outside, prefix='Comic · '):
+    name -> function(graph) that returns a Value. `native` gives functions that Blender has a node for:
+    name -> function(graph, values) that returns a Value."""
+    def __init__(self, source, outside, native, prefix='Comic · '):
         self.functions = read_functions(source)
         self.outside = outside
+        self.native = native
         self.prefix = prefix
         self.groups = {}
 
@@ -541,6 +543,8 @@ class Writer:
             return self.call('length', [self.operate('-', *given)])
         if name == 'normalize':
             return self.operate('/', given[0], self.call('length', given))
+        if name in self.library.native:
+            return self.library.native[name](g, given)
         if name not in self.library.functions:
             raise Unsupported(f'{name}() needs the finished picture around the spot')
         return self.call_own(name, given)

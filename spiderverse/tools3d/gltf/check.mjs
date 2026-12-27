@@ -23,6 +23,7 @@ function measure(meshes) {
       if (!corners.every(corner => [corner.x, corner.y, corner.z].every(Number.isFinite))) throw new Error('a corner is not a number');
       triangles++;
       volume += corners[0].dot(normal.crossVectors(corners[1], corners[2])) / 6;
+      if (!normals) continue;
       const face = corners[1].clone().sub(corners[0]).cross(corners[2].clone().sub(corners[0]));
       if (face.length() < 1e-10) continue;
       sum.set(0, 0, 0);
@@ -51,8 +52,8 @@ for (const file of files) {
     const shape = measure(meshes.filter(mesh => mesh.material.name !== LINE)), line = measure(meshes.filter(mesh => mesh.material.name === LINE));
     if (!(shape.volume > 0)) problems.push(`${level}: the shape is inside out`);
     if (!(line.volume < 0)) problems.push(`${level}: the ink line is not turned inward`);
-    for (const [part, { agreeing }] of [['shape', shape], ['line', line]])
-      if (agreeing < LEAST_AGREEING) problems.push(`${level}: only ${(agreeing * 100).toFixed(1)}% of the normals of the ${part} fit`);
+    if (!(shape.agreeing >= LEAST_AGREEING)) problems.push(`${level}: only ${(shape.agreeing * 100).toFixed(1)}% of the normals fit`);
+    if (!meshes.some(mesh => mesh.material.name === LINE && mesh.material.isMeshBasicMaterial)) problems.push(`${level}: light would change the ink line`);
     if (meshes.some(mesh => mesh.material.side !== THREE.FrontSide)) problems.push(`${level}: a two-sided material hides the shape behind its line`);
     levels.push({ size: shape.bounds.getSize(new THREE.Vector3()).toArray(), foot: shape.bounds.min.y, count: `${shape.triangles}+${line.triangles}` });
   }

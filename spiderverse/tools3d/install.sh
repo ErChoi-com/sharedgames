@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Installs the free 3D programs into tools3d/.local. Safe to run again: it only fetches what is missing or changed.
 #   1. A Python 3.13 environment with the pinned, checksummed packages of requirements.txt (Blender, build123d, ...).
-#   2. OpenSCAD, POV-Ray, Assimp and Mesa from Ubuntu's signed archive, unpacked into .local. Nothing
+#   2. OpenSCAD, POV-Ray and Mesa from Ubuntu's signed archive, unpacked into .local. Nothing
 #      is installed in the system; `apt-get` is only used to fetch the packages and the libraries this machine lacks.
-#   3. The Node tools: these are devDependencies of the project, so `npm install` in the project brings them.
+#   3. The Node tools are devDependencies of the project: `npm install` in the project brings them.
 # Needs: Linux x86-64 with glibc 2.35 or newer, Python 3.13 (or `uv`, which can fetch it), about 3 GB of disk.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 local_dir="$here/.local"
 venv="$local_dir/venv"
-programs=(openscad povray assimp-utils)
+programs=(openscad povray)
 # Mesa draws on the processor, so Blender's EEVEE also works on a machine without a graphics card or screen.
 graphics=(libegl1 libegl-mesa0 libopengl0 libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1)
 least_free_kb=$((8 * 1024 * 1024))   # 3 GB to install, 5 GB to leave free
@@ -44,7 +44,7 @@ unpack() {
 }
 
 if command -v apt-get >/dev/null; then
-  say "OpenSCAD, POV-Ray and Assimp into $local_dir/programs"
+  say "OpenSCAD and POV-Ray into $local_dir/programs"
   unpack "$local_dir/programs" "${programs[@]}"
   # Apart from the programs: their Qt would clash with the one inside MeshLab.
   say "Mesa into $local_dir/graphics"

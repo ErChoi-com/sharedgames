@@ -17,7 +17,7 @@ import bpy
 from mathutils import Vector
 
 from common import add_outline, from_hex, import_model, one_clean_mesh, paint, shade, start_empty
-from glsl_nodes import Graph, Library, Unsupported, Value, Writer
+from glsl_nodes import Graph, Library, Unsupported, Value, Writer, read_functions
 
 PAGE_HEIGHT = 800                # design units, as in src/main.js
 METRE = 1.2                      # the page's view of one metre at one metre away, in page heights
@@ -27,8 +27,19 @@ READS_PICTURE = re.compile(r'\b(inkAt|shapeAt|lineAt|outlineAt|overshootAt|textu
 DRAWS_LINE = {'ink', 'ownLine', 'pencil', 'scratch', 'sketch', 'dashes', 'neonLine', 'outline'}   # done by the ink outline and Freestyle instead
 LINE_TINTS = ('near_', 'lead', 'ink', 'tube', 'bare')
 MOOD = {'uMoodDeep': (0.10, 0.20, 0.42), 'uMoodLight': (0.98, 0.55, 0.62)}
-MARKS = {'light': 'Light', 'tone': 'Tone', 'base': 'Base', 'far': 'Far', 'figure': 'Figure', 'normal': 'Normal', 'nook': 'Nook', 'px': 'Page', 'at': 'Place'}
-VECTORS = {'Base': 3, 'Normal': 2, 'Page': 2, 'Place': 2}
+# The web page looks at 25 strokes for every spot. As nodes that is thousands of them, which takes minutes to prepare,
+# so in Blender the strokes are stretched cells: the same settings and results, a slightly simpler stroke.
+SIMPLER = """
+vec3 strokes(vec2 p, float size, float long_, float angle, float grain) {
+  float a = angle + (noise(p / (size * 6.0)) - 0.5) * 1.6 * grain;
+  vec2 d = turn(p, -a) / vec2(size * long_, size);
+  vec3 c = cells(d);
+  return vec3(c.z, falling(0.0, 0.25, c.y), noise(vec2(d.x * 1.3 + c.z * 30.0, d.y * 13.0)));
+}
+"""
+MARKS = {'light': 'Light', 'tone': 'Tone', 'base': 'Base', 'far': 'Far', 'figure': 'Figure', 'normal': 'Normal', 'nook': 'Nook', 'px': 'Page', 'at': 'Place',
+         'lit': 'Lamp light', 'shine': 'Shine'}
+VECTORS = {'Base': 3, 'Lamp light': 3, 'Normal': 2, 'Page': 2, 'Place': 2}
 COMIC_LIGHT = Vector((-0.55, -0.62, 0.62)).normalized()      # towards the sun
 
 
@@ -50,9 +61,22 @@ def drawing_number(graph):
     return Value([graph.math('FLOOR', graph.div(scene_value(graph, 'frame_current').outputs['Fac'], float(DRAWN_ON)))])
 
 
+def random_number(graph, given):
+    """hash(): Blender's own random numbers. Other numbers than on the web page, just as random, and a sixth of the nodes."""
+    key = ('hash', *(part if isinstance(part, float) else (part.node.name, part.identifier) for part in given[0].parts))
+    if key not in graph.known:
+        place, noise = graph.node('ShaderNodeCombineXYZ'), graph.node('ShaderNodeTexWhiteNoise', noise_dimensions='2D')
+        for part, socket in zip(given[0].parts, place.inputs):
+            graph.link(part, socket)
+        graph.tree.links.new(place.outputs[0], noise.inputs['Vector'])
+        graph.known[key] = noise.outputs['Value']
+    return Value([graph.known[key]])
+
+
 OUTSIDE = {
     'uPixel': lambda graph: Value([1.0]), 'uDots': lambda graph: Value([1.0]), 'uHatch': lambda graph: Value([1.0]),
     'uLines': lambda graph: Value([1.0]), 'PI': lambda graph: Value([math.pi]), 'uCenter': lambda graph: Value([0.5, 0.5]),
+    'm.sky': lambda graph: Value([0.0]),       # Blender's sky is the world, and has no material
     'uSize': page_size, 'uStep': drawing_number,
     **{name: (lambda graph, color=color: Value(color)) for name, color in MOOD.items()},
 }
@@ -105,24 +129,21 @@ class Tree:
         return node
 
 
-def printed(graph, value):
+def curved(made, socket, power):
+    node = made.graph.node('ShaderNodeGamma')
+    made.tree.links.new(socket, node.inputs['Color'])
+    node.inputs['Gamma'].default_value = power
+    return node.outputs[0]
+
+
+def printed(made, socket):
     """Blender's light values -> the page's colour values, in which src/shaders works."""
-    parts = []
-    for c in value.parts:
-        c = graph.math('MAXIMUM', c, 0.0)
-        curve = graph.sub(graph.mul(1.055, graph.math('POWER', c, 1 / 2.4)), 0.055)
-        parts.append(graph.mix(curve, graph.mul(c, 12.92), graph.math('LESS_THAN', c, 0.0031308)))
-    return Value(parts)
+    return made.split(curved(made, socket, 1 / 2.2))
 
 
-def lit(graph, value):
+def lit(made, value):
     """The way back."""
-    parts = []
-    for c in value.parts:
-        c = graph.math('MAXIMUM', c, 0.0)
-        curve = graph.math('POWER', graph.div(graph.add(c, 0.055), 1.055), 2.4)
-        parts.append(graph.mix(curve, graph.div(c, 12.92), graph.math('LESS_THAN', c, 0.04045)))
-    return Value(parts)
+    return curved(made, made.join(value), 2.2)
 
 
 def readable(name):
@@ -147,13 +168,22 @@ def mark_group():
     gray = g.node('ShaderNodeRGBToBW')
     tree.links.new(seen.outputs[0], gray.inputs[0])
     strength = g.math('MINIMUM', gray.outputs[0], 1.0)
+    # Lamps of another colour than white show as the coloured part of the light.
+    red, green, blue = made.split(seen.outputs[0]).parts
+    pale = g.math('MINIMUM', red, g.math('MINIMUM', green, blue))
+    lamps = Value([g.sub(part, pale) for part in (red, green, blue)])
+    gloss = g.node('ShaderNodeBsdfAnisotropic')
+    gloss.inputs['Roughness'].default_value = 0.35
+    mirrored, bright = g.node('ShaderNodeShaderToRGB'), g.node('ShaderNodeRGBToBW')
+    tree.links.new(gloss.outputs[0], mirrored.inputs[0])
+    tree.links.new(mirrored.outputs[0], bright.inputs[0])
     place = g.node('ShaderNodeNewGeometry')
     to_sun = made.split(scene_value(g, 'comic_sun').outputs['Vector'])
     facing = Writer(None, g, {}).dot(made.split(place.outputs['Normal']), to_sun)
     away = g.math('MINIMUM', g.add(g.mul(facing, 0.5), 0.5), 0.26)
     shaded = g.mix(away, g.add(g.mul(strength, 0.5), 0.5), g.at_least(strength, 0.04))
     light = g.mix(shaded, 2.0, g.at_least(made.given('Glow'), 0.5))
-    base = printed(g, made.split(made.given('Color')))
+    base = printed(made, made.given('Color'))
     camera = g.node('ShaderNodeCameraData')
     depth, focus = camera.outputs['View Z Depth'], made.given('Focus')
     far = g.smooth(g.mul(focus, 1.5), g.mul(focus, 7.0), depth)
@@ -179,7 +209,8 @@ def mark_group():
     tone = g.math('ADD', g.add(g.mul(g.math('MINIMUM', light, 1.0), 0.6), g.mul(Writer(None, g, {}).dot(base, Value([0.299, 0.587, 0.114])), 0.45)),
                   g.mul(g.at_least(light, 1.9), 0.3), clamp=True)
     return made.finish({'Light': light, 'Tone': tone, 'Base': made.join(base), 'Far': far, 'Figure': figure, 'Nook': nook,
-                        'Normal': made.join(made.split(turned.outputs[0], 2)), 'Page': made.join(page), 'Place': made.join(placed)})
+                        'Normal': made.join(made.split(turned.outputs[0], 2)), 'Page': made.join(page), 'Place': made.join(placed),
+                        'Lamp light': made.join(lamps), 'Shine': g.math('MINIMUM', bright.outputs[0], 1.0)})
 
 
 def mark_names(made, code, panel):
@@ -214,15 +245,15 @@ def layer_group(name, layer, library):
             made.socket(f'{readable(tint)} color', 'Color', (*from_hex(usual), 1))
         names = mark_names(made, code, made.panel('From Comic Mark'))
         g = made.graph
-        before = printed(g, made.split(made.given('Color')))
+        before = printed(made, made.given('Color'))
         names['color'] = before
         names |= {param: Value([made.given(readable(param))]) for param in layer['params']}
-        names |= {tint: printed(g, made.split(made.given(f'{readable(tint)} color'))) for tint in layer.get('tints') or {}}
+        names |= {tint: printed(made, made.given(f'{readable(tint)} color')) for tint in layer.get('tints') or {}}
         writer = Writer(library, g, names)
         writer.run(code)
         after = [g.mix(a, b, made.given('Strength')) for a, b in zip(before.parts, writer.names['color'].parts)]
         made.socket('Color', 'Color', out=True)
-        return made.finish({'Color': made.join(lit(g, Value(after)))})
+        return made.finish({'Color': lit(made, Value(after))})
     except Unsupported:
         bpy.data.node_groups.remove(made.tree)
         raise
@@ -234,7 +265,11 @@ def place_group(name, code, library):
     made.socket('Strength', value=1.0, low=0.0, high=1.0)
     names = mark_names(made, code, None)
     made.socket('Strength', out=True)
-    where = Writer(library, made.graph, names).run(f'return {code};')
+    try:
+        where = Writer(library, made.graph, names).run(f'return {code};')
+    except Unsupported:
+        bpy.data.node_groups.remove(made.tree)
+        raise
     return made.finish({'Strength': made.graph.mul(made.given('Strength'), where.parts[0])})
 
 
@@ -242,7 +277,8 @@ class Looks:
     """Makes the looks, sharing one group per layer."""
     def __init__(self, settings):
         self.settings = settings
-        self.library = Library(settings['functions'], OUTSIDE)
+        self.library = Library(settings['functions'], OUTSIDE, {'hash': random_number})
+        self.library.functions |= read_functions(SIMPLER)
         self.mark = mark_group()
         self.groups, self.places, self.refused = {}, {}, {}
 
@@ -277,6 +313,7 @@ class Looks:
         for item in look['layers']:
             try:
                 group = self.layer(item['layer'])
+                place = None if item['where'] == 'all' else self.place(item['where'])
             except Unsupported as reason:
                 if item['layer'] not in DRAWS_LINE:
                     left_out.append(f'{item["layer"]}: {reason}')
@@ -293,8 +330,8 @@ class Looks:
                 if socket in node.inputs:
                     links.new(mark.outputs[socket], node.inputs[socket])
             node.inputs['Strength'].default_value = item['strength']
-            if item['where'] != 'all':
-                where = made.use(self.place(item['where']), Strength=item['strength'])
+            if place:
+                where = made.use(place, Strength=item['strength'])
                 where.label, where.location = f'only: {item["where"]}', (column * 260, 260)
                 for socket in MARKS.values():
                     if socket in where.inputs:

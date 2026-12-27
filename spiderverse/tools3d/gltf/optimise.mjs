@@ -3,22 +3,36 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { Logger, NodeIO } from '@gltf-transform/core';
-import { KHRMaterialsEmissiveStrength, KHRMeshQuantization } from '@gltf-transform/extensions';
+import { KHRMaterialsEmissiveStrength, KHRMaterialsUnlit, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { dedup, prune, quantize, reorder, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import validator from 'gltf-validator';
 
+const LINE = 'ink-line';       // the outline's material, named in blender/common.py
 const [out, ...files] = process.argv.slice(2);
 if (!out || !files.length) throw new Error('usage: node optimise.mjs <folder out> <file.glb> ...');
 await MeshoptEncoder.ready;
 await mkdir(out, { recursive: true });
-const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExtensions([KHRMaterialsEmissiveStrength, KHRMeshQuantization]);
+const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExtensions([KHRMaterialsEmissiveStrength, KHRMaterialsUnlit, KHRMeshQuantization]);
+
+/** Ink is black whatever the light, so its hull needs no normals. */
+function flattenLines(model) {
+  const unlit = model.createExtension(KHRMaterialsUnlit).createUnlit();
+  for (const mesh of model.getRoot().listMeshes()) {
+    for (const part of mesh.listPrimitives()) {
+      if (part.getMaterial()?.getName() !== LINE) continue;
+      part.getMaterial().setExtension('KHR_materials_unlit', unlit);
+      part.setAttribute('NORMAL', null);
+    }
+  }
+}
 
 for (const file of files) {
   const model = await io.read(file);
   // `near` must be the scene that simple viewers show.
   const near = model.getRoot().listScenes().find(scene => scene.getName() === 'near');
   if (near) model.getRoot().setDefaultScene(near);
+  flattenLines(model);
   await model.transform(
     dedup({ keepUniqueNames: true }), weld(),     // inks keep their names, also where two have the same colour
     reorder({ encoder: MeshoptEncoder, target: 'performance' }),       // meshoptimizer: fewer vertices drawn twice

@@ -34,8 +34,8 @@ def pieces(shape):
         while todo:
             face = todo.pop()
             part.append(face)
-            for edge in face.edges:
-                for other in edge.link_faces:
+            for vert in face.verts:          # also parts that only touch in a corner: a bevel there changes both
+                for other in vert.link_faces:
                     if other in left:
                         left.remove(other)
                         todo.append(other)

@@ -19,6 +19,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/navy>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-16, -0.1, -4.5), (-16, -0.1, 4.5), (-16, 0, -4.5), (-16, 0, 4.5), (16, -0.1, -4.5), (16, -0.1, 4.5), (16, 0, -4.5), (16, 0, 4.5)]
             uniform token subdivisionScheme = "none"
         }
@@ -31,6 +34,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/steel>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-16, -0.1, 4.4), (-16, -0.1, 19.4), (-16, 0.15, 4.4), (-16, 0.15, 19.4), (16, -0.1, 4.4), (16, -0.1, 19.4), (16, 0.15, 4.4), (16, 0.15, 19.4)]
             uniform token subdivisionScheme = "none"
         }
@@ -43,6 +49,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-15, -0.005, -0.09), (-15, -0.005, 0.09), (-15, 0.015, -0.09), (-15, 0.015, 0.09), (-13, -0.005, -0.09), (-13, -0.005, 0.09), (-13, 0.015, -0.09), (-13, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -55,6 +64,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-11, -0.005, -0.09), (-11, -0.005, 0.09), (-11, 0.015, -0.09), (-11, 0.015, 0.09), (-9, -0.005, -0.09), (-9, -0.005, 0.09), (-9, 0.015, -0.09), (-9, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -67,6 +79,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-7, -0.005, -0.09), (-7, -0.005, 0.09), (-7, 0.015, -0.09), (-7, 0.015, 0.09), (-5, -0.005, -0.09), (-5, -0.005, 0.09), (-5, 0.015, -0.09), (-5, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -79,6 +94,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(-3, -0.005, -0.09), (-3, -0.005, 0.09), (-3, 0.015, -0.09), (-3, 0.015, 0.09), (-1, -0.005, -0.09), (-1, -0.005, 0.09), (-1, 0.015, -0.09), (-1, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -91,6 +109,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(1, -0.005, -0.09), (1, -0.005, 0.09), (1, 0.015, -0.09), (1, 0.015, 0.09), (3, -0.005, -0.09), (3, -0.005, 0.09), (3, 0.015, -0.09), (3, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -103,6 +124,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(5, -0.005, -0.09), (5, -0.005, 0.09), (5, 0.015, -0.09), (5, 0.015, 0.09), (7, -0.005, -0.09), (7, -0.005, 0.09), (7, 0.015, -0.09), (7, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -115,6 +139,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(9, -0.005, -0.09), (9, -0.005, 0.09), (9, 0.015, -0.09), (9, 0.015, 0.09), (11, -0.005, -0.09), (11, -0.005, 0.09), (11, 0.015, -0.09), (11, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -127,6 +154,9 @@ def Xform "city_block" (
             int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
             int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
             rel material:binding = </city_block/Looks/paper>
+            normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                interpolation = "uniform"
+            )
             point3f[] points = [(13, -0.005, -0.09), (13, -0.005, 0.09), (13, 0.015, -0.09), (13, 0.015, 0.09), (15, -0.005, -0.09), (15, -0.005, 0.09), (15, 0.015, -0.09), (15, 0.015, 0.09)]
             uniform token subdivisionScheme = "none"
         }
@@ -253,6 +283,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/brick>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-14.5, 0.075, 8.75), (-14.5, 0.075, 19.25), (-14.5, 15.075, 8.75), (-14.5, 15.075, 19.25), (-3.5, 0.075, 8.75), (-3.5, 0.075, 19.25), (-3.5, 15.075, 8.75), (-3.5, 15.075, 19.25)]
                 uniform token subdivisionScheme = "none"
             }
@@ -265,6 +298,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/plum>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-14.75, 14.95, 8.5), (-14.75, 14.95, 19.5), (-14.75, 15.15, 8.5), (-14.75, 15.15, 19.5), (-3.25, 14.95, 8.5), (-3.25, 14.95, 19.5), (-3.25, 15.15, 8.5), (-3.25, 15.15, 19.5)]
                 uniform token subdivisionScheme = "none"
             }
@@ -277,6 +313,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampYellow>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.45, 1.15, 8.69), (-13.45, 1.15, 8.81), (-13.45, 2.65, 8.69), (-13.45, 2.65, 8.81), (-12.55, 1.15, 8.69), (-12.55, 1.15, 8.81), (-12.55, 2.65, 8.69), (-12.55, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -289,6 +328,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.575, 1.015, 8.54), (-13.575, 1.015, 8.84), (-13.575, 1.145, 8.54), (-13.575, 1.145, 8.84), (-12.425, 1.015, 8.54), (-12.425, 1.015, 8.84), (-12.425, 1.145, 8.54), (-12.425, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -301,6 +343,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.45, 1.15, 8.69), (-11.45, 1.15, 8.81), (-11.45, 2.65, 8.69), (-11.45, 2.65, 8.81), (-10.55, 1.15, 8.69), (-10.55, 1.15, 8.81), (-10.55, 2.65, 8.69), (-10.55, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -313,6 +358,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.575, 1.015, 8.54), (-11.575, 1.015, 8.84), (-11.575, 1.145, 8.54), (-11.575, 1.145, 8.84), (-10.425, 1.015, 8.54), (-10.425, 1.015, 8.84), (-10.425, 1.145, 8.54), (-10.425, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -325,6 +373,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.45, 1.15, 8.69), (-9.45, 1.15, 8.81), (-9.45, 2.65, 8.69), (-9.45, 2.65, 8.81), (-8.55, 1.15, 8.69), (-8.55, 1.15, 8.81), (-8.55, 2.65, 8.69), (-8.55, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -337,6 +388,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.575, 1.015, 8.54), (-9.575, 1.015, 8.84), (-9.575, 1.145, 8.54), (-9.575, 1.145, 8.84), (-8.425, 1.015, 8.54), (-8.425, 1.015, 8.84), (-8.425, 1.145, 8.54), (-8.425, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -349,6 +403,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.45, 1.15, 8.69), (-7.45, 1.15, 8.81), (-7.45, 2.65, 8.69), (-7.45, 2.65, 8.81), (-6.55, 1.15, 8.69), (-6.55, 1.15, 8.81), (-6.55, 2.65, 8.69), (-6.55, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -361,6 +418,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.575, 1.015, 8.54), (-7.575, 1.015, 8.84), (-7.575, 1.145, 8.54), (-7.575, 1.145, 8.84), (-6.425, 1.015, 8.54), (-6.425, 1.015, 8.84), (-6.425, 1.145, 8.54), (-6.425, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -373,6 +433,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.45, 1.15, 8.69), (-5.45, 1.15, 8.81), (-5.45, 2.65, 8.69), (-5.45, 2.65, 8.81), (-4.55, 1.15, 8.69), (-4.55, 1.15, 8.81), (-4.55, 2.65, 8.69), (-4.55, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -385,6 +448,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.575, 1.015, 8.54), (-5.575, 1.015, 8.84), (-5.575, 1.145, 8.54), (-5.575, 1.145, 8.84), (-4.425, 1.015, 8.54), (-4.425, 1.015, 8.84), (-4.425, 1.145, 8.54), (-4.425, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -397,6 +463,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.45, 4.15, 8.69), (-13.45, 4.15, 8.81), (-13.45, 5.65, 8.69), (-13.45, 5.65, 8.81), (-12.55, 4.15, 8.69), (-12.55, 4.15, 8.81), (-12.55, 5.65, 8.69), (-12.55, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -409,6 +478,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.575, 4.015, 8.54), (-13.575, 4.015, 8.84), (-13.575, 4.145, 8.54), (-13.575, 4.145, 8.84), (-12.425, 4.015, 8.54), (-12.425, 4.015, 8.84), (-12.425, 4.145, 8.54), (-12.425, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -421,6 +493,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.45, 4.15, 8.69), (-11.45, 4.15, 8.81), (-11.45, 5.65, 8.69), (-11.45, 5.65, 8.81), (-10.55, 4.15, 8.69), (-10.55, 4.15, 8.81), (-10.55, 5.65, 8.69), (-10.55, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -433,6 +508,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.575, 4.015, 8.54), (-11.575, 4.015, 8.84), (-11.575, 4.145, 8.54), (-11.575, 4.145, 8.84), (-10.425, 4.015, 8.54), (-10.425, 4.015, 8.84), (-10.425, 4.145, 8.54), (-10.425, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -445,6 +523,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampYellow>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.45, 4.15, 8.69), (-9.45, 4.15, 8.81), (-9.45, 5.65, 8.69), (-9.45, 5.65, 8.81), (-8.55, 4.15, 8.69), (-8.55, 4.15, 8.81), (-8.55, 5.65, 8.69), (-8.55, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -457,6 +538,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.575, 4.015, 8.54), (-9.575, 4.015, 8.84), (-9.575, 4.145, 8.54), (-9.575, 4.145, 8.84), (-8.425, 4.015, 8.54), (-8.425, 4.015, 8.84), (-8.425, 4.145, 8.54), (-8.425, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -469,6 +553,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.45, 4.15, 8.69), (-7.45, 4.15, 8.81), (-7.45, 5.65, 8.69), (-7.45, 5.65, 8.81), (-6.55, 4.15, 8.69), (-6.55, 4.15, 8.81), (-6.55, 5.65, 8.69), (-6.55, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -481,6 +568,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.575, 4.015, 8.54), (-7.575, 4.015, 8.84), (-7.575, 4.145, 8.54), (-7.575, 4.145, 8.84), (-6.425, 4.015, 8.54), (-6.425, 4.015, 8.84), (-6.425, 4.145, 8.54), (-6.425, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -493,6 +583,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.45, 4.15, 8.69), (-5.45, 4.15, 8.81), (-5.45, 5.65, 8.69), (-5.45, 5.65, 8.81), (-4.55, 4.15, 8.69), (-4.55, 4.15, 8.81), (-4.55, 5.65, 8.69), (-4.55, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -505,6 +598,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.575, 4.015, 8.54), (-5.575, 4.015, 8.84), (-5.575, 4.145, 8.54), (-5.575, 4.145, 8.84), (-4.425, 4.015, 8.54), (-4.425, 4.015, 8.84), (-4.425, 4.145, 8.54), (-4.425, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -517,6 +613,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.45, 7.15, 8.69), (-13.45, 7.15, 8.81), (-13.45, 8.65, 8.69), (-13.45, 8.65, 8.81), (-12.55, 7.15, 8.69), (-12.55, 7.15, 8.81), (-12.55, 8.65, 8.69), (-12.55, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -529,6 +628,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.575, 7.015, 8.54), (-13.575, 7.015, 8.84), (-13.575, 7.145, 8.54), (-13.575, 7.145, 8.84), (-12.425, 7.015, 8.54), (-12.425, 7.015, 8.84), (-12.425, 7.145, 8.54), (-12.425, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -541,6 +643,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.45, 7.15, 8.69), (-11.45, 7.15, 8.81), (-11.45, 8.65, 8.69), (-11.45, 8.65, 8.81), (-10.55, 7.15, 8.69), (-10.55, 7.15, 8.81), (-10.55, 8.65, 8.69), (-10.55, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -553,6 +658,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.575, 7.015, 8.54), (-11.575, 7.015, 8.84), (-11.575, 7.145, 8.54), (-11.575, 7.145, 8.84), (-10.425, 7.015, 8.54), (-10.425, 7.015, 8.84), (-10.425, 7.145, 8.54), (-10.425, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -565,6 +673,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.45, 7.15, 8.69), (-9.45, 7.15, 8.81), (-9.45, 8.65, 8.69), (-9.45, 8.65, 8.81), (-8.55, 7.15, 8.69), (-8.55, 7.15, 8.81), (-8.55, 8.65, 8.69), (-8.55, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -577,6 +688,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.575, 7.015, 8.54), (-9.575, 7.015, 8.84), (-9.575, 7.145, 8.54), (-9.575, 7.145, 8.84), (-8.425, 7.015, 8.54), (-8.425, 7.015, 8.84), (-8.425, 7.145, 8.54), (-8.425, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -589,6 +703,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.45, 7.15, 8.69), (-7.45, 7.15, 8.81), (-7.45, 8.65, 8.69), (-7.45, 8.65, 8.81), (-6.55, 7.15, 8.69), (-6.55, 7.15, 8.81), (-6.55, 8.65, 8.69), (-6.55, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -601,6 +718,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.575, 7.015, 8.54), (-7.575, 7.015, 8.84), (-7.575, 7.145, 8.54), (-7.575, 7.145, 8.84), (-6.425, 7.015, 8.54), (-6.425, 7.015, 8.84), (-6.425, 7.145, 8.54), (-6.425, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -613,6 +733,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.45, 7.15, 8.69), (-5.45, 7.15, 8.81), (-5.45, 8.65, 8.69), (-5.45, 8.65, 8.81), (-4.55, 7.15, 8.69), (-4.55, 7.15, 8.81), (-4.55, 8.65, 8.69), (-4.55, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -625,6 +748,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.575, 7.015, 8.54), (-5.575, 7.015, 8.84), (-5.575, 7.145, 8.54), (-5.575, 7.145, 8.84), (-4.425, 7.015, 8.54), (-4.425, 7.015, 8.84), (-4.425, 7.145, 8.54), (-4.425, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -637,6 +763,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.45, 10.15, 8.69), (-13.45, 10.15, 8.81), (-13.45, 11.65, 8.69), (-13.45, 11.65, 8.81), (-12.55, 10.15, 8.69), (-12.55, 10.15, 8.81), (-12.55, 11.65, 8.69), (-12.55, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -649,6 +778,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.575, 10.015, 8.54), (-13.575, 10.015, 8.84), (-13.575, 10.145, 8.54), (-13.575, 10.145, 8.84), (-12.425, 10.015, 8.54), (-12.425, 10.015, 8.84), (-12.425, 10.145, 8.54), (-12.425, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -661,6 +793,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.45, 10.15, 8.69), (-11.45, 10.15, 8.81), (-11.45, 11.65, 8.69), (-11.45, 11.65, 8.81), (-10.55, 10.15, 8.69), (-10.55, 10.15, 8.81), (-10.55, 11.65, 8.69), (-10.55, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -673,6 +808,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.575, 10.015, 8.54), (-11.575, 10.015, 8.84), (-11.575, 10.145, 8.54), (-11.575, 10.145, 8.84), (-10.425, 10.015, 8.54), (-10.425, 10.015, 8.84), (-10.425, 10.145, 8.54), (-10.425, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -685,6 +823,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.45, 10.15, 8.69), (-9.45, 10.15, 8.81), (-9.45, 11.65, 8.69), (-9.45, 11.65, 8.81), (-8.55, 10.15, 8.69), (-8.55, 10.15, 8.81), (-8.55, 11.65, 8.69), (-8.55, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -697,6 +838,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.575, 10.015, 8.54), (-9.575, 10.015, 8.84), (-9.575, 10.145, 8.54), (-9.575, 10.145, 8.84), (-8.425, 10.015, 8.54), (-8.425, 10.015, 8.84), (-8.425, 10.145, 8.54), (-8.425, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -709,6 +853,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.45, 10.15, 8.69), (-7.45, 10.15, 8.81), (-7.45, 11.65, 8.69), (-7.45, 11.65, 8.81), (-6.55, 10.15, 8.69), (-6.55, 10.15, 8.81), (-6.55, 11.65, 8.69), (-6.55, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -721,6 +868,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.575, 10.015, 8.54), (-7.575, 10.015, 8.84), (-7.575, 10.145, 8.54), (-7.575, 10.145, 8.84), (-6.425, 10.015, 8.54), (-6.425, 10.015, 8.84), (-6.425, 10.145, 8.54), (-6.425, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -733,6 +883,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.45, 10.15, 8.69), (-5.45, 10.15, 8.81), (-5.45, 11.65, 8.69), (-5.45, 11.65, 8.81), (-4.55, 10.15, 8.69), (-4.55, 10.15, 8.81), (-4.55, 11.65, 8.69), (-4.55, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -745,6 +898,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.575, 10.015, 8.54), (-5.575, 10.015, 8.84), (-5.575, 10.145, 8.54), (-5.575, 10.145, 8.84), (-4.425, 10.015, 8.54), (-4.425, 10.015, 8.84), (-4.425, 10.145, 8.54), (-4.425, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -757,6 +913,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.45, 13.15, 8.69), (-13.45, 13.15, 8.81), (-13.45, 14.65, 8.69), (-13.45, 14.65, 8.81), (-12.55, 13.15, 8.69), (-12.55, 13.15, 8.81), (-12.55, 14.65, 8.69), (-12.55, 14.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -769,6 +928,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-13.575, 13.015, 8.54), (-13.575, 13.015, 8.84), (-13.575, 13.145, 8.54), (-13.575, 13.145, 8.84), (-12.425, 13.015, 8.54), (-12.425, 13.015, 8.84), (-12.425, 13.145, 8.54), (-12.425, 13.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -781,6 +943,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.45, 13.15, 8.69), (-11.45, 13.15, 8.81), (-11.45, 14.65, 8.69), (-11.45, 14.65, 8.81), (-10.55, 13.15, 8.69), (-10.55, 13.15, 8.81), (-10.55, 14.65, 8.69), (-10.55, 14.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -793,6 +958,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-11.575, 13.015, 8.54), (-11.575, 13.015, 8.84), (-11.575, 13.145, 8.54), (-11.575, 13.145, 8.84), (-10.425, 13.015, 8.54), (-10.425, 13.015, 8.84), (-10.425, 13.145, 8.54), (-10.425, 13.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -805,6 +973,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.45, 13.15, 8.69), (-9.45, 13.15, 8.81), (-9.45, 14.65, 8.69), (-9.45, 14.65, 8.81), (-8.55, 13.15, 8.69), (-8.55, 13.15, 8.81), (-8.55, 14.65, 8.69), (-8.55, 14.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -817,6 +988,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-9.575, 13.015, 8.54), (-9.575, 13.015, 8.84), (-9.575, 13.145, 8.54), (-9.575, 13.145, 8.84), (-8.425, 13.015, 8.54), (-8.425, 13.015, 8.84), (-8.425, 13.145, 8.54), (-8.425, 13.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -829,6 +1003,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.45, 13.15, 8.69), (-7.45, 13.15, 8.81), (-7.45, 14.65, 8.69), (-7.45, 14.65, 8.81), (-6.55, 13.15, 8.69), (-6.55, 13.15, 8.81), (-6.55, 14.65, 8.69), (-6.55, 14.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -841,6 +1018,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-7.575, 13.015, 8.54), (-7.575, 13.015, 8.84), (-7.575, 13.145, 8.54), (-7.575, 13.145, 8.84), (-6.425, 13.015, 8.54), (-6.425, 13.015, 8.84), (-6.425, 13.145, 8.54), (-6.425, 13.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -853,6 +1033,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.45, 13.15, 8.69), (-5.45, 13.15, 8.81), (-5.45, 14.65, 8.69), (-5.45, 14.65, 8.81), (-4.55, 13.15, 8.69), (-4.55, 13.15, 8.81), (-4.55, 14.65, 8.69), (-4.55, 14.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -865,6 +1048,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(-5.575, 13.015, 8.54), (-5.575, 13.015, 8.84), (-5.575, 13.145, 8.54), (-5.575, 13.145, 8.84), (-4.425, 13.015, 8.54), (-4.425, 13.015, 8.84), (-4.425, 13.145, 8.54), (-4.425, 13.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -880,6 +1066,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/navy>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4, 0.075, 8.75), (4, 0.075, 19.25), (4, 12.075, 8.75), (4, 12.075, 19.25), (14, 0.075, 8.75), (14, 0.075, 19.25), (14, 12.075, 8.75), (14, 12.075, 19.25)]
                 uniform token subdivisionScheme = "none"
             }
@@ -892,6 +1081,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/plum>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(3.75, 11.95, 8.5), (3.75, 11.95, 19.5), (3.75, 12.15, 8.5), (3.75, 12.15, 19.5), (14.25, 11.95, 8.5), (14.25, 11.95, 19.5), (14.25, 12.15, 8.5), (14.25, 12.15, 19.5)]
                 uniform token subdivisionScheme = "none"
             }
@@ -904,6 +1096,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.55, 1.15, 8.69), (4.55, 1.15, 8.81), (4.55, 2.65, 8.69), (4.55, 2.65, 8.81), (5.45, 1.15, 8.69), (5.45, 1.15, 8.81), (5.45, 2.65, 8.69), (5.45, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -916,6 +1111,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.425, 1.015, 8.54), (4.425, 1.015, 8.84), (4.425, 1.145, 8.54), (4.425, 1.145, 8.84), (5.575, 1.015, 8.54), (5.575, 1.015, 8.84), (5.575, 1.145, 8.54), (5.575, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -928,6 +1126,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.55, 1.15, 8.69), (6.55, 1.15, 8.81), (6.55, 2.65, 8.69), (6.55, 2.65, 8.81), (7.45, 1.15, 8.69), (7.45, 1.15, 8.81), (7.45, 2.65, 8.69), (7.45, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -940,6 +1141,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.425, 1.015, 8.54), (6.425, 1.015, 8.84), (6.425, 1.145, 8.54), (6.425, 1.145, 8.84), (7.575, 1.015, 8.54), (7.575, 1.015, 8.84), (7.575, 1.145, 8.54), (7.575, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -952,6 +1156,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.55, 1.15, 8.69), (8.55, 1.15, 8.81), (8.55, 2.65, 8.69), (8.55, 2.65, 8.81), (9.45, 1.15, 8.69), (9.45, 1.15, 8.81), (9.45, 2.65, 8.69), (9.45, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -964,6 +1171,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.425, 1.015, 8.54), (8.425, 1.015, 8.84), (8.425, 1.145, 8.54), (8.425, 1.145, 8.84), (9.575, 1.015, 8.54), (9.575, 1.015, 8.84), (9.575, 1.145, 8.54), (9.575, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -976,6 +1186,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.55, 1.15, 8.69), (10.55, 1.15, 8.81), (10.55, 2.65, 8.69), (10.55, 2.65, 8.81), (11.45, 1.15, 8.69), (11.45, 1.15, 8.81), (11.45, 2.65, 8.69), (11.45, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -988,6 +1201,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.425, 1.015, 8.54), (10.425, 1.015, 8.84), (10.425, 1.145, 8.54), (10.425, 1.145, 8.84), (11.575, 1.015, 8.54), (11.575, 1.015, 8.84), (11.575, 1.145, 8.54), (11.575, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1000,6 +1216,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.55, 1.15, 8.69), (12.55, 1.15, 8.81), (12.55, 2.65, 8.69), (12.55, 2.65, 8.81), (13.45, 1.15, 8.69), (13.45, 1.15, 8.81), (13.45, 2.65, 8.69), (13.45, 2.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1012,6 +1231,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.425, 1.015, 8.54), (12.425, 1.015, 8.84), (12.425, 1.145, 8.54), (12.425, 1.145, 8.84), (13.575, 1.015, 8.54), (13.575, 1.015, 8.84), (13.575, 1.145, 8.54), (13.575, 1.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1024,6 +1246,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.55, 4.15, 8.69), (4.55, 4.15, 8.81), (4.55, 5.65, 8.69), (4.55, 5.65, 8.81), (5.45, 4.15, 8.69), (5.45, 4.15, 8.81), (5.45, 5.65, 8.69), (5.45, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1036,6 +1261,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.425, 4.015, 8.54), (4.425, 4.015, 8.84), (4.425, 4.145, 8.54), (4.425, 4.145, 8.84), (5.575, 4.015, 8.54), (5.575, 4.015, 8.84), (5.575, 4.145, 8.54), (5.575, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1048,6 +1276,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.55, 4.15, 8.69), (6.55, 4.15, 8.81), (6.55, 5.65, 8.69), (6.55, 5.65, 8.81), (7.45, 4.15, 8.69), (7.45, 4.15, 8.81), (7.45, 5.65, 8.69), (7.45, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1060,6 +1291,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.425, 4.015, 8.54), (6.425, 4.015, 8.84), (6.425, 4.145, 8.54), (6.425, 4.145, 8.84), (7.575, 4.015, 8.54), (7.575, 4.015, 8.84), (7.575, 4.145, 8.54), (7.575, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1072,6 +1306,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.55, 4.15, 8.69), (8.55, 4.15, 8.81), (8.55, 5.65, 8.69), (8.55, 5.65, 8.81), (9.45, 4.15, 8.69), (9.45, 4.15, 8.81), (9.45, 5.65, 8.69), (9.45, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1084,6 +1321,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.425, 4.015, 8.54), (8.425, 4.015, 8.84), (8.425, 4.145, 8.54), (8.425, 4.145, 8.84), (9.575, 4.015, 8.54), (9.575, 4.015, 8.84), (9.575, 4.145, 8.54), (9.575, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1096,6 +1336,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.55, 4.15, 8.69), (10.55, 4.15, 8.81), (10.55, 5.65, 8.69), (10.55, 5.65, 8.81), (11.45, 4.15, 8.69), (11.45, 4.15, 8.81), (11.45, 5.65, 8.69), (11.45, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1108,6 +1351,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.425, 4.015, 8.54), (10.425, 4.015, 8.84), (10.425, 4.145, 8.54), (10.425, 4.145, 8.84), (11.575, 4.015, 8.54), (11.575, 4.015, 8.84), (11.575, 4.145, 8.54), (11.575, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1120,6 +1366,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.55, 4.15, 8.69), (12.55, 4.15, 8.81), (12.55, 5.65, 8.69), (12.55, 5.65, 8.81), (13.45, 4.15, 8.69), (13.45, 4.15, 8.81), (13.45, 5.65, 8.69), (13.45, 5.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1132,6 +1381,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.425, 4.015, 8.54), (12.425, 4.015, 8.84), (12.425, 4.145, 8.54), (12.425, 4.145, 8.84), (13.575, 4.015, 8.54), (13.575, 4.015, 8.84), (13.575, 4.145, 8.54), (13.575, 4.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1144,6 +1396,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampYellow>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.55, 7.15, 8.69), (4.55, 7.15, 8.81), (4.55, 8.65, 8.69), (4.55, 8.65, 8.81), (5.45, 7.15, 8.69), (5.45, 7.15, 8.81), (5.45, 8.65, 8.69), (5.45, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1156,6 +1411,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.425, 7.015, 8.54), (4.425, 7.015, 8.84), (4.425, 7.145, 8.54), (4.425, 7.145, 8.84), (5.575, 7.015, 8.54), (5.575, 7.015, 8.84), (5.575, 7.145, 8.54), (5.575, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1168,6 +1426,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampCyan>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.55, 7.15, 8.69), (6.55, 7.15, 8.81), (6.55, 8.65, 8.69), (6.55, 8.65, 8.81), (7.45, 7.15, 8.69), (7.45, 7.15, 8.81), (7.45, 8.65, 8.69), (7.45, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1180,6 +1441,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.425, 7.015, 8.54), (6.425, 7.015, 8.84), (6.425, 7.145, 8.54), (6.425, 7.145, 8.84), (7.575, 7.015, 8.54), (7.575, 7.015, 8.84), (7.575, 7.145, 8.54), (7.575, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1192,6 +1456,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.55, 7.15, 8.69), (8.55, 7.15, 8.81), (8.55, 8.65, 8.69), (8.55, 8.65, 8.81), (9.45, 7.15, 8.69), (9.45, 7.15, 8.81), (9.45, 8.65, 8.69), (9.45, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1204,6 +1471,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.425, 7.015, 8.54), (8.425, 7.015, 8.84), (8.425, 7.145, 8.54), (8.425, 7.145, 8.84), (9.575, 7.015, 8.54), (9.575, 7.015, 8.84), (9.575, 7.145, 8.54), (9.575, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1216,6 +1486,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.55, 7.15, 8.69), (10.55, 7.15, 8.81), (10.55, 8.65, 8.69), (10.55, 8.65, 8.81), (11.45, 7.15, 8.69), (11.45, 7.15, 8.81), (11.45, 8.65, 8.69), (11.45, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1228,6 +1501,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.425, 7.015, 8.54), (10.425, 7.015, 8.84), (10.425, 7.145, 8.54), (10.425, 7.145, 8.84), (11.575, 7.015, 8.54), (11.575, 7.015, 8.84), (11.575, 7.145, 8.54), (11.575, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1240,6 +1516,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.55, 7.15, 8.69), (12.55, 7.15, 8.81), (12.55, 8.65, 8.69), (12.55, 8.65, 8.81), (13.45, 7.15, 8.69), (13.45, 7.15, 8.81), (13.45, 8.65, 8.69), (13.45, 8.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1252,6 +1531,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.425, 7.015, 8.54), (12.425, 7.015, 8.84), (12.425, 7.145, 8.54), (12.425, 7.145, 8.84), (13.575, 7.015, 8.54), (13.575, 7.015, 8.84), (13.575, 7.145, 8.54), (13.575, 7.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1264,6 +1546,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.55, 10.15, 8.69), (4.55, 10.15, 8.81), (4.55, 11.65, 8.69), (4.55, 11.65, 8.81), (5.45, 10.15, 8.69), (5.45, 10.15, 8.81), (5.45, 11.65, 8.69), (5.45, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1276,6 +1561,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(4.425, 10.015, 8.54), (4.425, 10.015, 8.84), (4.425, 10.145, 8.54), (4.425, 10.145, 8.84), (5.575, 10.015, 8.54), (5.575, 10.015, 8.84), (5.575, 10.145, 8.54), (5.575, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1288,6 +1576,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/lampYellow>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.55, 10.15, 8.69), (6.55, 10.15, 8.81), (6.55, 11.65, 8.69), (6.55, 11.65, 8.81), (7.45, 10.15, 8.69), (7.45, 10.15, 8.81), (7.45, 11.65, 8.69), (7.45, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1300,6 +1591,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(6.425, 10.015, 8.54), (6.425, 10.015, 8.84), (6.425, 10.145, 8.54), (6.425, 10.145, 8.84), (7.575, 10.015, 8.54), (7.575, 10.015, 8.84), (7.575, 10.145, 8.54), (7.575, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1312,6 +1606,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.55, 10.15, 8.69), (8.55, 10.15, 8.81), (8.55, 11.65, 8.69), (8.55, 11.65, 8.81), (9.45, 10.15, 8.69), (9.45, 10.15, 8.81), (9.45, 11.65, 8.69), (9.45, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1324,6 +1621,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(8.425, 10.015, 8.54), (8.425, 10.015, 8.84), (8.425, 10.145, 8.54), (8.425, 10.145, 8.84), (9.575, 10.015, 8.54), (9.575, 10.015, 8.84), (9.575, 10.145, 8.54), (9.575, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1336,6 +1636,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.55, 10.15, 8.69), (10.55, 10.15, 8.81), (10.55, 11.65, 8.69), (10.55, 11.65, 8.81), (11.45, 10.15, 8.69), (11.45, 10.15, 8.81), (11.45, 11.65, 8.69), (11.45, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1348,6 +1651,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(10.425, 10.015, 8.54), (10.425, 10.015, 8.84), (10.425, 10.145, 8.54), (10.425, 10.145, 8.84), (11.575, 10.015, 8.54), (11.575, 10.015, 8.84), (11.575, 10.145, 8.54), (11.575, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1360,6 +1666,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/glass>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.55, 10.15, 8.69), (12.55, 10.15, 8.81), (12.55, 11.65, 8.69), (12.55, 11.65, 8.81), (13.45, 10.15, 8.69), (13.45, 10.15, 8.81), (13.45, 11.65, 8.69), (13.45, 11.65, 8.81)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1372,6 +1681,9 @@ def Xform "city_block" (
                 int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
                 int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
                 rel material:binding = </city_block/Looks/paper>
+                normal3f[] normals = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] (
+                    interpolation = "uniform"
+                )
                 point3f[] points = [(12.425, 10.015, 8.54), (12.425, 10.015, 8.84), (12.425, 10.145, 8.54), (12.425, 10.145, 8.84), (13.575, 10.015, 8.54), (13.575, 10.015, 8.84), (13.575, 10.145, 8.54), (13.575, 10.145, 8.84)]
                 uniform token subdivisionScheme = "none"
             }
@@ -1538,20 +1850,21 @@ def Xform "city_block" (
     {
         float inputs:angle = 0.5
         float inputs:intensity = 3
-        float3 xformOp:rotateXYZ = (-48, 145, 0)
-        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+        bool inputs:normalize = 1
+        matrix4d xformOp:transform = ( (-0.7556890827898175, 2.7755575615628907e-17, -0.6549305384178418, 0), (-0.4260237500751878, 0.7595174548851764, 0.4915658654713706, -0), (0.49743117566569756, 0.6504869220243737, -0.5739590488450357, 0), (12.999999999999996, 16.999999999999996, -14.999999999999998, 0.9999999999999998) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 
     def DomeLight "sky"
     {
         color3f inputs:color = (0.62, 0.55, 0.95)
-        float inputs:intensity = 0.6
+        float inputs:intensity = 0.8
     }
 
     def Camera "camera"
     {
-        float focalLength = 26
-        matrix4d xformOp:transform = ( (-0.9007686813688953, 0, 0.4342991856600031, 0), (0.01256911831665219, 0.9995811171576274, 0.026069282434537877, -0), (-0.43411726518267363, 0.028941151012178253, -0.9003913648233232, 0), (-13, 6.499999999999999, -19, 1) )
+        float focalLength = 19
+        matrix4d xformOp:transform = ( (-0.9274414720324122, 0, 0.3739683354969404, 0), (0, 1, 0, 0), (-0.3739683354969405, 0, -0.9274414720324125, 0), (-12, 7, -22, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

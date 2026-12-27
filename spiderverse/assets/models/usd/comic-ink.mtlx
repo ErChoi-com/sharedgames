@@ -2,11 +2,11 @@
 <materialx version="1.39">
   <nodegraph name="NG_comic_ink">
     <input name="paint" type="color3" value="1, 0.0103298, 0.147027" uiname="Paint" />
-    <input name="shadow" type="color3" value="0.104616, 0.0395462, 0.351533" uiname="Shadow colour" />
+    <input name="shadow" type="color3" value="0.0423114, 0.0122865, 0.155926" uiname="Shadow colour" />
     <input name="dot_ink" type="color3" value="1, 0.930111, 0.708376" uiname="Dot colour" />
     <input name="sun" type="vector3" value="0.55, 0.62, 0.56" uiname="Direction to the light" />
     <input name="edge" type="float" value="0.4" uiname="Shadow edge" />
-    <input name="dot_size" type="float" value="0.0138" uiname="Dot spacing in metres" />
+    <input name="dot_size" type="float" value="0.0195" uiname="Dot spacing in metres" />
     <normal name="normal" type="vector3">
       <input name="space" type="string" value="world" />
     </normal>
@@ -117,7 +117,7 @@
     </smoothstep>
     <multiply name="multiply2" type="float">
       <input name="in1" type="float" nodename="smoothstep" />
-      <input name="in2" type="float" value="0.5" />
+      <input name="in2" type="float" value="0.75" />
     </multiply>
     <sqrt name="sqrt" type="float">
       <input name="in" type="float" nodename="multiply2" />
@@ -139,7 +139,7 @@
     <mix name="mix" type="color3">
       <input name="fg" type="color3" interfacename="paint" />
       <input name="bg" type="color3" interfacename="dot_ink" />
-      <input name="mix" type="float" value="0.55" />
+      <input name="mix" type="float" value="0.4" />
     </mix>
     <ifgreatereq name="ifgreatereq4" type="color3">
       <input name="value1" type="float" nodename="magnitude" />
