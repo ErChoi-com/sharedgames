@@ -26,7 +26,7 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 - **Idea:** a picture is a panel, chosen from a page. It has an edge, a crop, a moment, and room for words. Captions, sound words, gutters and solid blacks are part of the composition from the start.
 - **Why it works:** a reader fills the gap between panels. A panel shows the one moment that matters and leaves the rest out.
 - **Missing when:** the picture looks like a camera parked in a 3D scene. Words sit on the glass like stickers. All panels have the same crop and colours.
-- **Controls:** crop and pose in `src/scenes.js`; `src/panels.js` (give each panel its own crop and one main colour); `spotBlacks` for solid blacks. Words that lie on a road or wall in perspective: **missing**, today they are flat page elements in `src/style.css`.
+- **Controls:** crop and pose in `src/scenes.js`; `src/panels.js` (give each panel its own crop and one main colour); `spotBlacks` for solid blacks. `words` in a scene stands lettering in the street (`src/words.js`): let something in the scene touch it, and let the light and shade of the place fall on it.
 
 ### 2. Group the values, then protect the silhouette
 - **Idea:** three big groups, dark, middle and light, each a connected shape. The figure owns the strongest contrast. A pose must read as a solid black shape.
@@ -38,13 +38,13 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 - **Idea:** say the light in one sentence: "low amber sun, violet shade", "red from the left, teal from the right, the rest black". One key colour, one shade colour, one air colour, and one small accent.
 - **Why it works:** a colourist gives a page a mood, not a list of true colours. Shared light also holds unlike things together.
 - **Missing when:** every object shows its own full colour, or you cannot say where the light stands. Everything glows a little.
-- **Controls:** `script` (`strength`, `key`, `shade`, `rim`, `rimSide`, `airLow`, `airHigh`, `sun`); `mood` and `duotone` for worlds that replace colour; `hotEdge` for the burning band where sun meets shade; `bounce` for one return light. Keep `rimSide` on the side of the sun. `neonRim` in `src/cast.js` paints its own cyan and pink edge and ignores the script; it fits a neon street only. `halo` on a look allows dots around lamps. A colour script is a row of these `script` objects: neighbours must differ clearly.
+- **Controls:** `script` (`strength`, `key`, `shade`, `rim`, `rimSide`, `airLow`, `airHigh`, `sun`); `mood` and `duotone` for worlds that replace colour; `hotEdge` for the burning band where sun meets shade; `bounce` for one return light. Keep `rimSide` on the side of the sun. `fill` and `lamps` add coloured second lights: keep them below the key, and never let them split a small face. `halo` on a look allows dots around lamps. A colour script is a row of these `script` objects: neighbours must differ clearly.
 
 ### 4. Marks sit where the light changes
 - **Idea:** dots carry light as it fades (C1.1). Pen strokes carry shade and swell with it (C1.9). The clean light, the solid black and the middle of a face have no marks.
 - **Why it works:** a mark is information about tone. Put it everywhere and it is wallpaper. Clean areas make the marks look chosen.
 - **Missing when:** a road, a wall and a jacket all carry the same dots from edge to edge. You notice the pattern before the form.
-- **Controls:** `dots`: a narrow gap between `from` and `to`, lower `most`, `where: 'near'`; `hatching` or `contour`: start late (`from` low), `where: 'things'`. A band limit, so that dots vanish again in full light, is **missing** from `dots`: today they only grow. Keep dots and strokes clear of the head.
+- **Controls:** in `print`, `turnDots` for the turn of light and `wrap` for strokes around a form; both must get finer or go when the figure is small on the page. In other worlds, `dots`: a narrow gap between `from` and `to`, lower `most`, `where: 'near'`; `hatching` or `contour`: start late (`from` low), `where: 'things'`. Plain `dots` only grow with light; use `turnDots` where they should vanish again. Dots on a flat wall need a cause, such as a lamp or the edge of a shadow, never a cloud of noise. Keep dots and strokes clear of the head.
 
 ### 5. Big, middle, small
 - **Idea:** many small shapes need one large quiet shape beside them. At least a third of the picture should be nearly empty: sky, wall, road or black.
@@ -86,7 +86,7 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 - **Idea:** drawings are held: normal action on twos, fast moves on ones, settled poses on threes (C3.2). An impact is a run of two to five new drawings with its own palette and blacks. Smears and ink streaks live one or two frames (C1.24). Marks change only when the drawing changes.
 - **Why it works:** a held drawing can be read. A short shock is felt; a long one is noise.
 - **Missing when:** texture boils on a still figure, everything moves smoothly, or a burst stays long enough to study.
-- **Controls:** `drawingAt`, `BURST` and `SNAP` in `src/story.js`; `step` passed to `render`; `effects.impact`, `burst`, `smear`; `age` of a drawn effect. Multi-palette impact runs: **missing**, `impact` is one field and one ink.
+- **Controls:** `drawingAt`, `BURST` and `SNAP` in `src/story.js`; `step` passed to `render`; `effects.impact`, `burst`, `smear`; `age` of a drawn effect. `impact` 1 to 5 are different palettes: play two or three in a row, with large filled blacks and the scenery reduced to a few lines.
 
 ### 12. A world is a different artist
 - **Idea:** each world changes medium, line, paper, light, staging and density together. Cover the figure: you must still know the world.
@@ -128,6 +128,19 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 - **Missing when:** every picture uses its whole stack at full strength.
 - **Controls:** `strength` per layer; `setLayer` switches; `script.strength`. One dial from quiet to loud for a whole look: **missing**.
 
+## The print world today
+
+Second look, 27 December, at stills and a 60-frame clip. Protect what works; change the open points in this order.
+
+**Protect:** the low, tilted camera and cropped streets; the leap; quiet skies in a few torn bands; violet shade carried by strokes against warm light; dark ground with two coloured lights in the portrait; lettering that stands in the street; the camera moving on ones while the figure holds on twos; the figure as a solid shape in the first impact drawing.
+
+**Open:**
+1. A small figure needs one lit mass, one shade mass and a readable face.
+2. The figure needs a clean ground behind its whole outline, and no edge that just touches another.
+3. Scenery needs large simple planes and paler, plainer distance. One place holds the detail.
+4. Faces and hair: calm planes, very fine dots, hair as a shape.
+5. Motion: an arc with weight, not one floating pose; impact drawings built from masses, not wires.
+
 ## What must never appear
 
 | Never | Instead |
@@ -139,6 +152,9 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 | a grid you can count (equal squares, lanes, specks) | uneven sizes, clusters, gaps |
 | a detected edge around everything | chosen lines |
 | the figure as busy as its ground | one of the two is calm |
+| cast shadows that cut a small figure into stripes | one lit mass and one shade mass on a body |
+| hair as a shiny lump | one dark shape with a drawn edge, and a few strands |
+| scenery seen through an effect | an effect is opaque, or it has real holes |
 | pure decoration on a face | clean planes and a few drawn strokes |
 | anyone else's characters, emblems, suits or lettering | our own |
 

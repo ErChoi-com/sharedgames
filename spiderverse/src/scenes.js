@@ -21,24 +21,40 @@ export const STANCES = {
     armL: [0, -64, 18], foreL: [0, -30, 10], armR: [0, -40, 46], foreR: [0, 62, 0],
     legL: [-92, 0, 14], shinL: [88, 0, 0], footL: [26, 0, 0], legR: [42, 0, -12], shinR: [30, 0, 0], footR: [38, 0, 0],
   },
+  // A jump in parts: thrown off the ground, folded up at the top, reaching for the landing.
+  push: {
+    root: [12, -10, -10], spine: [-12, 0, 0], chest: [-8, -6, 0], head: [-14, -18, 4],
+    armL: [0, -24, 54], foreL: [0, -12, 0], armR: [0, 18, -44], foreR: [0, 14, 0],
+    legL: [-34, 0, 6], shinL: [34, 0, 0], footL: [30, 0, 0], legR: [26, 0, -4], shinR: [6, 0, 0], footR: [46, 0, 0],
+  },
+  tuck: {
+    root: [22, -20, -10], spine: [20, 0, 0], chest: [14, -8, 0], head: [-28, -16, 4],
+    armL: [0, -58, -8], foreL: [0, -62, 0], armR: [0, 40, -10], foreR: [0, 58, 0],
+    legL: [-108, 0, 14], shinL: [112, 0, 0], footL: [22, 0, 0], legR: [-66, 0, -16], shinR: [104, 0, 0], footR: [30, 0, 0],
+  },
+  fall: {
+    root: [4, -22, 8], spine: [-6, 0, 0], chest: [-4, 6, 0], head: [12, -10, 0],
+    armL: [0, -14, 46], foreL: [0, -22, 0], armR: [0, 18, -38], foreR: [0, 26, 0],
+    legL: [-38, 0, 12], shinL: [20, 0, 0], footL: [-12, 0, 0], legR: [-14, 0, -12], shinR: [38, 0, 0], footR: [4, 0, 0],
+  },
 };
 
 export const SCENES = {
   corner: {
     world: 'print', focus: [0.05, 1.45, 0.1], lean: 0.008,
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
-    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#3f9fc4', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44,
+    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 120, sun: [0.75, 0.62, 0.55], sunSize: 44,
       fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
       { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
       { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } },
       { surface: 'glass', size: [10, 44, 14], at: [-11, 0, -36] },
-      { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20], settings: { uBays: 3.4 } },
-      { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
-      { surface: 'concrete', size: [16, 80, 14], at: [1, 0, -95], settings: { uBays: 4 } },
+      { surface: 'stone', size: [10, 26, 14], at: [16, 0, -20], settings: { uBays: 3.4 } },
+      { surface: 'glass', size: [10, 60, 14], at: [27, 0, -38] },
+      { surface: 'concrete', size: [16, 60, 14], at: [-2, 0, -95], settings: { uBays: 6, uCracks: 0 } },
     ],
-    props: [['taxi', [2.6, 0, -2.4], -32], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
+    props: [['taxi', [3.2, 0, -2.6], -32], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
     cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 16, face: 'shout', look: [0.1, -0.1], floating: true }],
   },
   rooftop: {
@@ -80,7 +96,7 @@ export const SCENES = {
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 80], at: [0, -0.1, -20] },
       { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3 } },
-      { surface: 'graffiti', size: [7, 5, 1], at: [6.4, 0, -7] },
+      { surface: 'graffiti', size: [7, 5, 1], at: [6.4, 0, -7], settings: { uPieceX: 9.2, uPieceY: 3.7 } },
       { surface: 'concrete', size: [16, 40, 10], at: [9, 0, -34], settings: { uBays: 3.2, uCracks: 0.2 } },
     ],
     props: [['taxi', [0.9, 0, -1.6], 62], ['hydrant', [-1.5, 0, 0.7], 20], ['scooter', [3.6, 0, 0.6], -40], ['mailbox', [-2.9, 0, -2.6], 30], ['trash-can', [-1.6, 0, -3.6], 0], ['street-lamp', [4.2, 0, -3.8], 200]],
@@ -100,17 +116,17 @@ export const SCENES = {
   },
   // A sound word that stands in the street like a building.
   word: {
-    world: 'print', focus: [0, 1.6, 0], lean: 0.004,
+    world: 'print', focus: [-0.85, 1.6, 1.6], lean: 0.004,
     camera: { from: [-2.0, 0.5, 4.2], to: [0.5, 2.0, -2.0], fov: 60, roll: -8 },
     script: { key: '#ffd9a0', shade: '#43309c', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ff9d86', airHigh: '#5a3bb0', reach: 150, sun: [0.55, 0.6, 0.75], sunSize: 40, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 24, 14], at: [-11.5, 0, -12], settings: { uBays: 3 } },
       { surface: 'glass', size: [10, 50, 14], at: [-12, 0, -30] }, { surface: 'stone', size: [10, 30, 16], at: [13, 0, -20], settings: { uBays: 3.4 } },
-      { surface: 'concrete', size: [16, 70, 14], at: [2, 0, -90], settings: { uBays: 4 } },
+      { surface: 'concrete', size: [16, 70, 14], at: [2, 0, -90], settings: { uBays: 6, uCracks: 0 } },
     ],
     words: [{ text: 'KRAKOOM!', at: [1.0, 0, -5.0], turn: -24, size: 2.0, grow: 1.09, jump: 0.7 }],
     props: [['taxi', [5.9, 0, -0.9], -46]],
-    cast: [{ who: 'skater', stance: 'leap', at: [-0.3, 1.75, 0.3], turn: 26, face: 'grin', look: [-0.2, -0.2], floating: true }],
+    cast: [{ who: 'skater', stance: 'leap', at: [-0.85, 1.66, 1.6], turn: 26, face: 'grin', look: [-0.2, -0.2], floating: true }],
   },
   // One blow, five drawings: change `impact` to see each palette.
   impact: {
@@ -140,21 +156,25 @@ export const SCENES = {
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
     motion: {
       frames: 60,
+      ones: [35, 42],   // the fall is too fast to hold any drawing
       keys: [
         { frame: 0, stance: 'run', at: [-1.9, 0.98, -0.8], turn: 62, face: 'determined' },
-        { frame: 10, stance: 'crouch', at: [-1.0, 0.5, -0.3], turn: 58, face: 'determined' },
-        { frame: 20, stance: 'leap', at: [0.05, 1.7, 0.1], turn: 38, face: 'shout' },
-        { frame: 36, stance: 'leap', at: [0.7, 1.55, 0.4], turn: 30, face: 'startled' },
-        { frame: 44, stance: 'crouch', at: [0.75, 0.5, 0.5], turn: -34, face: 'grin', blinks: [4, 6] },
+        { frame: 8, stance: 'crouch', at: [-1.05, 0.44, -0.4], turn: 58, face: 'determined' },
+        { frame: 16, stance: 'push', at: [-0.55, 1.35, -0.2], turn: 46, face: 'shout' },
+        { frame: 21, stance: 'leap', at: [0.0, 2.0, 0.05], turn: 38, face: 'shout' },
+        { frame: 28, stance: 'tuck', at: [0.38, 2.12, 0.25], turn: 18, face: 'startled' },
+        { frame: 36, stance: 'fall', at: [0.62, 1.42, 0.42], turn: -8, face: 'determined' },
+        { frame: 41, stance: 'crouch', at: [0.75, 0.40, 0.5], turn: -30, face: 'determined' },
+        { frame: 49, stance: 'crouch', at: [0.75, 0.52, 0.5], turn: -34, face: 'grin', blinks: [4, 6] },
       ],
-      impact: [44, 48],
+      impact: [42, 46],
       drift: [0.5, 0.12, -0.35],
-      effects: [{ kind: 'dustRing', from: 11, length: 14, at: [-1.0, 0.45, -0.5], size: 2.2, seed: 0.7 }, { kind: 'shockwave', from: 48, length: 13, at: [0.75, 0.9, -0.1], size: 4.2, seed: 0.3 }],
+      effects: [{ kind: 'dustRing', from: 16, length: 14, at: [-1.0, 0.45, -0.5], size: 2.2, seed: 0.7 }, { kind: 'shockwave', from: 46, length: 13, begins: 0.14, at: [0.75, 0.55, -0.1], size: 4.4, seed: 0.3 }],
     },
-    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#3f9fc4', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
+    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 120, sun: [0.75, 0.62, 0.55], sunSize: 44, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3 } },
-      { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } }, { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20], settings: { uBays: 3.4 } }, { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
+      { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } }, { surface: 'stone', size: [10, 26, 14], at: [14, 0, -20], settings: { uBays: 3.4 } }, { surface: 'glass', size: [10, 60, 14], at: [27, 0, -38] },
     ],
     props: [['taxi', [2.9, 0, -2.6], -32], ['corner-deli', [10.5, 0, -6], -90], ['city-bus', [-1.8, 0, -17], 4]],
     cast: [{ who: 'courier', stance: 'run', at: [-2.6, 0.95, -0.5], turn: 62, floating: true }],

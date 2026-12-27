@@ -262,7 +262,7 @@ export class Figure {
   constructor(character = CAST.courier) {
     this.group = new THREE.Group();
     const geometry = bodyGeometry(character);
-    this.face = { uRagged: { value: SMOOTH }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
+    this.face = { uRagged: { value: SMOOTH }, uOwnShadow: { value: 0.5 }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
     this.express('calm');
     this.body = new Body(character.joints, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;

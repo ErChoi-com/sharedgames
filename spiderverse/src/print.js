@@ -90,10 +90,11 @@ export function setLean(amount) {
  * `gloss` (0..1, usually 0.35) is how strongly it shines where the light bounces to the eye.
  * `helped` (0..1, usually 0) is a light that follows the camera into the shade, so that a face can always be read.
  * The uniform `uRagged` (0..1, usually 1) is how much the brush tears the light's edge; people want far less than walls.
+ * `uOwnShadow` (metres, usually 0) ignores whatever is nearer than this toward the sun, so that arms do not stripe a chest.
  * color: the flat ink. glow: 0 is lit by the scene, 1 is a light source. id: 0..1, a line is drawn where it changes.
  */
 export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
-  const uniforms = { uRagged: { value: 1 }, ...ownUniforms };
+  const uniforms = { uRagged: { value: 1 }, uOwnShadow: { value: 0 }, ...ownUniforms };
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
@@ -153,7 +154,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
       float sunAt(vec3 at, vec3 normal, float rough) {
         // Step off the surface by a few cells of the shadow picture, or it would shade itself.
         float cell = uSunWidth / float(textureSize(tSun, 0).x);
-        vec4 p = uSunView * vec4(at + normal * (0.02 + cell * 3.0), 1.0);
+        vec4 p = uSunView * vec4(at + normal * (0.02 + cell * 3.0) + uSun * uOwnShadow, 1.0);
         vec2 uv = p.xy * 0.5 + 0.5;
         if (max(abs(p.x), abs(p.y)) > 1.0) return 1.0;
         float mine = (p.z * 0.5 + 0.5) * uSunDepth, lit = 0.0;
@@ -274,6 +275,7 @@ struct Mark {
   float tone;     // how bright the finished drawing should feel, 0..1
   float far;      // 0 at the figure, 1 in the distance
   float figure;   // 1 on the figure
+  float small;    // 1 where the figure is small on the page: fewer marks, or it falls apart
   float sky;      // 1 where nothing stands
   vec2 normal;    // where the surface faces, seen from the camera
   float edge;     // 1 where sunlight ends
@@ -471,6 +473,7 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
   lightMark(m, px, depth == shape.z ? depth : SKY);
   bool figure = isFigure(depth);
   m.figure = float(figure);
+  m.small = m.figure * falling(220.0, 520.0, uMetre / max(depth, 0.01) / uPixel);
   m.sky = step(SKY * 0.9, depth);
   int look = figure ? figureLook : worldLook;
   // Seen at a steep angle, stuck marks would crowd together, so those surfaces are drawn on the page.
@@ -591,8 +594,12 @@ vec3 impactFrame(vec2 px) {
   // The blow pushes a ragged ring of the second colour outward, broken into dots at its rim.
   float ring = length(away) * 1.5 + (noise(vec2(atan(away.y, away.x + 1e-6) * 5.0, uStep)) - 0.5) * 0.5;
   field = mix(second, field, max(step(ring, 0.62), 1.0 - dots(p, 13.0, 0.5, smoothstep(0.45, 1.05, ring))));
-  if (shape.z < SKY * 0.9) field = mix(field, pen, wrapLines(m, 12.0, falling(0.2, 0.6, light) * 0.7));
-  return mix(field, pen, step(0.30, line * falling(uFocus * 6.0, uFocus * 30.0, lineDepth)));
+  // Masses, not wires: the shaded side of a building is one black shape, and the road and far windows are left out.
+  vec3 facing = vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy))));
+  bool ground = dot(facing, uUp) > 0.8;
+  if (shape.z < uFocus * 14.0 && light < 0.40) return INK;
+  if (ground) return field;
+  return mix(field, pen, step(0.30, line * falling(uFocus * 2.5, uFocus * 7.0, lineDepth)));
 }
 
 void main() {

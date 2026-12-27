@@ -110,7 +110,8 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
   renderer.setSize(innerWidth, innerHeight, false);
   const { from, to, fov, roll = 0 } = spec.camera, drift = [0, 0, 0];
   const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.1, 900);
-  const { motion } = spec, drawing = Math.floor(frame / 2) * 2;   // the figure moves on twos, the camera on ones
+  const { motion } = spec, onOnes = motion?.ones && frame >= motion.ones[0] && frame < motion.ones[1];
+  const drawing = onOnes ? frame : Math.floor(frame / 2) * 2;   // the figure moves on twos, the camera on ones
   if (motion) {
     moveTo(drawing, motion, scene.children.find(child => child.userData.figure));
     motion.drift.forEach((way, i) => { drift[i] = way * frame / motion.frames; });
@@ -129,7 +130,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
     width: canvas.width, height: canvas.height, pixel: innerHeight / DESIGN_HEIGHT * renderer.getPixelRatio(),
     step: motion ? drawing / 2 : Number(query.get('step') ?? 3), focus: camera.position.distanceTo(aim), center: { x: center.x / 2 + 0.5, y: center.y / 2 + 0.5 },
     world, figure, mood: [color(script.shade), color(script.key)], effects: motion && frame >= motion.impact[0] && frame < motion.impact[1] ? { impact: 1 + (frame - motion.impact[0] >> 1) * 2 % 5, burst: 0.8 } : spec.effects,
-    drawn: [...spec.drawn ?? [], ...(motion?.effects ?? []).filter(({ from, length }) => drawing >= from && drawing < from + length).map(({ from, length, ...item }) => ({ ...item, age: (drawing - from) / length }))].map(item => ({ ...item, at: vector(item.at) })),
+    drawn: [...spec.drawn ?? [], ...(motion?.effects ?? []).filter(({ from, length }) => drawing >= from && drawing < from + length).map(({ from, length, begins = 0, ...item }) => ({ ...item, age: begins + (1 - begins) * (drawing - from) / length }))].map(item => ({ ...item, at: vector(item.at) })),
     script: {
       strength: script.strength ?? 0.8, key: color(script.key), shade: color(script.shade), rim: color(script.rim), rimSide: script.rimSide ?? [0, 0],
       airLow: color(script.airLow), airHigh: color(script.airHigh), reach: script.reach ?? 60, sun: vector(script.sun), sunSize: script.sunSize ?? 40,

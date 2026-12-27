@@ -107,13 +107,15 @@ ${SURFACE} {
   } else relight(-0.25 * shown);
   color = mix(mix(uBrick, uMortar, 0.16), wall, shown);
   // Plaster: a torn sheet with a thick edge that throws a shadow on the bricks.
-  float sheet = clouds(f.at * 0.55 + 4.0) + (noise(f.at * 5.0) - 0.5) * 0.10;
-  float below = clouds((f.at + vec2(-0.03, 0.06)) * 0.55 + 4.0) + (noise((f.at + vec2(-0.03, 0.06)) * 5.0) - 0.5) * 0.10;
+  // One large torn area per wall; many small ones were as loud as the figure.
+  float sheet = clouds(f.at * 0.17 + 4.0) + (noise(f.at * 3.0) - 0.5) * 0.045;
+  float below = clouds((f.at + vec2(-0.03, 0.06)) * 0.17 + 4.0) + (noise((f.at + vec2(-0.03, 0.06)) * 3.0) - 0.5) * 0.045;
   float limit = 1.0 - uCover * 1.6;
   if (sheet > limit) {
+    n = f.flat_;   // no brick shows its relief through the plaster
     vec3 coat = strokes(f.at, 0.22, 2.4, 0.6, 0.9);
     color = uPlaster * mix(1.0, coat.x > 0.66 ? 0.88 : coat.z > 0.70 ? 1.08 : 1.0, shown);
-    if (sheet < limit + 0.018) color = mix(color, vec3(1.0, 0.98, 0.94), 0.7);
+    if (sheet < limit + 0.007) color = mix(color, vec3(1.0, 0.98, 0.94), 0.7);
     id = uId;
     outline(f, id, 0.16, 0.12);
   } else if (below > limit) color *= mix(1.0, 0.55, shown);
@@ -170,7 +172,7 @@ ${SURFACE} {
   float shown = shows(f, 0.06);
   vec3 stone = cells(f.at * 14.0);
   color = uRoad * (0.92 + 0.16 * step(0.5, clouds(f.at * 0.7)));
-  if (stone.z > 0.72 && stone.x < 0.30) color = mix(color, uRoad * (stone.z > 0.9 ? vec3(2.7, 2.6, 2.2) : vec3(1.6)), shown);
+  if (stone.z > 0.93 && stone.x < 0.26) color = mix(color, uRoad * (stone.z > 0.98 ? vec3(2.7, 2.6, 2.2) : vec3(1.6)), shown);
   // A square patch of newer tar.
   vec4 patch_ = blocks(f.at + 0.8, vec2(5.0, 6.0), 0.4);
   float cut = boxAt(patch_.xy, vec2(0.8, 0.55), 0.03) + (noise(f.at * 6.0) - 0.5) * 0.05;
@@ -180,7 +182,7 @@ ${SURFACE} {
   if (mark < 0.0 && worn > uWear) { color = uPaintInk; if (worn < uWear + 0.05) color *= 0.72; outline(f, id, 0.22, 0.12); }
   // Tar poured over cracks: fat, glossy, lit along one side.
   float seam = ridge(f.at * 0.55 + 3.0, 0.030), side = ridge(f.at * 0.55 + vec2(3.012, 3.02), 0.030);
-  if (seam > 0.5) { color = side < 0.5 ? vec3(0.45, 0.42, 0.72) : uTar; outline(f, id, 0.34, 0.07); }
+  if (seam > 0.5) { color = side < 0.5 ? vec3(0.45, 0.42, 0.72) : uTar; }
 }`,
   },
 
@@ -481,7 +483,7 @@ ${SURFACE} {
 
   graffiti: {
     about: 'A painted-over wall: swollen abstract throw-ups with block shadows, spray clouds, scrawls and drips',
-    uniforms: { uWall: ink(0.38, 0.30, 0.56), uSprayA: ink(1.0, 0.16, 0.50), uSprayB: ink(0.10, 0.84, 0.92), uSprayC: ink(1.0, 0.82, 0.10), uOutline: ink(0.08, 0.04, 0.16) },
+    uniforms: { uPieceX: 0, uPieceY: 2.7, uWall: ink(0.38, 0.30, 0.56), uSprayA: ink(1.0, 0.16, 0.50), uSprayB: ink(0.10, 0.84, 0.92), uSprayC: ink(1.0, 0.82, 0.10), uOutline: ink(0.08, 0.04, 0.16) },
     glsl: /* glsl */`
 /** One swollen piece: a row of fat strokes, bars, hooks and rings melted together. No letters, on purpose. */
 float throwUp(vec2 p, float seed) {
@@ -522,11 +524,13 @@ ${SURFACE} {
   if (abs(scrawl - hand) < 0.020 && noise(vec2(f.at.x * 0.7, floor(f.at.y / 1.3) + 5.0)) > 0.42) color = mix(color, uOutline, shown);
   // Two layers of throw-ups; the newer one covers the older.
   for (float layer = 0.0; layer < 1.5; layer++) {
-    vec2 size = vec2(3.3, 2.2);
-    vec4 t = blocks(f.at + layer * vec2(1.5, 1.05), size, 0.45);
+    // Small tags below, one large piece over them.
+    float large = layer > 0.5 ? 2.1 : 1.0;
+    vec2 size = layer > 0.5 ? vec2(11.0, 7.0) : vec2(3.3, 2.2);
+    vec4 t = blocks(layer > 0.5 ? f.at - vec2(uPieceX, uPieceY) + size * 0.5 : f.at, size, 0.45);
     float seed = hash(t.zw + layer * 17.0) * 50.0;
-    if (layer > 0.5 && hash(t.zw + 71.0) < 0.35) continue;
-    vec2 p = turn(t.xy, (hash(t.zw + 3.0) - 0.5) * 0.3);
+    if (layer < 0.5 && hash(t.zw + 71.0) < 0.6) continue;
+    vec2 p = turn(t.xy, (hash(t.zw + 3.0) - 0.5) * 0.3) / large;
     float d = throwUp(p, seed), block = min(throwUp(p - vec2(0.05, -0.05), seed), throwUp(p - vec2(0.10, -0.10), seed));
     vec3 inner = spray(fract(seed)), other = spray(fract(seed + 0.34));
     // Paint ran before it dried.

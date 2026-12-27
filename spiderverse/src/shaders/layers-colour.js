@@ -51,11 +51,11 @@ export const COLOUR_LAYERS = {
       if (much > 0.02) { float level = floor(clamp(much, 0.0, 1.0) * steps_ + b.x * 0.9) / steps_; vec3 tint_ = m.lit / much;
         color = mix(color, mix(tint_ * (0.30 + 0.75 * brightness(m.base)), m.base * tint_ * 1.7 + tint_ * 0.10, own), clamp(level * power * (1.0 - 0.9 * smoothstep(0.42, 0.62, m.light)), 0.0, 1.0)); }` },
   shine: { group: 'tone', about: 'One hard, brushed highlight where light bounces to the eye', params: { edge: [0.35, 0.02, 1], rough: [0.25, 0, 1], power: [0.85, 0, 1] }, tints: { light: '#fffaf0' },
-    glsl: 'color = mix(color, light, step(edge, m.shine + (strokes(q, 12.0, 2.4, -0.9, 1.0).x - 0.5) * rough * step(0.05, m.shine)) * power);' },
+    glsl: 'color = mix(color, light, step(edge, m.shine + (strokes(q, 12.0, 2.4, -0.9, 1.0).x - 0.5) * rough * step(0.05, m.shine)) * power * (1.0 - 0.8 * m.small));' },
   core: { group: 'tone', about: 'Solid black in the deepest shade', params: { edge: [0.1, 0, 1] }, tints: { ink: '#120a26' },
     glsl: 'color = mix(color, ink, step(m.light, edge));' },
   spotBlacks: { group: 'tone', about: 'Solid black pools in corners, under things and in deep shade', params: { amount: [0.55, 0, 1], shade: [0.12, 0, 1], feather: [0.35, 0, 1] }, tints: { ink: '#120a26' },
-    glsl: 'float deep = m.nook * 1.6 + falling(0.0, 0.5, m.light) * shade * 2.0; float brush = noise(turn(q, -0.72) / vec2(26.0, 3.2)); color = mix(color, ink, step(1.0 - amount, deep * (1.0 - feather * brush)) * step(m.light, 1.0));' },
+    glsl: 'float deep = m.nook * 1.6 + falling(0.0, 0.5, m.light) * shade * 2.0; float brush = noise(turn(q, -0.72) / vec2(26.0, 3.2)); color = mix(color, ink, step(1.0 - amount * (1.0 - 0.45 * m.small), deep * (1.0 - feather * brush)) * step(m.light, 1.0));' },
   hotEdge: { group: 'tone', about: 'A burning band of colour where sunlight ends', params: { power: [1, 0, 1], dotted: [0.35, 0, 1] }, tints: { heat: '#ff2f5e' },
     glsl: 'float band = smoothstep(0.35, 0.9, m.edge + (noise(q / 26.0) - 0.5) * 0.5); float solid = step(0.62, band); color = mix(color, heat, max(solid * (1.0 - dotted), dots(q, 4.6, 0.5, band * 0.9) * step(0.05, band)) * power);' },
   bounce: { group: 'tone', about: 'Coloured light thrown back into the shade from below', params: { edge: [0.35, -1, 1], power: [0.45, 0, 1] }, tints: { light: '#ff5a8a' },

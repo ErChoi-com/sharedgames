@@ -12,3 +12,6 @@
 - Echoes go behind the body and over the city. In front, they hid the figure.
 - People get calmer light than the city: soft turns, little brush raggedness, and shade that keeps the colour of the cloth. With the city's treatment they broke up into patches. In the film stills, people are large smooth volumes with fine marks on top.
 - Faces have a small light of their own that follows the camera, because leaps often put them in the shade.
+- Figures ignore shadows from their own arms (`uOwnShadow`), and carry fewer marks when they are small on the page: striped and dotted, a small body reads as camouflage.
+- Dots on walls appear only where a shadow ends. A flat wall has one light all over, so dots there are noise that competes with the figure.
+- The impact drawing is built from solid black masses, with no road texture and no far windows: a flash frame is read in a tenth of a second.
