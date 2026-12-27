@@ -4,6 +4,7 @@ import '@fontsource/comic-neue/700.css';
 import './style.css';
 import { pageRatio, PrintRenderer } from './print.js';
 import { Figure, POSES } from './figure.js';
+import { loadPeople } from './people.js';
 import { City } from './city.js';
 import { Panels } from './panels.js';
 import { momentAt } from './story.js';
@@ -35,6 +36,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
+await loadPeople(['courier']);
 const figure = new Figure();
 const city = new City();
 scene.add(city.group, figure.group);

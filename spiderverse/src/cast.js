@@ -76,12 +76,13 @@ function courier() {
   return {
     name: 'Relay',
     about: 'A rooftop courier in a long yellow jacket, who knows every short cut over the city and none through it.',
+    model: 'courier',
     joints,
     strands: { locks: mop.locks, color: [0.085, 0.065, 0.150], light: [0.24, 0.20, 0.38], count: 34, thick: 0.0016, over: 0.10, splay: 0.013 },
     stand: {
       root: [0, 10, -7], spine: [-3, -5, 7], chest: [4, -6, 7], head: [2, 20, -8],
-      armL: [24.8, -33.1, -54.3], foreL: [-145.3, -46.5, -153.3], handL: [-11.6, 9, -45.4],
-      armR: [65.3, 42, 27], foreR: [-98.1, 60.1, 99.3], handR: [-37.3, -33.4, -54.4],
+      armL: [70.3, -76.6, 8.8], foreL: [18.3, -124.6, 35.1], handL: [-3.7, -4.7, 0],
+      armR: [0.6, 13.2, 77.3], foreR: [5.1, 3.5, 2.4], handR: [0.3, 6.9, 9.1],
       legL: [-15.5, 0.6, 11.6], shinL: [13.6, 0.3, 1.1], footL: [3.2, 15.9, -5.3], legR: [3.2, -9.5, 12.6], shinR: [0.2, 0, -1.1], footR: [-3, -12, -4.2],
     },
     box: [[-0.93, -1.17, -0.21], [0.88, 0.91, 0.24]],
@@ -163,7 +164,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   }
 }`,
     ribbons: [ribbon({
-      joint: 'chest', at: [0.02, 0.200, -0.075], width: [0.030, 0.060], length: 0.95, drift: -0.25, turns: 1.4,
+      joint: 'chest', at: [0.03, 0.375, -0.085], width: [0.030, 0.060], length: 0.95, drift: -0.25, turns: 1.4,
       surface: /* glsl */`${PAINT}
 void surface(inout vec3 color, inout float glow, inout float id) {
   prepare(0.09);

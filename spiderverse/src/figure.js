@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAST } from './cast.js';
 import { growHair } from './hair.js';
 import { inkMaterial } from './print.js';
+import { builtPerson, moveFace, partMaterial } from './people.js';
 import { madeOf } from './shaders/layers-made.js';
 import { surfaceNet } from './surface-net.js';
 
@@ -159,7 +160,8 @@ const isQuiet = pose => ['root', 'legL', 'legR', 'shinL', 'shinR'].every(name =>
 
 // One body: a skeleton of its own around the shared mesh.
 class Body {
-  constructor({ joints: rest, stand }, geometry, material) {
+  // pieces: [{ geometry, material, faces }], all moved by the same skeleton.
+  constructor({ joints: rest, stand }, pieces) {
     this.stand = stand;
     this.joints = {};
     for (const [name, [parent, x, y, z]] of Object.entries(rest)) {
@@ -168,11 +170,16 @@ class Body {
       joint.position.set(x - from[0], y - from[1], z - from[2]);
       if (parent) this.joints[parent].add(joint);
     }
-    this.mesh = new THREE.SkinnedMesh(geometry, material);
+    this.pieces = pieces.map(({ geometry, material, faces }) => ({ mesh: new THREE.SkinnedMesh(geometry, material), faces }));
+    this.mesh = this.pieces[0].mesh;
     this.mesh.add(this.joints.hips);
     this.mesh.updateMatrixWorld(true);
-    this.mesh.bind(new THREE.Skeleton(JOINT_NAMES.map(name => this.joints[name])));
-    this.mesh.frustumCulled = false;
+    const bones = new THREE.Skeleton(JOINT_NAMES.map(name => this.joints[name]));
+    for (const { mesh } of this.pieces) {
+      mesh.bind(bones, new THREE.Matrix4());
+      mesh.frustumCulled = false;
+      if (mesh !== this.mesh) this.mesh.add(mesh);
+    }
   }
 
   pose(from, to, amount, sway) {
@@ -310,18 +317,25 @@ export class Figure {
   /** `character` is an entry of CAST. Building the body takes up to a second, so keep a figure you will show again. */
   constructor(character = CAST.courier) {
     this.group = new THREE.Group();
-    const geometry = bodyGeometry(character);
+    const built = builtPerson(character.model);   // made in Blender, when its file was loaded; otherwise sculpted here
+    if (built) character = { ...character, joints: built.joints, strands: null };
+    this.sole = built?.sole ?? character.sole ?? 0.10;
     this.face = { uRagged: { value: SMOOTH }, uMade: { value: madeOf('cloth') }, uOwnShadow: { value: 1.3 }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
+    const pieces = built?.parts.map(part => ({ ...part, material: partMaterial(part, this.face) }))
+      ?? [{ geometry: bodyGeometry(character), material: inkMaterial(character.clothes, this.face) }];
+    this.body = new Body(character, pieces);
     this.express('calm');
-    this.body = new Body(character, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;
-    this.echoes = ECHO_COLORS.map(color => new Body(character, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
+    this.echoes = ECHO_COLORS.map(color => {
+      const material = inkMaterial(ECHO, { uColor: { value: color } });
+      return new Body(character, pieces.map(piece => ({ ...piece, material })));
+    });
     this.hairs = character.strands ? hairMesh(character.strands, character.joints.head) : null;
     if (this.hairs) { this.hairs.renderOrder = 2; this.joints.head.add(this.hairs); }
     this.ribbons = (character.ribbons ?? []).map(spec => new Ribbon(spec));
     // Echoes go over the city and under the body and its ribbons, whatever is nearer.
-    for (const { mesh } of [this.body, ...this.ribbons]) mesh.renderOrder = 2;
-    for (const { mesh } of this.echoes) {
+    for (const { mesh } of [...this.body.pieces, ...this.ribbons]) mesh.renderOrder = 2;
+    for (const { mesh } of this.echoes.flatMap(echo => echo.pieces)) {
       mesh.renderOrder = 1;
       mesh.material.depthWrite = false;
     }
@@ -350,6 +364,7 @@ export class Figure {
     this.face.uEyes.value.set(open * (1 - blink), raised, right + look[0], up + look[1]);
     this.face.uBrows.value.set(...expression.brows);
     this.face.uMouth.value.set(...expression.mouth);
+    moveFace(this.body.pieces, name, blink);
   }
 
   /** World position of a joint, for aiming a camera. */

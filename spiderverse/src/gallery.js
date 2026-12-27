@@ -8,6 +8,7 @@ import { pageRatio, PrintRenderer, inkMaterial, setLean } from './print.js';
 import { CAST } from './cast.js';
 import { City } from './city.js';
 import { Figure, POSES } from './figure.js';
+import { loadPeople } from './people.js';
 import { INKS } from './kit/inks.js';
 import { PROP_THEMES, buildProp } from './kit/props.js';
 import { LOOKS } from './looks.js';
@@ -106,6 +107,7 @@ function propSubject(name) {
   };
 }
 
+await loadPeople(Object.keys(CAST));
 const figures = new Map();   // bodies take long to build, so they are kept
 function buildCharacterModel(key) {
   if (!figures.has(key)) figures.set(key, new Figure(CAST[key]));

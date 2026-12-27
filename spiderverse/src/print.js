@@ -19,6 +19,7 @@ const NO_EFFECTS = {
 
 const vertexShader = /* glsl */`
 #include <common>
+#include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 out vec3 vWorld;
 out vec3 vRest;
@@ -33,9 +34,11 @@ out float vCorner;
 uniform float uLean;
 void main() {
   #include <beginnormal_vertex>
+  #include <morphnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
+  #include <morphtarget_vertex>
   #include <skinning_vertex>
   mat4 model = modelMatrix;
   #ifdef USE_INSTANCING

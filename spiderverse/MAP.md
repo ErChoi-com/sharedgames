@@ -24,6 +24,7 @@ graph TD
   main --> figure
   main --> print
   figure --> cast[cast.js]
+  figure --> people[people.js]
   cast --> shapes[cast-shapes.js]
   cast --> clothes[cast-paint.js]
   clothes --> shapes
@@ -52,7 +53,7 @@ graph TD
 - `shaders/layers-made.js`: the 13 materials a thing can be made of, their numbers, and one drawing layer for each. Imports nothing.
 - `shaders/surfaces*.js`: what things are made of. `shaders/effects*.js`: drawn effects. `shaders/common.js`: shared GLSL.
 - `nodes/`: node library, compiler, editor page and examples.
-- `cast.js`: the six characters as shapes and paint, each with a stand of their own. `cast-shapes.js`: skeleton, lofted garments, hands, shoes, ribbons. `cast-paint.js`: cloth, faces and hair. `figure.js`: turns one into a posed body.
+- `cast.js`: the six characters as shapes and paint, each with a stand of their own. `cast-shapes.js`: skeleton, lofted garments, hands, shoes, ribbons. `cast-paint.js`: cloth, faces and hair. `figure.js`: turns one into a posed body. `people.js`: loads the people that were built in Blender, which replace the sculpted ones.
 - `hair.js`: single hairs and curls grown along the sculpted locks, plain numbers.
 - `kit/`: props. `builder.js` has the basic shapes. Each kind of thing gathers its own files: `props-street.js` from `props-street-*.js`, `props-buildings.js` from `props-buildings-*.js`, `props-gear.js` and `props-vehicles.js` from `props-<thing>.js`. What several share is in `street-parts.js`, `building-parts.js`, `gear-parts.js` and `vehicle-parts.js`. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
 - `words.js`: sound words as solid lettering. `outline.js`: picture of a letter to its outline, plain numbers.
@@ -60,6 +61,6 @@ graph TD
 - `scenes.js`: staging and light of the bench scenes, plain data. `bench.js` draws them.
 - `gallery.js`: the shader lab.
 - `main.js`, `story.js`, `panels.js`, `city.js`: the older moving demo.
-- `tools3d/`: free 3D software. Reads `src/looks.js`, `src/kit/inks.js`, `src/shaders/` and `src/print.js`; writes `assets/models/`. Nothing in `src/` runs it.
+- `tools3d/`: free 3D software. Reads `src/looks.js`, `src/kit/inks.js`, `src/shaders/` and `src/print.js`; writes `assets/models/`. Nothing in `src/` runs it. `tools3d/people/` builds the cast: bodies, draped clothes, hair and faces.
 
 `.claude/` is the agent harness and has its own `MAP.md`.

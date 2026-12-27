@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CAST } from './cast.js';
 import { Figure } from './figure.js';
+import { loadPeople } from './people.js';
 import { finishedProp, loadFinished } from './kit/finished.js';
 import { PROPS } from './kit/props.js';
 import { cityBlocks } from './skyline.js';
@@ -68,7 +69,7 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
   figure.group.updateMatrixWorld(true);
   if (!floating) {
     const feet = ['footL', 'footR'].map(joint => figure.locate(joint, new THREE.Vector3()).y);
-    figure.group.position.y += at[1] - Math.min(...feet) + (CAST[who].sole ?? 0.10) * size;
+    figure.group.position.y += at[1] - Math.min(...feet) + figure.sole * size;
     figure.group.updateMatrixWorld(true);
   }
   figure.drawScarf(1.3, vector(wind).normalize(), eye);
@@ -188,6 +189,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
 
 await loadLettering();
 const alone = query.get('scene')?.includes(':');   // a model by itself: have them all ready
+await loadPeople(Object.keys(CAST));
 await loadFinished(alone ? Object.keys(PROPS) : Object.values(SCENES).flatMap(({ props = [] }) => props.map(([name]) => name)));
 show(query.get('scene') ?? Object.keys(SCENES)[0], query.get('world'), query.get('figure'));
 window.bench = show;   // for scripts that draw many pictures

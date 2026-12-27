@@ -38,7 +38,8 @@ async function buildSubject(id, materials) {
     for (const { ink, geometry } of buildProp(name)) object.add(new THREE.Mesh(geometry, materials[ink]));
     return { object, box: new THREE.Box3().setFromObject(object) };
   }
-  const [{ CAST }, { Figure, POSES }] = await Promise.all([import('../cast.js'), import('../figure.js')]);
+  const [{ CAST }, { Figure, POSES }, { loadPeople }] = await Promise.all([import('../cast.js'), import('../figure.js'), import('../people.js')]);
+  await loadPeople([name]);
   const figure = new Figure(CAST[name]), [low, high] = CAST[name].box, wind = new THREE.Vector3(-0.8, 0.25, -0.5).normalize();
   return {
     object: figure.group, box: new THREE.Box3(new THREE.Vector3(low[0] * 0.6, low[1], low[2]), new THREE.Vector3(high[0] * 0.6, high[1], high[2])),
