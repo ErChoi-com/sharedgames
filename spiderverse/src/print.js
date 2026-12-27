@@ -183,7 +183,9 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         if (uSunOn > 0.5) key = uSun;
         float light = dot(n, key) * 0.5 + 0.5;
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
-        float edge = daub(brushAt / brushSize) - 0.5;
+        // Far walls are plain: a brush mark as tall as a house looks melted.
+        float plain = smoothstep(45.0, 85.0, vDepth);
+        float edge = (daub(brushAt / brushSize) - 0.5) * (1.0 - plain);
         light = clamp(light + edge * 0.42 * uRagged * uPaint - vCorner * 0.45, 0.0, 1.0);
         float sunEdge = 0.0;
         if (uSunOn > 0.5) {
@@ -191,10 +193,12 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
           if (!gl_FrontFacing) facing = -facing;
           light = min(light, mix(0.26 + edge * 0.12 * uPaint, 1.0, sunAt(vPlaced, facing, edge)));
           float width = clamp(vDepth * 0.006, 0.015, 0.25);
-          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width) * (1.0 - helped);
+          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width) * (1.0 - helped) * (1.0 - plain);
           light = max(light, helped * clamp(dot(n, cameraKey()) * 0.5 + 0.5 + edge * 0.42 * uRagged * uPaint, 0.0, 1.0));
+          // A face far from the camera is a few dozen pixels: keep it out of the deepest shade altogether.
+          light = max(light, helped * 0.52 * smoothstep(1.6, 2.8, vDepth));
         }
-        float mottle = daub(brushAt / brushSize * 1.7 + 31.0) - 0.5;
+        float mottle = (daub(brushAt / brushSize * 1.7 + 31.0) - 0.5) * (1.0 - plain);
         vec3 tint = mix(vec3(0.84, 0.80, 1.16), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
         vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38 * mix(0.4, 1.0, uRagged));
         color = mix(color, painted, uPaint * (1.0 - glow));
@@ -501,9 +505,9 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
     }
     if (uAirReach > 0.0 && m.figure < 0.5 && m.sky < 0.5) {
       float air = clamp(1.0 - exp(-depth * 1.6 / uAirReach), 0.0, 1.0);
-      air = clamp(air + stroke * 0.35 * air, 0.0, 1.0);
+      air = clamp(air + stroke * 0.12 * air, 0.0, 1.0);
       air = mix(air, floor(air * 7.0 + 0.5) / 7.0, 0.7) * (m.light > 1.0 ? 0.35 : 1.0);
-      m.base = mix(m.base, mix(uAirLow, uAirHigh, clamp(px.y / uSize.y + stroke * 0.4, 0.0, 1.0)), air);
+      m.base = mix(m.base, mix(uAirLow, uAirHigh, clamp(px.y / uSize.y + stroke * 0.08, 0.0, 1.0)), air);
       // Haze swallows light and shade alike; sunlight on a wall that is almost gone looked like grey dirt.
       if (m.light <= 1.0) m.light = mix(m.light, 0.54, smoothstep(0.35, 0.85, air));
     }

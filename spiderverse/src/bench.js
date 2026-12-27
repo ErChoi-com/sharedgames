@@ -36,7 +36,7 @@ function block({ surface, size, at, turn, settings = {} }) {
 }
 
 /** Stands a figure so that its lower foot touches `at`. */
-function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind = [-0.7, 0.25, 0.3], face = 'calm', look }) {
+function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind = [-0.7, 0.25, 0.3], face = 'calm', look }, eye) {
   const figure = new Figure(CAST[who]);
   const pose = STANCES[stance];
   turned(figure.group, at, turn, size);
@@ -48,7 +48,7 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
     figure.group.position.y += at[1] - Math.min(...feet) + (CAST[who].sole ?? 0.10) * size;
     figure.group.updateMatrixWorld(true);
   }
-  figure.drawScarf(1.3, vector(wind).normalize());
+  figure.drawScarf(1.3, vector(wind).normalize(), eye);
   figure.group.userData.figure = figure;
   return figure.group;
 }
@@ -63,7 +63,7 @@ function stageOf(name) {
     for (const item of spec.blocks ?? []) stage.add(block(item));
     for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(finishedProp(prop), at, turn, size));
     for (const { text, at, turn, ...style } of spec.words ?? []) stage.add(turned(solidWord(text, style), at, turn));
-    for (const person of spec.cast ?? []) stage.add(standing(person));
+    for (const person of spec.cast ?? []) stage.add(standing(person, vector(spec.camera.from)));
     stages.set(name, stage);
   }
   return stages.get(name);
@@ -73,7 +73,7 @@ const EASE_FRAMES = 6;   // how long a snap from one key to the next takes
 const smooth = x => x * x * (3 - 2 * x);
 
 /** Puts the moving figure where it belongs at a film frame. Returns how far the camera has drifted, 0..1. */
-function moveTo(frame, { keys, frames }, group) {
+function moveTo(frame, { keys, frames }, group, eye) {
   const next = keys.findIndex(key => key.frame > frame);
   const now = keys[(next < 0 ? keys.length : next) - 1], before = keys[Math.max(0, keys.indexOf(now) - 1)];
   const snapped = smooth(Math.min(1, (frame - now.frame + 2) / EASE_FRAMES)), after = next < 0 ? now : keys[next];
@@ -86,7 +86,7 @@ function moveTo(frame, { keys, frames }, group) {
   figure.pose(STANCES[before.stance], STANCES[now.stance], snapped, frame * 0.06);
   figure.express(now.face, { look: now.look, blink: now.blinks?.includes(frame - now.frame) ? 1 : 0 });
   group.updateMatrixWorld(true);
-  figure.drawScarf(1 + frame / 24, new THREE.Vector3(-0.8, 0.2, 0.2).normalize());
+  figure.drawScarf(1 + frame / 24, new THREE.Vector3(-0.8, 0.2, 0.2).normalize(), eye);
   return frame / frames;
 }
 
@@ -113,7 +113,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
   const { motion } = spec, onOnes = motion?.ones && frame >= motion.ones[0] && frame < motion.ones[1];
   const drawing = onOnes ? frame : Math.floor(frame / 2) * 2;   // the figure moves on twos, the camera on ones
   if (motion) {
-    moveTo(drawing, motion, scene.children.find(child => child.userData.figure));
+    moveTo(drawing, motion, scene.children.find(child => child.userData.figure), vector(from));
     motion.drift.forEach((way, i) => { drift[i] = way * frame / motion.frames; });
   }
   camera.position.set(...from.map((value, i) => value + drift[i]));

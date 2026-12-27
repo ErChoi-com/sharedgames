@@ -178,6 +178,8 @@ class Body {
   }
 }
 
+// A flat band never shows less than this share of its width: edge-on it would shrink to a thread.
+const LEAST_WIDTH = 0.5;
 const RINGS = 16;
 const SMOOTH = 0.3;   // people are painted in larger, calmer shapes than the city around them
 
@@ -220,7 +222,7 @@ class Ribbon {
     return [-Math.cos(k / sides * 2 * Math.PI), Math.sin(k / sides * 2 * Math.PI)];
   }
 
-  draw(joints, time, wind) {
+  draw(joints, time, wind, eye) {
     const { joint, at, away, awayOf, pull, length, width, depth, belly, sides, drift, wave, phase, turns, follow } = this.spec;
     const start = joints[joint].localToWorld(new THREE.Vector3(...at));
     const off = new THREE.Vector3(...away).transformDirection(joints[awayOf].matrixWorld);
@@ -241,6 +243,10 @@ class Ribbon {
       const twist = t * turns + Math.sin(time * 5 - t * 5 + phase) * 0.5 * Math.min(1, turns);
       const across = new THREE.Vector3(Math.cos(twist), 0, Math.sin(twist)).applyQuaternion(toWind);
       if (follow) across.copy(bodySide).addScaledVector(along, -bodySide.dot(along)).normalize().applyAxisAngle(along, twist);
+      if (eye && sides === 2) {
+        const facing = new THREE.Vector3().subVectors(eye, center).cross(along).normalize(), seen = across.dot(facing);
+        if (Math.abs(seen) < LEAST_WIDTH) across.addScaledVector(facing, (seen < 0 ? -1 : 1) * LEAST_WIDTH - seen).normalize();
+      }
       const face = new THREE.Vector3().crossVectors(across, along).normalize();
       const grow = belly * Math.sin(Math.PI * Math.sqrt(t));
       const halfWidth = width[0] + (width[1] - width[0]) * t + grow, halfDepth = depth[0] + (depth[1] - depth[0]) * t + grow;
@@ -311,10 +317,10 @@ export class Figure {
     return this.joints[joint].getWorldQuaternion(out);
   }
 
-  /** Lays the scarf, coat tails or hair along the wind (a unit vector; up, because the figure falls). Call after `pose`. */
-  drawScarf(time, wind = UP) {
+  /** Lays the scarf, coat tails or hair along the wind (a unit vector; up, because the figure falls). Call after `pose`. `eye` is where the camera stands. */
+  drawScarf(time, wind = UP, eye) {
     for (const ribbon of this.ribbons) {
-      ribbon.draw(this.joints, time, wind);
+      ribbon.draw(this.joints, time, wind, eye);
       // Ribbons are laid out in the world, so undo wherever the figure itself was moved to.
       ribbon.mesh.matrixAutoUpdate = false;
       ribbon.mesh.matrix.copy(this.group.matrixWorld).invert();

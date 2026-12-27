@@ -173,25 +173,39 @@ const trouser = (part, x, stations, folds = [], soft = 0.03) => bothSides((side,
   ];
 });
 
-/** A strong, slightly oversized hand: slab of a palm, fat thumb, blunt fingers that hang in a loose curl. */
+// Index to little finger: [place across the palm, fan, bend of each joint in degrees, length of each bone].
+const FINGERS = [
+  [0.0365, 0.26, [2, 10, 10], [0.040, 0.030, 0.021]],
+  [0.0125, 0.07, [16, 24, 18], [0.044, 0.034, 0.022]],
+  [-0.0120, -0.10, [28, 32, 22], [0.041, 0.031, 0.021]],
+  [-0.0350, -0.30, [30, 30, 20], [0.034, 0.025, 0.018]],
+];
+
+/** A strong, slightly oversized hand: slab of a palm, fat thumb, and fingers that hang loose, the first almost straight. */
 const hands = (j, size = 1.2, { curl = 1, fingers = 1 } = {}) => bothSides((side, s) => {
   const [, wrist, y] = j.handL, RAD = Math.PI / 180;
   const at = (reach, up, forward) => [s * (wrist - 0.02 + reach * size), y + up * size, forward * size];
   const bar = (...points) => bend(points.map(([reach, up, forward, r]) => [...at(reach, up, forward), r * size]));
-  const finger = ([z, first, second, near, far]) => {
-    const a = first * curl * RAD, b = (first + second) * curl * RAD;
-    const middle = [0.092 + Math.cos(a) * near * fingers, -Math.sin(a) * near * fingers];
-    return bar([0.088, 0.002, z, 0.0165], [...middle, z * 1.12, 0.0155],
-      [middle[0] + Math.cos(b) * far * fingers, middle[1] - Math.sin(b) * far * fingers, z * 1.14, 0.0125]);
+  // Three bones to a finger. They fan out, so that air shows between them.
+  const finger = ([z, splay, angles, bones]) => {
+    const points = [[0.086, 0.003, z, 0.0142]];
+    let bent = 0;
+    bones.forEach((bone, i) => {
+      const [reach, up, forward] = points[i];
+      bent += angles[i] * curl * RAD;
+      points.push([reach + Math.cos(bent) * bone * fingers, up - Math.sin(bent) * bone * fingers, forward + splay * bone, [0.0138, 0.0124, 0.0098][i]]);
+    });
+    return bar(...points);
   };
   const palm = prism(0, 0, 0, 0.100, [0.019, 0.028], [0.021, 0.048], 0.017);
   return [
     [`hand${side}`, bar([-0.05, 0, 0, 0.025], [0.02, 0, 0, 0.026]), 0.01],
     [`hand${side}`, (x, py, z) => palm((py - y) / size, (s * x - wrist + 0.02) / size, z / size) * size, 0.02],
-    [`hand${side}`, bar([0.090, 0.004, -0.030, 0.0175], [0.093, 0.005, 0.030, 0.0185]), 0.012],
-    ...[[0.0360, 10, 20, 0.042, 0.036], [0.0125, 24, 30, 0.046, 0.040], [-0.0120, 30, 34, 0.043, 0.037], [-0.0350, 36, 40, 0.035, 0.030]]
-      .map(each => [`hand${side}`, finger(each), 0.006]),
-    [`hand${side}`, bar([0.022, -0.004, 0.022, 0.021], [0.058, -0.012, 0.056, 0.0185], [0.098, -0.022, 0.074, 0.0145]), 0.012],
+    [`hand${side}`, bar([0.086, 0.002, -0.033, 0.0155], [0.090, 0.004, 0.033, 0.0165]), 0.012],
+    ...FINGERS.map(([z, splay, ...rest]) => [`hand${side}`, finger([z, splay, ...rest]), 0.003]),
+    ...FINGERS.map(([z]) => [`hand${side}`, ellipsoid(...at(0.088, 0.010, z), 0.0125 * size, 0.0105 * size, 0.0110 * size), 0.007]),   // knuckles
+    [`hand${side}`, bar([0.020, -0.004, 0.022, 0.0205], [0.054, -0.012, 0.058, 0.0175]), 0.014],
+    [`hand${side}`, bar([0.054, -0.012, 0.058, 0.0170], [0.086, -0.020, 0.080, 0.0150], [0.112, -0.030, 0.088, 0.0112]), 0.006],
   ];
 });
 
@@ -220,7 +234,7 @@ const fineGrids = (j, headBox, hand = 1.2, shoe = 1.08) => [
     const [, wrist, y] = j.handL, near = wrist - 0.02 - 0.09 * hand, far = wrist - 0.02 + 0.21 * hand;
     const [, x, ankle] = j.footL;
     return [
-      { joint: `hand${side}`, cell: 0.0065, box: [[Math.min(s * near, s * far), y - 0.115 * hand, -0.085 * hand], [Math.max(s * near, s * far), y + 0.045 * hand, 0.115 * hand]] },
+      { joint: `hand${side}`, cell: 0.005, box: [[Math.min(s * near, s * far), y - 0.115 * hand, -0.085 * hand], [Math.max(s * near, s * far), y + 0.045 * hand, 0.115 * hand]] },
       { joint: `foot${side}`, cell: 0.008, box: [[s * x - 0.115 * shoe, ankle - 0.215, -0.13 * shoe], [s * x + 0.115 * shoe, ankle + 0.20, 0.245 * shoe]] },
     ];
   }),
@@ -298,8 +312,23 @@ void knit(inout vec3 color, float across) {
 `;
 
 // Where on a limb a point lies: metres along it, angle around it.
-const limbPaint = j => /* glsl */`
+const limbPaint = (j, hand = 1.2) => /* glsl */`
 vec2 armAt(vec3 p) { return vec2(abs(p.x), atan(p.y - ${glsl(j.armL[2])}, p.z)); }
+// The drawing on a hand: a line between fingers, a stroke over each knuckle and joint.
+void handLines(inout vec3 color, vec3 p) {
+  vec3 q = vec3(abs(p.x) - ${glsl(j.handL[1] - 0.02)}, p.y - ${glsl(j.armL[2])}, p.z) / ${glsl(hand)};
+  float past = max(q.x - 0.086, 0.0);
+  if (q.z > 0.056 + past * 0.3) return;                                  // the thumb
+  vec3 own = color, ink = deeper(deeper(color));
+  float a = abs(q.z - 0.0245 - past * 0.165), b = abs(q.z - 0.0003 + past * 0.015), c = abs(q.z + 0.0235 + past * 0.20);
+  float gap = min(a, min(b, c));
+  fill(color, max(gap - 0.0016 * smoothstep(0.070, 0.105, q.x), 0.072 - q.x), ink);
+  if (q.y > -0.004) {
+    float bow = gap * gap * 9.0;
+    fill(color, max(abs(q.x - 0.0965 - bow) - 0.0011, 0.0050 - gap), mix(own, ink, 0.75));
+    fill(color, max(abs(q.x - 0.1290 + bow) - 0.0009, 0.0060 - gap), mix(own, ink, 0.6));
+  }
+}
 vec2 legAt(vec3 p) { return vec2(p.y, atan(abs(p.x) - ${glsl(j.footL[1])}, p.z)); }
 vec2 trunkAt(vec3 p) { return vec2(p.y, atan(p.x, p.z)); }
 // Laces, eyelets, toe cap, heel tab and sole of a shoe. p is measured from the ankle.
@@ -339,7 +368,7 @@ const FACE = {
   jaw: 1, chin: 1, cheeks: 1, brow: 1,                 // strength of the big planes
   nose: { long: 1, wide: 1, out: 0 },
   skin: [0.78, 0.48, 0.33], blush: [0.95, 0.30, 0.26], freckles: 0,
-  eye: { x: 0.0345, y: 0.003, half: 0.0285, open: 0.70, low: 0.46, slant: 0.12, iris: [0.10, 0.62, 0.62], size: 0.66, gaze: [0.08, 0.10], lash: 1, shadow: null },
+  eye: { x: 0.0345, y: 0.003, half: 0.0290, open: 0.36, low: 0.46, slant: 0.12, iris: [0.10, 0.62, 0.62], size: 0.62, gaze: [0.08, 0.08], lash: 1, shadow: null },
   brows: { color: [0.10, 0.06, 0.16], y: 0.043, thick: 0.0062, tilt: 0.10, arch: 0.007, lift: 0 },   // lift raises one brow
   mouth: { y: -0.0665, half: 0.027, curve: 6, tilt: 0.05, open: 0, lip: [0.66, 0.26, 0.26], full: 1 },
 };
@@ -389,6 +418,11 @@ const paintFace = ({ at, size, skin, blush, freckles, eye, brows, mouth, nose })
 vec3 faceAt(vec3 p) { return (p - ${glslVector(at)}) / ${glsl(size)}; }
 // Below 1 on the front of the face, for telling it from whatever frames it.
 float faceEdge(vec3 p) { vec3 f = faceAt(p); return length(vec2(f.x / mix(0.060, 0.094, smoothstep(-0.12, 0.0, f.y)), (f.y - 0.005) / 0.128)); }
+// A pen stroke from a to b, thickest in the middle.
+float stroke(vec2 p, vec2 a, vec2 b, float thick) {
+  float t = clamp(dot(p - a, b - a) / dot(b - a, b - a), 0.0, 1.0);
+  return length(p - mix(a, b, t)) - thick * sin(3.14159 * mix(0.06, 0.94, t));
+}
 void face(inout vec3 color, inout float glow, vec3 p) {
   const vec3 SKIN = ${glslVector(skin)}, BLUSH = ${glslVector(blush)}, LIP = ${glslVector(mouth.lip)}, BROW = ${glslVector(brows.color)};
   const vec3 INK = vec3(0.09, 0.04, 0.12);
@@ -402,13 +436,14 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   // The big planes, cut with a knife: temple, below the cheekbone, below the jaw.
   fill(color, max(0.066 - m - (f.y - 0.02) * 0.12, 0.010 - f.y), mix(SKIN, shade, 0.45));
   float hollow_ = dot(vec2(m, f.y) - vec2(0.066, -0.026), normalize(vec2(-0.62, 0.55)));
-  fill(color, max(max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42)))), -0.084 - f.y), mix(SKIN, shade, 0.28));
+  fill(color, max(max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42)))), -0.200 - f.y), mix(SKIN, shade, 0.24));
   // Warm cheeks and nose, laid on as printed dots.
-  vec2 cell = mat2(0.8, 0.6, -0.6, 0.8) * f.xy / 0.0050;
+  vec2 cell = mat2(0.8, 0.6, -0.6, 0.8) * f.xy / 0.0026;
   float warm = max(1.0 - oval(vec2(m, f.y), vec2(0.049, -0.026), vec2(0.026, 0.017)), 0.8 - oval(f.xy, vec2(0.0, -0.026), vec2(0.022, 0.012)));
   float ink = smoothstep(0.0, 0.8, warm);
-  color = mix(color, BLUSH, ink * 0.22);
-  fill(color, (length(fract(cell) - 0.5) - ink * 0.50) * step(0.02, ink) + step(ink, 0.02), mix(SKIN, BLUSH, 0.62));
+  color = mix(color, BLUSH, ink * 0.16);
+  float dotted = falling(0.25, 0.6, length(fwidth(cell)));
+  fill(color, (length(fract(cell) - 0.5) - ink * 0.50) * step(0.02, ink) + step(ink, 0.02), mix(color, BLUSH, 0.24 * dotted));
   ${freckles ? /* glsl */`
   vec2 spot = floor(vec2(m, f.y) / 0.0085), at = (fract(vec2(m, f.y) / 0.0085) - 0.5) - (vec2(hash(spot), hash(spot + 7.0)) - 0.5) * 0.6;
   if (oval(vec2(m, f.y), vec2(0.036, -0.022), vec2(0.032, 0.013)) < 1.0) fill(color, length(at) - 0.13 - 0.10 * hash(spot + 3.0), mix(SKIN, shade, 0.8));` : ''}
@@ -419,6 +454,12 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   fill(color, oval(vec2(m, f.y), vec2(0.0072 * WIDE, TIP - 0.0105), vec2(0.0042 * WIDE, 0.0022)) - 1.0, mix(shade, INK, 0.7));
   fill(color, oval(f.xy, vec2(-0.0030, TIP + 0.0055), vec2(0.0042, 0.0060)) - 1.0, light);
   fill(color, max(abs(f.x + 0.0030) - 0.0016, abs(f.y - 0.004) - 0.012), mix(SKIN, light, 0.7));
+
+  // Three strokes of the pen: a frown line, the bridge of the nose, and one round the nostril.
+  vec3 pen_ = mix(shade, INK, 0.45);
+  fill(color, stroke(f.xy, vec2(-0.0050, 0.049), vec2(-0.0068, 0.032), 0.0011), pen_);
+  fill(color, stroke(f.xy, vec2(0.0092, 0.022), vec2(0.0100 + 0.002 * WIDE, -0.012), 0.0012), pen_);
+  fill(color, stroke(f.xy, vec2(0.0150, TIP + 0.008) * vec2(WIDE, 1.0), vec2(0.0205 * WIDE, TIP - 0.006), 0.0012), pen_);
 
   // Mouth
   float half_ = ${glsl(mouth.half)} * uMouth.z, curve = ${glsl(mouth.curve)} + uMouth.y, wide = ${glsl(mouth.open)} + uMouth.x;
@@ -457,16 +498,13 @@ void face(inout vec3 color, inout float glow, vec3 p) {
     vec2 look = vec2(e.x * away, e.y) - vec2(${eye.gaze.map(glsl).join(', ')}) - uEyes.zw;
     float r = length(look) / ${glsl(eye.size)};
     const vec3 IRIS = ${glslVector(eye.iris)};
-    float ray = 0.5 + 0.5 * sin(atan(look.x, look.y) * 15.0);
-    vec3 glass = mix(IRIS * 0.62, IRIS, step(0.35, ray));
-    glass = mix(glass, IRIS * 1.35 + 0.16, falling(-0.7, 0.1, look.y / ${glsl(eye.size)}));
     vec3 eyeball = color;
     fill(eyeball, max(e.y - lid, lid - 0.20 - e.y) * unit, vec3(0.66, 0.62, 0.80));    // the lid's shadow
-    fill(eyeball, (r - 1.0) * 0.015, IRIS * 0.22);
-    fill(eyeball, (r - 0.84) * 0.015, glass);
+    // Two tones, a pupil and one light.
+    fill(eyeball, (r - 1.0) * 0.015, IRIS * 0.38);
+    fill(eyeball, max(r - 0.86, length(look / ${glsl(eye.size)} - vec2(0.0, 0.50)) * -1.0 + 0.62) * 0.015, IRIS);
     fill(eyeball, (r - 0.46) * 0.015, INK * 0.6);
     fill(eyeball, (length(look - vec2(-0.20, 0.22)) - 0.155) * unit, vec3(1.0));
-    fill(eyeball, (length(look - vec2(0.20, -0.22)) - 0.075) * unit, mix(IRIS, vec3(1.0), 0.75));
     color = mix(color, eyeball, seen);
     gloss = 0.0;
     glow = max(glow, seen * 0.16);
@@ -504,47 +542,84 @@ float ${name}(vec3 p) {
 }
 
 /**
- * Hair as sculpted locks. Each lock is a list of points [x, y, z, radius]; the last one is its tip.
- * Gives the parts, and GLSL `hairAt(p, strand)`: the distance to the nearest lock. strand.xyz runs across the lock
- * (constant along a hair) and strand.w along it, 0 at the root to 1 at the tip.
+ * Hair as one sculpted mass that ends in points. Each lock is a list of points [x, y, z, radius]; the last is its tip.
+ * `merge` is how far locks melt into each other: large for a smooth mass, small for a shaggy beard.
+ * Gives the part, and GLSL `hairAt(p, strand)`: the distance to the mass. strand.xyz points out of the lock
+ * (constant along a hair); strand.w is the lock's number plus the way along it, 0 at the root to 1 at the tip.
  */
-function hair(locks, soft = 0.004) {
-  const bars = locks.flatMap((lock, which) => lock.slice(1).map((end, i) => ({
-    a: lock[i], b: end, from: which + i / (lock.length - 1) * 0.99, step: 0.99 / (lock.length - 1),
+function hair(locks, merge = 0.014, lit = []) {
+  const curves = locks.map(rounded);
+  // Light strands: hair-thin curves on top of a few locks, moved sideways a little so that they do not sit in the middle.
+  const strands = lit.map(([lock, aside, thick = 0.0030, from = 1, to = -1]) => {
+    const points = curves[lock].slice(from, to);
+    return points.map(([x, y, z, r], i) => {
+      const [bx, by] = curves[lock][from + i - 1], turn = [by - y, x - bx, 0], size = length3(...turn) || 1;
+      const swell = Math.sin(Math.PI * (i + 0.05) / (points.length - 0.9));
+      return [x + turn[0] / size * aside * r, y + turn[1] / size * aside * r, z, Math.max(0.0003, thick * swell)];
+    });
+  });
+  const masses = curves.map(points => {
+    const [x0, y0, z0] = [0, 1, 2].map(k => points.reduce((sum, point) => sum + point[k], 0) / points.length);
+    const reach = Math.max(...points.map(([x, y, z, r]) => length3(x - x0, y - y0, z - z0) + r));
+    const shape = bend(points);
+    // Too far away to melt with the others: a rough distance will do.
+    return (x, y, z) => { const away = length3(x - x0, y - y0, z - z0) - reach; return away > 0.05 ? away : shape(x, y, z); };
+  });
+  const bars = curves.flatMap((points, which) => points.slice(1).map((end, i) => ({
+    a: points[i], b: end, from: which + i / (points.length - 1) * 0.99, step: 0.99 / (points.length - 1),
   })));
   const list = pick => bars.map(bar => glslVector(pick(bar))).join(', ');
+  const fine = strands.flatMap(points => points.slice(1).map((end, i) => [points[i], end]));
+  const strandList = k => (fine.length ? fine : [[[9, 9, 9, 0], [9, 10, 9, 0]]]).map(bar => glslVector(bar[k])).join(', ');
+  const count = Math.max(1, fine.length);
   return {
-    parts: locks.map(lock => ['head', bend(lock), soft]),
+    parts: [['head', (x, y, z) => masses.reduce((d, mass) => melt(d, mass(x, y, z), merge), 1), 0.002]],
     paint: /* glsl */`
 const vec4 HAIR_A[${bars.length}] = vec4[](${list(({ a }) => a)});
 const vec4 HAIR_B[${bars.length}] = vec4[](${list(({ b }) => b)});
 const vec2 HAIR_T[${bars.length}] = vec2[](${list(({ from, step }) => [from, step])});
+float hairMelt(float a, float b) { float h = max(${glsl(merge)} - abs(a - b), 0.0) / ${glsl(merge)}; return min(a, b) - h * h * ${glsl(merge / 4)}; }
 float hairAt(vec3 p, out vec4 strand) {
-  float best = 1e3;
+  float mass = 1.0, lock = 1.0, best = 1.0, which = 0.0;
   for (int i = 0; i < ${bars.length}; i++) {
+    if (floor(HAIR_T[i].x) != which) { mass = hairMelt(mass, lock); lock = 1.0; which = floor(HAIR_T[i].x); }
     vec4 a = HAIR_A[i], b = HAIR_B[i];
     vec3 along = b.xyz - a.xyz, off = p - a.xyz;
-    float t = clamp(dot(off, along) / dot(along, along), 0.0, 1.0), r = mix(a.w, b.w, t);
+    float t = clamp(dot(off, along) / dot(along, along), 0.0, 1.0);
     off -= along * t;
-    float d = length(off) - r;
-    if (d < best) { best = d; float at = HAIR_T[i].x + HAIR_T[i].y * t; strand = vec4(off / r * 1.5 + floor(at) * 3.7, fract(at)); }
+    float d = length(off) - mix(a.w, b.w, t);
+    lock = min(lock, d);
+    if (d < best) { best = d; strand = vec4(normalize(off), HAIR_T[i].x + HAIR_T[i].y * t); }
+  }
+  return hairMelt(mass, lock);
+}
+// The distance to the nearest light strand, seen straight down onto the head.
+const vec4 LIT_A[${count}] = vec4[](${strandList(0)});
+const vec4 LIT_B[${count}] = vec4[](${strandList(1)});
+float litAt(vec3 p) {
+  vec3 out_ = normalize(p - vec3(0.0, 0.755, 0.0));
+  float best = 1.0;
+  for (int i = 0; i < ${count}; i++) {
+    vec3 along = LIT_B[i].xyz - LIT_A[i].xyz, off = p - LIT_A[i].xyz;
+    along -= out_ * dot(along, out_);
+    float deep = dot(off, out_);
+    off -= out_ * deep;
+    float t = clamp(dot(off, along) / max(dot(along, along), 1e-8), 0.0, 1.0);
+    if (abs(deep) < 0.05) best = min(best, length(off - along * t) - mix(LIT_A[i].w, LIT_B[i].w, t));
   }
   return best;
 }
-// Locks made of fine hairs: a few dark grooves, thin lines that follow the lock, one broken band of light, and tips of another colour.
-void lockPaint(inout vec3 color, vec4 strand, vec3 body, vec3 shine, vec3 tip, float dipped) {
-  float groove = noise3(strand.xyz * 1.7), fine = noise3(strand.xyz * 4.5);
-  color = mix(body, deeper(body), falling(0.42, 0.50, groove) * 0.75);
-  // Each hair has a tone of its own. Too small to see, they would only flicker, so they fade out.
-  vec3 across = strand.xyz * 7.0;
-  float hairs = noise3(across), clear = falling(0.4, 1.3, length(fwidth(across)));
-  color = mix(color, deeper(color), falling(0.30, 0.42, hairs) * 0.75 * clear);
-  color = mix(color, mix(color, shine, 0.55), smoothstep(0.64, 0.74, hairs) * clear);
-  float band = abs(strand.w - 0.34 - (fine - 0.5) * 0.30) - 0.09;
-  color = mix(color, shine, falling(-0.01, 0.02, band) * step(0.44, groove));
-  color = mix(color, tip, smoothstep(0.0, 0.03, strand.w - dipped - (fine - 0.5) * 0.20));
-  bump(groove * 0.004 + hairs * clear * 0.0008);
-  gloss = 0.25;
+// Where hair ends on the skin: a cut edge that single hairs run across.
+float hairEdge(vec4 strand) { return 0.0022 + 0.0022 * step(0.55, noise3(strand.xyz * 3.5 + floor(strand.w) * 5.0)); }
+// One flat mass, no shine. A few drawn strands follow the locks, and the ends may be dipped in another colour.
+void hairPaint(inout vec3 color, vec4 strand, vec3 body, vec3 light, vec3 tip, float dipped) {
+  float lock = floor(strand.w), t = fract(strand.w);
+  vec3 across = strand.xyz * 3.2 + lock * 5.0;
+  float hairs = noise3(across), clear = falling(0.25, 0.9, length(fwidth(strand.xyz)) * 3.2);
+  color = mix(body, body * vec3(0.72, 0.68, 0.80), falling(0.36, 0.46, hairs) * 0.7 * clear);
+  fill(color, litAt(vRest), light);
+  color = mix(color, tip, smoothstep(0.0, 0.05, t - dipped - (hairs - 0.5) * 0.35));
+  gloss = 0.0;
 }`,
   };
 }
@@ -555,20 +630,25 @@ function courier() {
   const joints = skeleton();
   const looks = design({
     at: [0, 0.740, 0.030], size: 1.10, skin: [0.80, 0.50, 0.33], freckles: 1, nose: { long: 0.92, wide: 0.95 },
-    eye: { iris: [0.02, 0.66, 0.62], open: 0.66 }, brows: { color: [0.13, 0.07, 0.22], tilt: 0.12, lift: 0.004 },
+    eye: { iris: [0.02, 0.66, 0.62], open: 0.52 }, brows: { color: [0.13, 0.07, 0.22], tilt: 0.12, lift: 0.004 },
     mouth: { curve: 9, tilt: 0.10, lip: [0.70, 0.27, 0.25] },
   });
+  // The fringe is combed over the forehead: every lock lies on the skull, a little lifted in the middle.
+  const combed = ([root, tip, low], thick = 0.021) => [0, 0.33, 0.68, 1].map(t => {
+    const x = root + (tip - root) * t ** 1.25, y = 0.872 + (low - 0.872) * t;
+    const skull = Math.sqrt(Math.max(0.12, 1 - (x / 0.0924) ** 2 - ((y - 0.773) / 0.110) ** 2));
+    return [x, y, 0.017 + 0.112 * skull + 0.012 * Math.sin(Math.PI * Math.min(1, t + 0.15)), Math.max(0.0012, thick * (1 - t) ** 0.8)];
+  });
   const fringe = hair([
-    [[0.030, 0.866, 0.085, 0.020], [-0.018, 0.846, 0.135, 0.021], [-0.062, 0.800, 0.128, 0.015], [-0.083, 0.752, 0.098, 0.004]],
-    [[0.040, 0.868, 0.082, 0.020], [0.006, 0.838, 0.142, 0.020], [-0.026, 0.800, 0.146, 0.013], [-0.040, 0.772, 0.138, 0.003]],
-    [[0.040, 0.868, 0.082, 0.020], [0.040, 0.840, 0.134, 0.019], [0.022, 0.808, 0.147, 0.011], [0.014, 0.788, 0.143, 0.003]],
-    [[0.036, 0.866, 0.080, 0.020], [0.072, 0.830, 0.110, 0.018], [0.090, 0.780, 0.092, 0.012], [0.084, 0.735, 0.090, 0.003]],
-    [[-0.070, 0.830, 0.080, 0.016], [-0.093, 0.770, 0.066, 0.014], [-0.090, 0.700, 0.074, 0.009], [-0.076, 0.662, 0.088, 0.002]],
-    [[0.076, 0.820, 0.076, 0.014], [0.095, 0.750, 0.062, 0.013], [0.090, 0.690, 0.072, 0.008], [0.080, 0.660, 0.082, 0.002]],
-  ]);
+    ...[[0.066, 0.058, 0.772, 0.020], [0.052, 0.022, 0.752, 0.024], [0.032, 0.004, 0.792, 0.022], [0.018, -0.026, 0.748, 0.026], [0.000, -0.036, 0.790, 0.022], [-0.016, -0.068, 0.744, 0.026], [-0.036, -0.070, 0.780, 0.022]].map(([root, tip, low, thick]) => combed([root, tip, low], thick)),
+    combed([0.074, 0.086, 0.744], 0.018), combed([-0.052, -0.086, 0.738], 0.020),
+    [[-0.078, 0.830, 0.078, 0.018], [-0.096, 0.770, 0.074, 0.015], [-0.095, 0.710, 0.082, 0.009], [-0.082, 0.664, 0.098, 0.001]],
+    [[0.080, 0.826, 0.076, 0.016], [0.098, 0.770, 0.070, 0.014], [0.095, 0.724, 0.080, 0.008], [0.088, 0.690, 0.092, 0.001]],
+  ], 0.011, [[1, 0.4, 0.0024, 1, -2], [3, 0.1, 0.0036], [4, -0.5, 0.0018, 2, -1], [9, 0.2, 0.0024, 2, -1]]);
+  const SNOOD_AT = [0, 0.600, 0.026], SNOOD = [0.108, 0.043, 0.090];
   const hood = ellipsoid(0, 0.752, -0.030, 0.150, 0.172, 0.160), peak = capsule(0, 0.82, -0.09, 0, 0.73, -0.205, 0.090, 0.030);
   const visor = rounded([[-0.136, 0.838, 0.022, 0.010], [-0.112, 0.866, 0.052, 0.021], [-0.050, 0.898, 0.080, 0.026], [0.050, 0.898, 0.080, 0.026], [0.112, 0.866, 0.052, 0.021], [0.136, 0.838, 0.022, 0.010]]);
-  const strap = s => [[s * 0.095, 0.575, -0.090, 0.022], [s * 0.112, 0.572, 0.030, 0.021], [s * 0.118, 0.480, 0.118, 0.020], [s * 0.128, 0.330, 0.142, 0.019], [s * 0.150, 0.180, 0.105, 0.017]];
+  const strap = s => [[s * 0.095, 0.575, -0.090, 0.022], [s * 0.112, 0.572, 0.030, 0.021], [s * 0.118, 0.480, 0.118, 0.020], [s * 0.123, 0.340, 0.136, 0.018], [s * 0.130, 0.250, 0.118, 0.012]];
   return {
     name: 'Relay',
     about: 'A rooftop courier in a yellow hood, visor pushed up, who knows every short cut over the city and none through it.',
@@ -588,11 +668,12 @@ function courier() {
       ['chest', box(0, 0.315, -0.205, 0.138, 0.185, 0.080, 0.045), 0.008],
       ['chest', box(0, 0.235, -0.285, 0.098, 0.080, 0.030, 0.025), 0.006],
       ['chest', capsule(-0.120, 0.520, -0.200, 0.120, 0.520, -0.200, 0.050, 0.050), 0.008],
-      ['chest', bend(strap(1)), 0.006], ['chest', bend(strap(-1)), 0.006],
+      ['chest', bend(strap(1)), 0.016], ['chest', bend(strap(-1)), 0.016],
       ['head', hollow((x, y, z) => melt(hood(x, y, z), peak(x, y, z), 0.05), ellipsoid(0, 0.738, 0.165, 0.128, 0.165, 0.180)), 0.02],
       ['head', hoop(0, 0.742, 0.048, 0.122, 0.150, 0.021, 0.22), 0.016],
       ['head', sculptFace(looks), 0.003],
       neck(looks, 0.53),
+      ['head', ellipsoid(...SNOOD_AT, ...SNOOD), 0.002],                         // a knitted snood fills the hood below the jaw
       ...fringe.parts,
       ['head', bend(visor), 0.004],
       ...sleeve(joints, 'arm', [[0.185, 0.090, -0.006], [0.260, 0.088, -0.004, 0.004], [0.440, 0.068]], [[0.385, 0.079, 0.020], [0.425, 0.084, 0.022]]),
@@ -609,7 +690,7 @@ function courier() {
       ]),
       ...shoes(joints, 1.12),
     ],
-    clothes: /* glsl */`${PAINT}${limbPaint(joints)}${paintFace(looks)}${fringe.paint}${barPaint('visorAt', [visor])}
+    clothes: /* glsl */`${PAINT}${limbPaint(joints, 1.22)}${paintFace(looks)}${fringe.paint}${barPaint('visorAt', [visor])}
 void surface(inout vec3 color, inout float glow, inout float id) {
   const vec3 YELLOW = vec3(1.0, 0.68, 0.06), PINK = vec3(1.0, 0.13, 0.40), NAVY = vec3(0.13, 0.14, 0.40), RIB = vec3(0.90, 0.42, 0.05);
   const vec3 TEAL = vec3(0.03, 0.60, 0.62), PAPER = vec3(0.98, 0.94, 0.86), DARK = vec3(0.09, 0.06, 0.20), VISOR = vec3(0.20, 0.95, 0.95);
@@ -630,14 +711,17 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       fill(color, max(pane, abs(fract((p.x + band.y * 0.9) * 9.0) - 0.62) * 0.11 - 0.014), vec3(0.85, 1.0, 1.0));
       fill(color, max(pane, band.y + 0.010), VISOR * vec3(0.2, 0.62, 0.8));
       glow = inside(pane) * 0.25;
-    } else if (lock < 0.0035) {
+    } else if (lock < hairEdge(strand)) {
       id = 0.60;
-      lockPaint(color, strand, vec3(0.20, 0.12, 0.38), vec3(0.50, 0.42, 0.95), PINK, 0.74);
-    } else if (opening < 0.972 && faceAt(p).y > -0.120) {
+      hairPaint(color, strand, vec3(0.13, 0.08, 0.27), vec3(0.40, 0.30, 0.72), PINK, 0.86);
+    } else if (opening < 1.03 && length((p - ${glslVector(SNOOD_AT)}) / ${glslVector(SNOOD)}) < 1.03) {
+      color = cloth(RIB * vec3(0.80, 0.70, 0.90), 0.0); id = 0.44; gloss = 0.0;
+      knit(color, atan(p.x, p.z + 0.03) * 5.0);
+    } else if (opening < 0.972) {
       id = 0.40;
       face(color, glow, p);
     } else if (opening < 1.03) {
-      color = opening < 0.972 ? vec3(0.46, 0.22, 0.22) : vec3(0.36, 0.13, 0.20); id = 0.40; gloss = 0.05;   // neck and lining, in shade
+      color = vec3(0.30, 0.11, 0.20); id = 0.40; gloss = 0.0;                    // lining, in shade
     } else {
       color = cloth(YELLOW, 0.3);
       float hem = abs(length((p.xy - vec2(0.0, 0.742)) / vec2(0.150, 0.178)) - 1.0) * 0.16;
@@ -670,7 +754,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
         fill(color, max(abs(back.x - 0.004 + abs(back.y) * 0.8) - 0.0055, abs(back.y) - 0.026), PAPER);
         fill(color, max(abs(back.x - 0.020 + abs(back.y) * 0.8) - 0.0055, abs(back.y) - 0.026), PAPER);
       } else fill(color, max(0.795 - arm.x, p.y - 0.476), mix(DARK, PINK, 0.25));   // grip on palm and fingertips
-      folds(color, arm, 0.2, 5.0);
+      if (arm.x > 0.735) handLines(color, p);
     }
   } else if (p.z < -0.118 && p.y > 0.11 && side < 0.18) {                // ---- pack
     color = cloth(TEAL, 0.4); id = 0.20; gloss = 0.55;
@@ -701,9 +785,10 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     }
     seam(color, p.z < 0.0 ? 1.0 : abs(p.y - 0.245 - side * 0.10) + step(0.18, side));
     if (p.y > 0.505 && side < 0.13) { folds(color, vec2(p.y + side * 0.2, trunk.y), 0.9, 7.0); if (p.y < 0.535) seam(color, p.y - 0.517); }
-    float middle = abs(side - mix(0.146, 0.114, smoothstep(0.18, 0.42, p.y)));
-    if (middle < 0.0215 && p.z > -0.03 && p.y > 0.165 && p.y < 0.608) {
-      color = cloth(TEAL, 0.2); id = 0.20; gloss = 0.5;
+    // The strap runs down the chest and is sewn into the seam at the waist.
+    float middle = abs(side - mix(0.132, 0.114, smoothstep(0.24, 0.42, p.y)));
+    if (middle < 0.0215 && p.z > -0.03 && p.y > 0.232 && p.y < 0.608) {
+      color = cloth(TEAL, 0.2); id = 0.20; gloss = 0.3;
       stitches(color, middle - 0.012, p.y, PAPER);
       fill(color, abs(p.y - 0.300) - 0.014, DARK); fill(color, abs(p.y - 0.300) - 0.005, PAPER);
     }
@@ -756,7 +841,7 @@ function lamplighter() {
   const looks = design({
     at: [0, 0.724, 0.030], size: 1.08, skin: [0.76, 0.46, 0.31], jaw: 1.02, chin: 1.1, cheeks: 1.04, brow: 1.25,
     nose: { long: 1.22, wide: 1.0, out: 0.008 },
-    eye: { iris: [0.86, 0.50, 0.08], open: 0.56, low: 0.42, slant: 0.05, size: 0.62, gaze: [-0.16, 0.04], lash: 0.7 },
+    eye: { iris: [0.86, 0.50, 0.08], open: 0.46, low: 0.42, slant: 0.05, size: 0.62, gaze: [-0.16, 0.04], lash: 0.7 },
     brows: { color: [0.16, 0.08, 0.10], y: 0.040, thick: 0.0075, tilt: 0.22, arch: 0.009, lift: 0.007 }, mouth: { curve: 3, tilt: 0.12, half: 0.022, full: 0.8 },
   });
   const whisker = s => [[s * 0.004, 0.676, 0.140, 0.0115], [s * 0.036, 0.664, 0.130, 0.0125], [s * 0.072, 0.668, 0.104, 0.0085], [s * 0.096, 0.692, 0.088, 0.0050], [s * 0.092, 0.712, 0.092, 0.0025]];
@@ -765,8 +850,8 @@ function lamplighter() {
     [[0, 0.640, 0.106, 0.0130], [0, 0.606, 0.118, 0.0140], [0.002, 0.566, 0.126, 0.0025]],
     ...[1, -1].map(s => [[s * 0.014, 0.638, 0.102, 0.0110], [s * 0.017, 0.608, 0.110, 0.0110], [s * 0.010, 0.580, 0.118, 0.0025]]),
     ...[1, -1].map(s => [[s * 0.092, 0.790, 0.030, 0.014], [s * 0.095, 0.735, 0.036, 0.014], [s * 0.088, 0.680, 0.052, 0.003]]),
-    ...[-0.075, -0.026, 0.026, 0.075].map(x => [[x, 0.800, -0.070, 0.030], [x * 1.15, 0.720, -0.098, 0.028], [x * 1.3, 0.660, -0.120, 0.006]]),
-  ]);
+    ...[-0.075, -0.026, 0.026, 0.075].map(x => [[x, 0.800, -0.070, 0.030], [x * 1.15, 0.720, -0.098, 0.028], [x * 1.3, 0.660, -0.120, 0.002]]),
+  ], 0.008);
   const monocle = [0.0400, 0.7265, 0.143];
   const tail = (s, phase) => ribbon({
     joint: 'hips', at: [s * 0.09, -0.02, -0.12], away: [s * 0.25, -0.75, -0.6], awayOf: 'hips', pull: 0.42,
@@ -844,7 +929,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     } else { fill(color, 0.272 - out_, deeper(WINE)); stitches(color, out_ - 0.256, atan(p.x, p.z) * 0.3, MUSTARD); }
   } else if (lock < 0.0035) {
     id = 0.60;
-    lockPaint(color, strand, vec3(0.86, 0.78, 0.66), vec3(1.0, 0.99, 0.92), vec3(0.98, 0.80, 0.48), 0.86);
+    hairPaint(color, strand, vec3(0.86, 0.78, 0.66), vec3(1.0, 0.99, 0.92), vec3(0.98, 0.80, 0.48), 0.86);
   } else if (length(vec2(length(lens_.xy) - 0.034, lens_.z - 0.1 * lens_.y)) < 0.0095) {
     color = MUSTARD; id = 0.52; gloss = 1.0;
   } else if (p.y > 0.585 && p.z > -0.03 && side < 0.115 && faceEdge(p) < 1.06 || p.y > 0.70 && p.z > -0.02 && side < 0.12) {
@@ -867,7 +952,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       if (p.z < 0.0) fill(color, length(vec2(abs(p.y - ${glsl(y)}) - 0.024, arm.x - 0.640)) - 0.0085, DARK);
     } else {
       color = cloth(CREAM, 0.0); id = 0.30; gloss = 0.35;
-      if (p.y > ${glsl(y)} && arm.x > 0.77) for (int i = -1; i <= 1; i++) seam(color, max(abs(p.z - float(i) * 0.022), abs(arm.x - 0.815) - 0.030));
+      if (arm.x > 0.735) handLines(color, p);
       if (arm.x < 0.732) color = mix(CREAM, MUSTARD, 0.35);
       folds(color, arm, 0.25, 5.0);
     }
@@ -949,20 +1034,22 @@ function skater() {
   const looks = design({
     at: [0, 0.714, 0.030], size: 1.10, skin: [0.60, 0.33, 0.22], blush: [1.0, 0.34, 0.24], jaw: 0.94, chin: 0.9, cheeks: 1.02,
     nose: { long: 0.86, wide: 1.18 },
-    eye: { iris: [0.88, 0.48, 0.08], open: 0.76, half: 0.0295, slant: 0.16, size: 0.68, gaze: [-0.12, 0.08], lash: 1.25, shadow: [0.36, 0.86, 0.70] },
+    eye: { iris: [0.88, 0.48, 0.08], open: 0.39, half: 0.0295, slant: 0.16, size: 0.62, gaze: [-0.12, 0.08], lash: 1.25, shadow: [0.36, 0.86, 0.70] },
     brows: { color: [0.10, 0.08, 0.26], tilt: 0.16, arch: 0.010, thick: 0.0058, lift: 0.005 },
     mouth: { open: 1, curve: 11, half: 0.031, tilt: 0.06, lip: [0.86, 0.25, 0.26], full: 1.15 },
   });
   const curls = hair([
     // One heavy wave thrown over to the side, and the shorter hair it leaves behind.
-    [[-0.066, 0.838, 0.076, 0.022], [-0.020, 0.868, 0.112, 0.026], [0.044, 0.852, 0.124, 0.025], [0.092, 0.806, 0.104, 0.018], [0.112, 0.752, 0.080, 0.003]],
-    [[-0.070, 0.828, 0.084, 0.020], [-0.026, 0.848, 0.126, 0.023], [0.030, 0.832, 0.140, 0.021], [0.076, 0.796, 0.122, 0.014], [0.098, 0.756, 0.096, 0.003]],
-    [[-0.072, 0.822, 0.084, 0.018], [-0.036, 0.832, 0.130, 0.018], [0.010, 0.818, 0.147, 0.015], [0.046, 0.796, 0.141, 0.009], [0.066, 0.774, 0.128, 0.002]],
-    [[-0.064, 0.846, 0.060, 0.024], [0.000, 0.886, 0.074, 0.028], [0.070, 0.864, 0.080, 0.024], [0.106, 0.808, 0.058, 0.014], [0.114, 0.768, 0.050, 0.003]],
-    [[-0.076, 0.836, 0.066, 0.018], [-0.094, 0.802, 0.074, 0.016], [-0.104, 0.762, 0.070, 0.010], [-0.108, 0.726, 0.066, 0.002]],
-    ...[1, -1].map(s => [[s * 0.092, 0.690, 0.036, 0.013], [s * 0.100, 0.660, 0.044, 0.012], [s * 0.094, 0.632, 0.054, 0.008], [s * 0.104, 0.610, 0.058, 0.002]]),
-    ...[-0.066, -0.022, 0.022, 0.066].map(x => [[x * 0.5, 0.890, -0.050, 0.030], [x * 1.4, 0.800, -0.110, 0.030], [x * 1.3, 0.700, -0.104, 0.022], [x * 1.4, 0.652, -0.086, 0.004]]),
-  ]);
+    [[-0.066, 0.838, 0.072, 0.022], [-0.020, 0.872, 0.108, 0.027], [0.044, 0.858, 0.120, 0.026], [0.094, 0.808, 0.100, 0.018], [0.116, 0.742, 0.078, 0.001]],
+    [[-0.070, 0.828, 0.082, 0.020], [-0.026, 0.850, 0.124, 0.024], [0.030, 0.836, 0.138, 0.023], [0.076, 0.798, 0.118, 0.015], [0.102, 0.744, 0.090, 0.001]],
+    [[-0.072, 0.822, 0.084, 0.018], [-0.036, 0.834, 0.130, 0.019], [0.010, 0.822, 0.146, 0.017], [0.050, 0.796, 0.137, 0.010], [0.078, 0.762, 0.116, 0.001]],
+    [[-0.064, 0.846, 0.060, 0.024], [0.000, 0.890, 0.074, 0.028], [0.070, 0.868, 0.080, 0.024], [0.108, 0.808, 0.058, 0.014], [0.118, 0.756, 0.050, 0.001]],
+    [[-0.070, 0.818, 0.088, 0.014], [-0.048, 0.822, 0.124, 0.014], [-0.016, 0.812, 0.142, 0.011], [0.014, 0.792, 0.143, 0.001]],
+    [[-0.076, 0.836, 0.066, 0.018], [-0.092, 0.806, 0.076, 0.016], [-0.102, 0.766, 0.074, 0.010], [-0.106, 0.722, 0.070, 0.001]],
+    [[-0.074, 0.826, 0.082, 0.012], [-0.088, 0.798, 0.090, 0.010], [-0.094, 0.768, 0.086, 0.001]],
+    ...[1, -1].map(s => [[s * 0.092, 0.700, 0.034, 0.013], [s * 0.101, 0.668, 0.044, 0.012], [s * 0.096, 0.636, 0.054, 0.007], [s * 0.106, 0.604, 0.060, 0.001]]),
+    ...[-0.066, -0.022, 0.022, 0.066].map((x, i) => [[x * 0.5, 0.890, -0.050, 0.030], [x * 1.4, 0.800, -0.110, 0.030], [x * 1.3, 0.700, -0.104, 0.021], [x * 1.4, 0.655 - 0.014 * (i % 2), -0.084, 0.001]]),
+  ], 0.018, [[0, 0.5, 0.0024, 1, -3], [1, 0.2, 0.0038, 2, -1], [2, -0.3, 0.0018, 1, -3], [9, 0.3, 0.0034], [11, -0.3, 0.0022, 2, -1]]);
   const band = rounded([[-0.112, 0.722, 0.004, 0.013], [-0.122, 0.810, -0.010, 0.013], [-0.088, 0.890, -0.020, 0.014], [0, 0.926, -0.024, 0.015], [0.088, 0.890, -0.020, 0.014], [0.122, 0.810, -0.010, 0.013], [0.112, 0.722, 0.004, 0.013]]);
   return {
     name: 'Kit Marimba',
@@ -1013,10 +1100,10 @@ function skater() {
         [`foot${side}`, frustum(s * 0.115 - 0.076, ankle - 0.137, z, s * 0.115 + 0.076, ankle - 0.137, z, 0.046, 0.046, 0.012), 0.003],
       ])),
     ],
-    clothes: /* glsl */`${PAINT}${limbPaint(joints)}${paintFace(looks)}${curls.paint}${barPaint('bandAt', [band])}
+    clothes: /* glsl */`${PAINT}${limbPaint(joints, 1.18)}${paintFace(looks)}${curls.paint}${barPaint('bandAt', [band])}
 void surface(inout vec3 color, inout float glow, inout float id) {
   const vec3 CORAL = vec3(1.0, 0.34, 0.22), MINT = vec3(0.40, 0.92, 0.72), CREAM = vec3(1.0, 0.95, 0.84), DARK = vec3(0.12, 0.06, 0.22);
-  const vec3 SKIN = ${glslVector(looks.skin)}, HAIR = vec3(0.10, 0.36, 0.92), PLUM = vec3(0.42, 0.11, 0.50), LEMON = vec3(1.0, 0.84, 0.16);
+  const vec3 SKIN = ${glslVector(looks.skin)}, HAIR = vec3(0.06, 0.19, 0.58), STRAND = vec3(0.24, 0.62, 0.98), PLUM = vec3(0.42, 0.11, 0.50), LEMON = vec3(1.0, 0.84, 0.16);
   prepare(0.075);
   vec3 p = vRest;
   float side = abs(p.x);
@@ -1024,7 +1111,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   id = 0.10; gloss = 0.35;
   vec4 strand;
   float lock = p.y > 0.58 && side < 0.18 ? hairAt(p, strand) : 1.0;
-  if (p.y > 0.560 - p.z * 0.24 && side < 0.2 && (p.y > 0.60 || length(p.xz) < 0.078 || p.y > 0.572 && p.z > 0.05 && side < 0.05)) {                          // ---- head
+  if (p.y > 0.560 - p.z * 0.24 && side < 0.2 && (p.y > 0.60 || length(p.xz) < 0.056 || p.y > 0.568 && p.z > 0.03 && side < 0.08)) {  // ---- head
     vec2 cup = p.yz - vec2(0.712, 0.004);
     if (side > 0.090 && length(cup) < 0.054 && lock > 0.003) {
       color = CREAM; id = 0.52; gloss = 0.9;                             // headphones
@@ -1034,9 +1121,9 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     } else if (bandAt(p) < 0.0035 && lock > 0.002) {
       color = LEMON; id = 0.52; gloss = 0.9;
       fill(color, abs(p.z + 0.016) - 0.004, CORAL);
-    } else if (lock < 0.0035) {
+    } else if (lock < hairEdge(strand)) {
       id = 0.60;
-      lockPaint(color, strand, HAIR, vec3(0.42, 0.88, 1.0), vec3(0.30, 0.72, 1.0), 0.86);
+      hairPaint(color, strand, HAIR, STRAND, STRAND, 2.0);
     } else if (p.y > 0.900 && abs(p.y - 0.945 - (p.z + 0.072) * 0.45) < 0.017) {
       color = cloth(CORAL, 0.0); id = 0.52; gloss = 0.1;
       knit(color, atan(p.x, p.z + 0.072) * 2.5);
@@ -1045,19 +1132,19 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       if (faceAt(p).y > -0.118 && p.z > 0.02) face(color, glow, p); else { color = cloth(SKIN, 0.0) * 0.86; gloss = 0.2; }
     } else {
       id = 0.60;
-      lockPaint(color, vec4(p.x * 22.0, p.y * 3.0, p.z * 9.0, 0.6), HAIR, vec3(0.42, 0.88, 1.0), CORAL, 2.0);
+      color = HAIR; gloss = 0.0;
     }
   } else if (side > 0.69 && p.y > 0.3) { helped = 0.55;                                 // ---- hands
     color = SKIN * mix(0.94, 1.05, noise3(p * 20.0)); id = 0.40; gloss = 0.3;
     float glove = arm.x - 0.832;
     if (glove < 0.0) {
       color = cloth(DARK, 0.2); gloss = 0.6;
-      stitches(color, glove + 0.006, p.z, MINT);
+      fill(color, abs(glove + 0.004) - 0.0022, MINT);
       if (arm.x < 0.728) { color = cloth(MINT, 0.0); knit(color, arm.y * 5.0); }
       vec2 back = vec2(arm.x - 0.786, p.z);
       if (p.y > ${glsl(y)}) { fill(color, abs(length(back) - 0.022) - 0.0045, LEMON); fill(color, length(back) - 0.008, CORAL); }
-    } else if (p.y > ${glsl(y)}) seam(color, max(abs(arm.x - 0.872), abs(p.z) - 0.05));
-    if (arm.x > 0.915 && p.y < ${glsl(y)}) fill(color, arm.x < 0.93 ? 1.0 : -1.0, MINT);
+    } 
+    if (arm.x > 0.735) handLines(color, p);
   } else if (side > 0.18 && p.y > 0.3) {                                 // ---- sleeves
     color = cloth(CORAL, 0.4); gloss = 0.35;
     folds(color, arm, 0.35 + near(arm.x, 0.435, 0.05) + near(arm.x, 0.645, 0.03), 1.0);
@@ -1128,22 +1215,23 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     }
   }
 }`,
-    ribbons: [ribbon({
-      joint: 'head', at: [0, 0.395, -0.095], away: [0, 0.8, -0.6], awayOf: 'head', pull: 0.22,
-      length: 0.95, width: [0.045, 0.016], depth: [0.045, 0.016], belly: 0.085, sides: 10, wave: 0.9, drift: -0.2, turns: 0.4,
+    // The ponytail is one mass that comes apart into strands of different length.
+    ribbons: [[0, 0, 0.90, 0.052, 0.082], [-0.10, 0.04, 0.98, 0.040, 0.056], [0.03, 0.10, 1.05, 0.036, 0.058], [0.11, -0.05, 0.93, 0.040, 0.054], [-0.17, 0.08, 0.84, 0.030, 0.040], [0.18, 0.06, 0.80, 0.028, 0.038]].map(([drift, phase, length, thick, belly], i) => ribbon({
+      joint: 'head', at: [drift * 0.10, 0.395, -0.095], away: [0, 0.8, -0.6], awayOf: 'head', pull: 0.22,
+      length, width: [thick, 0.0015], depth: [thick * 0.8, 0.0015], belly, sides: 8, wave: 0.85, drift: drift - 0.2, phase, turns: 0.5,
       surface: /* glsl */`${PAINT}
 void surface(inout vec3 color, inout float glow, inout float id) {
   prepare(0.07);
   brushAt = vRest * vec3(1.0, 0.1, 1.0);
-  gloss = 0.5; id = 0.60;
-  const vec3 HAIR = vec3(0.10, 0.36, 0.92), CORAL = vec3(1.0, 0.34, 0.22);
-  float strand = noise3(vec3(vRest.y * 3.2 + vRest.x * 1.1, vRest.x * 1.2, 5.0)), fine = noise3(vec3(vRest.y * 9.0, vRest.x * 1.5, 2.0));
-  color = mix(HAIR, deeper(HAIR), falling(0.40, 0.48, strand) * 0.8);
-  color = mix(color, vec3(0.42, 0.88, 1.0), smoothstep(0.60, 0.64, strand));
-  color = mix(color, CORAL, smoothstep(0.0, 0.03, vRest.x - 0.66 - (fine - 0.5) * 0.35));
-  color = mix(color, vec3(1.0, 0.80, 0.30), smoothstep(0.0, 0.03, vRest.x - 0.84 - (fine - 0.5) * 0.20));
+  gloss = 0.0; id = 0.60;
+  const vec3 HAIR = vec3(0.06, 0.19, 0.58), STRAND = vec3(0.24, 0.62, 0.98), CORAL = vec3(1.0, 0.34, 0.22);
+  float t = vRest.x / ${glsl(length)}, hairs = noise3(vec3(vRest.y * 5.0, vRest.x * 0.8, ${glsl(i * 3 + 2)}));
+  color = mix(HAIR, HAIR * vec3(0.72, 0.68, 0.80), falling(0.38, 0.48, hairs) * 0.7);
+  float swell = sin(clamp((t - 0.06) / 0.8, 0.0, 1.0) * 3.14159);
+  fill(color, abs(vRest.y - ${glsl([0.35, -0.2, 0.3, 0, 0.2, -0.3][i])} - 0.12 * sin(t * 5.0)) - 0.10 * swell, STRAND);
+  color = mix(color, CORAL, smoothstep(0.0, 0.05, t - 0.80 - (hairs - 0.5) * 0.35));
 }`,
-    })],
+    })),
   };
 }
 
@@ -1155,7 +1243,7 @@ function mechanic() {
   const looks = design({
     at: [0, 0.758, 0.030], size: 1.08, skin: [0.93, 0.60, 0.46], blush: [0.95, 0.24, 0.22], jaw: 1.25, chin: 1.3, cheeks: 1.14, brow: 1.3,
     nose: { long: 0.95, wide: 1.75, out: 0.012 },
-    eye: { iris: [0.22, 0.52, 0.90], open: 0.62, low: 0.38, half: 0.0265, x: 0.037, slant: -0.10, size: 0.66, lash: 0.5, gaze: [0.05, 0.05] },
+    eye: { iris: [0.22, 0.52, 0.90], open: 0.48, low: 0.38, half: 0.0265, x: 0.037, slant: -0.10, size: 0.66, lash: 0.5, gaze: [0.05, 0.05] },
     brows: { color: [0.80, 0.80, 0.88], y: 0.041, thick: 0.004, tilt: -0.12 }, mouth: { curve: 8, half: 0.026, open: 0.5 },
   });
   const beard = hair([
@@ -1166,8 +1254,8 @@ function mechanic() {
       [[s * 0.030, 0.680, 0.108, 0.0140], [s * 0.024, 0.654, 0.114, 0.0170], [s * 0.016, 0.624, 0.112, 0.0030]],
       [[s * 0.012, 0.802, 0.127, 0.0085], [s * 0.044, 0.815, 0.118, 0.0110], [s * 0.078, 0.800, 0.088, 0.0040]],
     ]),
-    [[0, 0.676, 0.114, 0.0130], [0, 0.648, 0.118, 0.0160], [0.003, 0.618, 0.112, 0.0030]],
-  ]);
+    [[0, 0.676, 0.114, 0.0130], [0, 0.648, 0.118, 0.0160], [0.003, 0.618, 0.112, 0.0010]],
+  ], 0.008);
   const eyepiece = s => [s * 0.044, 0.872, 0.100];
   return {
     name: 'Bram Gasket',
@@ -1209,7 +1297,7 @@ function mechanic() {
       ...trouser('shin', 0.146, [[-0.41, 0.108, 0.006], [-0.56, 0.104, -0.008]], [[-0.475, 0.122, 0.028], [-0.530, 0.128, 0.026]]),
       ...shoes(joints, 1.42, { high: 0.13, sole: 0.026 }),
     ],
-    clothes: /* glsl */`${PAINT}${limbPaint(joints)}${paintFace(looks)}${beard.paint}
+    clothes: /* glsl */`${PAINT}${limbPaint(joints, 1.42)}${paintFace(looks)}${beard.paint}
 void surface(inout vec3 color, inout float glow, inout float id) {
   const vec3 SUIT = vec3(0.96, 0.44, 0.12), CREAM = vec3(0.98, 0.93, 0.80), STEEL = vec3(0.50, 0.66, 0.78), DARK = vec3(0.11, 0.07, 0.19);
   const vec3 RED = vec3(0.86, 0.13, 0.17), OLIVE = vec3(0.42, 0.50, 0.14);
@@ -1257,7 +1345,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       glow = inside(lens) * 0.3;
     } else if (lock < 0.004) {
       id = 0.60;
-      lockPaint(color, strand, vec3(0.80, 0.80, 0.88), vec3(1.0, 1.0, 0.98), vec3(0.96, 0.90, 0.84), 0.75);
+      hairPaint(color, strand, vec3(0.80, 0.80, 0.88), vec3(1.0, 1.0, 0.98), vec3(0.96, 0.90, 0.84), 0.75);
       gloss = 0.15;
     } else if (p.y > 0.806 - p.z * 0.02 && (p.y > 0.846 || length(p.xz) > 0.104)) {
       color = cloth(RED, 0.2); id = 0.50; gloss = 0.05;                  // a knitted cap
