@@ -1,15 +1,12 @@
 // A city to stand behind a scene: streets of small, varied buildings with set-back tops, stair huts and water tanks.
 // Only numbers are made here, so it can be tested alone; bench.js turns them into meshes.
 
+const wall = (uWall, more = {}) => ({ surface: 'cityWall', settings: { uWorld: 1, uWall, ...more } });   // uWorld: measured in metres, not in stretched boxes
 const MATERIALS = [
-  { surface: 'brick', settings: { uBrick: '#a65a48', uBays: 2.6, uCover: 0, uMissing: 0 } },
-  { surface: 'brick', settings: { uBrick: '#8a4a42', uBays: 2.4, uCover: 0, uMissing: 0 } },
-  { surface: 'concrete', settings: { uConcrete: '#c4b4a2', uBays: 2.6, uCracks: 0 } },
-  { surface: 'concrete', settings: { uConcrete: '#8f8a90', uBays: 3.0, uCracks: 0 } },
-  { surface: 'stone', settings: { uStone: '#b79c84', uBays: 2.8 } },
-  { surface: 'glass', settings: { uLit: 0.18 } },
+  wall('#a8664f'), wall('#8a4c40'), wall('#c9ad8c'), wall('#9c8b80'), wall('#b98a68'),
+  wall('#6f7480', { uPane: '#3a4458', uLit: 0.12, uBay: 1.7 }),   // the towers
 ];
-const TANK = { surface: 'brick', settings: { uBrick: '#6b4a3c', uBays: 0, uCover: 0, uMissing: 0 } };
+const TANK = wall('#6b4a3c', { uLit: 0, uPane: '#6b4a3c' });
 const LOT = 13, STREET = 7, LOTS_PER_BLOCK = 4;
 
 /** Repeatable random numbers 0..1. */

@@ -92,13 +92,13 @@ export const SCENES = {
   // High above the rooftops at the end of the day: small warm houses in front, towers sinking into haze.
   vista: {
     world: 'print', focus: [0.7, 1.0, 0], lean: 0,
-    camera: { from: [-0.5, 2.3, 4.6], to: [0.1, 0.35, -4], fov: 56, roll: 3 },
+    camera: { from: [-0.7, 2.1, 3.2], to: [0.35, -0.1, -4], fov: 60, roll: 4 },
     script: { key: '#ffc58c', shade: '#6a6480', rim: '#ffe2b0', rimSide: [0.8, 0.4], airLow: '#e9b08e', airHigh: '#a99aa6', reach: 420, sun: [0.86, 0.36, -0.1], sunSize: 150,
       fill: { from: [-0.5, 0.6, 0.6], color: '#7f8fb0' } },
-    city: { seed: 21, near: 26, far: 560, width: 760, ground: -62, low: 14, high: 118, downtown: 70 },
-    blocks: [{ surface: 'concrete', size: [9, 1, 3], at: [2.6, -1, 0], settings: { uConcrete: '#8d7f78', uCracks: 0.3, uBays: 0 } }],
-    props: [['rooftop-vent', [4.4, 0, -0.2], -20]],
-    cast: [{ who: 'courier', stance: 'stand', at: [0.7, 0, 0.2], turn: 150 }],
+    city: { seed: 21, near: 30, far: 620, width: 860, ground: -58, low: 14, high: 128, downtown: 70 },
+    blocks: [{ surface: 'asphalt', size: [1400, 1, 1400], at: [0, -59, -500], settings: { uRoad: '#5c5560' } }, { surface: 'concrete', size: [2.2, 1, 5], at: [0.9, -1, 1.6], settings: { uConcrete: '#8d7f78', uCracks: 0.3, uBays: 0 } }],
+    props: [['water-tower', [9, -13, -17], 20]],
+    cast: [{ who: 'courier', stance: 'crouch', at: [0.9, 0, -0.4], turn: 145 }],
   },
   street: {
     world: 'print', focus: [0.2, 0.8, 0], lean: 0.004,

@@ -78,6 +78,43 @@ void facade(Face f, inout vec3 color, inout float glow, inout float id) {
 }`;
 
 export const BUILDING_SURFACES = {
+  cityWall: {
+    about: 'A house front seen from far away: small windows in rows, piers, floor bands, a pale cornice, tarred roofs and a few lit rooms',
+    uniforms: { uWall: ink(0.62, 0.42, 0.36), uPane: ink(0.20, 0.20, 0.26), uRoof: ink(0.46, 0.42, 0.42), uLamp: ink(1.0, 0.80, 0.46), uLit: 0.06, uBay: 2.3 },
+    glsl: /* glsl */`
+${SURFACE} {
+  Face f = findFace();
+  brushSize = 3.0;
+  id = uId;
+  vec2 lot = floor(vWorld.xz / 13.0);
+  // Neighbours in the same brick still differ a little, and every wall is dustier near the street.
+  color = uWall * (0.84 + 0.32 * hash(lot + 3.0));
+  if (abs(f.up.y) < 0.5) {
+    color = mix(uRoof, uWall, 0.25) * (0.85 + 0.3 * hash(lot + 8.0)) * (0.94 + 0.12 * step(0.5, clouds(f.at * 0.5)));
+    return;
+  }
+  const float STOREY = 3.3;
+  float across = uBay * (0.85 + 0.5 * hash(lot + 5.0));
+  vec2 cell = floor(f.at / vec2(across, STOREY)), at = fract(f.at / vec2(across, STOREY));
+  float small = shows(f, 1.1), seed = hash(cell + lot);
+  vec3 pale = min(color * 1.25 + 0.04, 1.0), wall = color;
+  bool office = hash(lot + 11.0) < 0.22;   // some houses have bands of glass instead of holes
+  vec2 half_ = office ? vec2(0.47, 0.30) : vec2(0.25, 0.29);
+  vec2 off = abs(at - vec2(0.5, 0.52)) - half_;
+  bool lit = seed < uLit;
+  vec3 pane = lit ? uLamp : uPane * (0.75 + 0.7 * hash(cell + 21.0));
+  if (at.y < 0.10) color = mix(color, pale, 0.5 * shows(f, 0.5));
+  if (max(off.x, off.y) < 0.0) {
+    color = at.y > 0.52 + half_.y - 0.10 ? pane * 0.45 : pane;
+    if (!lit && fract(seed * 17.0) < 0.3 && at.y > 0.55) color = mix(color, pale, 0.6);   // a blind half down
+  } else if (off.x < 0.03 && at.y < 0.23 && at.y > 0.17) color = pale;
+  // Too small for windows: columns of them run together into dark strips, then into one tone.
+  float strips = step(abs(at.x - 0.5), half_.x);
+  vec3 far = mix(wall, mix(wall, uPane, 0.62), strips * shows(f, 0.7) + 0.28 * (1.0 - shows(f, 0.7)));
+  color = mix(far, color, small);
+  glow = lit && max(off.x, off.y) < 0.0 ? 0.8 * small : 0.0;
+}`,
+  },
   brick: {
     about: 'Courses of brick with mortar, holes where bricks fell out, and plaster that still clings on',
     uniforms: { uBrick: ink(0.74, 0.24, 0.26), uMortar: ink(0.86, 0.74, 0.78), uPlaster: ink(0.93, 0.80, 0.66), uMissing: 0.05, uCover: 0.28, ...FACADE_UNIFORMS },

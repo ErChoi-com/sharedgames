@@ -41,9 +41,9 @@ graph TD
 - `shaders/surfaces*.js`: what things are made of. `shaders/effects*.js`: drawn effects. `shaders/common.js`: shared GLSL.
 - `nodes/`: node library, compiler, editor page and examples.
 - `cast.js`: the six characters as shapes and paint. `figure.js`: turns one into a posed body.
-- `kit/`: props. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
-  `props-street.js` gathers the street things from `props-street-*.js` (kerb, poles, trade, low, trash); `street-parts.js` is what they share, `vehicle-parts.js` what they share with the vehicles.
+- `kit/`: props. `builder.js` has the basic shapes. Each kind of thing gathers its own files: `props-street.js` from `props-street-*.js`, `props-buildings.js` from `props-buildings-*.js`, `props-gear.js` and `props-vehicles.js` from `props-<thing>.js`. What several share is in `street-parts.js`, `building-parts.js`, `gear-parts.js` and `vehicle-parts.js`. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
 - `words.js`: sound words as solid lettering. `outline.js`: picture of a letter to its outline, plain numbers.
+- `skyline.js`: the hundreds of small buildings behind a bench scene, plain data (`city.js` is the towers of the moving story).
 - `scenes.js`: staging and light of the bench scenes, plain data. `bench.js` draws them.
 - `gallery.js`: the shader lab.
 - `main.js`, `story.js`, `panels.js`, `city.js`: the older moving demo.

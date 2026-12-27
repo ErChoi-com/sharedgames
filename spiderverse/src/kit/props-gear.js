@@ -1,118 +1,89 @@
-// City kit: things a character carries. Real size, but with thick, simple forms so they read when small.
+// City kit: things a character carries, true to their real size. The larger ones are built in files of their own.
 // Metres, y up, standing on y = 0, front facing +z.
-import { HALF, SIDES, arc, star } from './builder.js';
-
-function boombox(b) {
-  b.slab('pink', [[-0.36, 0.0], [-0.36, 0.3], [-0.32, 0.34], [0.32, 0.34], [0.36, 0.3], [0.36, 0.0]], 0.17, [0, 0, 0], [0, 0, 0], { bevel: 0.015 });
-  for (const s of SIDES) {
-    b.tube('black', 0.115, 0.115, 0.03, [s * 0.225, 0.135, 0.088], [HALF, 0, 0], 24).ring('yellow', 0.113, 0.012, [s * 0.225, 0.135, 0.1], [0, 0, 0], 24, 6);
-    b.tube('violet', 0.075, 0.075, 0.03, [s * 0.225, 0.135, 0.1], [HALF, 0, 0], 18).ball('yellow', 0.032, [s * 0.225, 0.135, 0.115], 10);
-    b.box('black', [0.035, 0.12, 0.05], [s * 0.3, 0.38, 0]);
-  }
-  b.box('black', [0.67, 0.035, 0.05], [0, 0.44, 0]);
-  b.box('black', [0.17, 0.13, 0.03], [0, 0.12, 0.08]).box('teal', [0.14, 0.07, 0.03], [0, 0.13, 0.09]);
-  for (const s of SIDES) b.tube('paper', 0.022, 0.022, 0.03, [s * 0.036, 0.13, 0.1], [HALF, 0, 0], 10);
-  b.box('navy', [0.6, 0.05, 0.03], [0, 0.288, 0.08]).box('lampCyan', [0.3, 0.026, 0.03], [-0.1, 0.288, 0.09]).box('lampRed', [0.012, 0.04, 0.03], [-0.03, 0.288, 0.1]);
-  for (let i = 0; i < 3; i++) b.tube('yellow', 0.016, 0.016, 0.04, [0.12 + i * 0.055, 0.288, 0.095], [HALF, 0, 0], 10);
-  for (let i = 0; i < 5; i++) b.box(i ? 'paper' : 'lampRed', [0.034, 0.03, 0.05], [-0.09 + i * 0.045, 0.35, 0.02]);
-  b.box('black', [0.34, 0.12, 0.03], [0, 0.1, -0.08]).box('violet', [0.3, 0.08, 0.03], [0, 0.1, -0.09]);
-  for (let i = 0; i < 4; i++) b.box('black', [0.4, 0.014, 0.03], [0, 0.2 + i * 0.03, -0.08]);
-  b.rod('steel', 0.006, [0.27, 0.34, -0.05], [0.5, 0.66, -0.05], 6).ball('steel', 0.013, [0.5, 0.66, -0.05], 8);
-}
-
-function headphones(b) {
-  // Standing on its cups; the band leans a little open.
-  const cup = 0.05, middle = 0.075;
-  const band = (radius, thick) => arc(radius, -0.05, Math.PI + 0.05, 20, [0, 0.12], radius * 1.08).concat(arc(radius - thick, Math.PI + 0.05, -0.05, 20, [0, 0.12], (radius - thick) * 1.08));
-  b.slab('yellow', band(0.115, 0.013), 0.034).slab('black', band(0.103, 0.014), 0.05);
-  for (const s of SIDES) {
-    b.box('steel', [0.012, 0.07, 0.02], [s * 0.112, 0.11, 0]);
-    b.tube('yellow', cup + 0.004, cup + 0.012, 0.034, [s * 0.112, middle, 0], [0, 0, -s * HALF], 22);
-    b.tube('black', cup + 0.006, cup + 0.006, 0.03, [s * 0.084, middle, 0], [0, 0, HALF], 20);
-    b.tube('pink', cup * 0.66, cup * 0.66, 0.014, [s * 0.132, middle, 0], [0, 0, HALF], 18).slab('paper', star(0.024, 0.01, 4), 0.012, [s * 0.144, middle, 0], [0, HALF, 0]);
-  }
-  b.path('black', 0.005, [[0.112, 0.022, 0.02], [0.115, 0.006, 0.05], [0.06, 0.005, 0.1], [-0.02, 0.005, 0.085], [-0.05, 0.005, 0.12], [0.01, 0.005, 0.145]], 6).rod('steel', 0.006, [0.01, 0.006, 0.145], [0.045, 0.006, 0.15], 8);
-}
+import { HALF, SIDES } from './builder.js';
+import { around, cord, moulded } from './gear-parts.js';
+import { boombox } from './props-boombox.js';
+import { headphones } from './props-headphones.js';
+import { sketchbook } from './props-sketchbook.js';
+import { sneaker } from './props-sneaker.js';
+import { lettering, loft, oblong, patch, spun, strip } from './vehicle-parts.js';
 
 function sprayCan(b) {
-  b.turned('steel', [[0, 0], [0.036, 0], [0.038, 0.008], [0.036, 0.016], [0.036, 0.168], [0.03, 0.186], [0.016, 0.194], [0, 0.194]], [0, 0, 0], [0, 0, 0], 28);
-  b.tube('teal', 0.046, 0.046, 0.14, [0, 0.092, 0], [0, 0, 0], 28);
-  b.tube('paper', 0.012, 0.014, 0.022, [0, 0.202, 0], [0, 0, 0], 14).box('black', [0.007, 0.007, 0.012], [0, 0.206, 0.011]);
-  b.tube('pink', 0.056, 0.056, 0.022, [0, 0.036, 0], [0, 0, 0], 28).tube('pink', 0.056, 0.056, 0.01, [0, 0.15, 0], [0, 0, 0], 28);
-  // A splat on the label, front and back.
-  for (const s of SIDES) b.slab('yellow', star(0.032, 0.018, 9), 0.026, [0, 0.094, s * 0.043]).slab('black', star(0.015, 0.007, 4), 0.026, [0, 0.094, s * 0.053]);
-  b.ring('steel', 0.034, 0.005, [0, 0.182, 0], [HALF, 0, 0], 24, 6);
-  // The cap lies beside it, and paint has dripped.
-  b.tube('pink', 0.034, 0.038, 0.046, [0.1, 0.023, 0.025], [0, 0, 0], 22).tube('black', 0.027, 0.027, 0.01, [0.1, 0.0475, 0.025], [0, 0, 0], 18);
-  b.blob('pink', 0.05, [-0.055, 0.003, 0.05], { seed: 4, rough: 0.22, stretch: [1.3, 0.09, 0.8], detail: 2 });
-}
-
-function sketchbook(b) {
-  // Open and tilted up on a leg, so both pages face the reader.
-  const tilt = -0.95, up = 0.128;
-  const page = (ink, size, x, y, out) => b.box(ink, size, [x, up + y * Math.cos(tilt) - out * Math.sin(tilt), y * Math.sin(tilt) + out * Math.cos(tilt)], [tilt, 0, 0]);
-  const draw = (ink, outline, x, y, out) => b.slab(ink, outline, 0.01, [x, up + y * Math.cos(tilt) - out * Math.sin(tilt), y * Math.sin(tilt) + out * Math.cos(tilt)], [tilt, 0, 0]);
-  for (const s of SIDES) {
-    page('violet', [0.215, 0.3, 0.012], s * 0.112, 0, 0);
-    page('paper', [0.2, 0.28, 0.02], s * 0.108, 0, 0.014);
-    page('yellow', [0.03, 0.3, 0.014], s * 0.205, 0, -0.011);
+  const r = 0.0335, foot = 0.004, shoulder = 0.158, skin = around(r, 0.006), fine = { proud: 0.0004, sunk: 0.001 };
+  // Tin: rolled seam at the foot, a printed body, a rolled seam at the shoulder, the cone, the cup of the valve.
+  spun(b, 'steel', [[0, 0.003], [r - 0.002, 0.003], [r - 0.002, 0], [r + 0.0008, 0], [r + 0.0012, 0.0035], [r - 0.0008, 0.0055], [r - 0.006, 0.008], [r - 0.006, shoulder - 0.004], [r - 0.0008, shoulder - 0.002], [r + 0.0012, shoulder], [r + 0.0012, shoulder + 0.0035], [r - 0.002, shoulder + 0.0048],
+    [r - 0.0045, shoulder + 0.0052], [0.024, 0.1725], [0.0165, 0.178], [0.0165, 0.1815], [0.0135, 0.1825], [0.0115, 0.18], [0, 0.18]], [0, 0, 0], [0, 0, 0], 40);
+  // The side has a dent where it fell on a kerb.
+  const dented = (x, z, y) => {
+    const [dx, dy] = [Math.atan2(x, z) - 1.35, (y - 0.047) / 0.013], deep = 0.0045 * Math.max(0, 1 - (dx / 0.42) ** 2 - dy ** 2), l = Math.hypot(x, z);
+    return [x * (1 - deep / l), y, z * (1 - deep / l)];
+  };
+  const sleeve = (ink, heights, out) => moulded(b, ink, [[r - 0.007, heights[0]], ...heights.map(y => [r + out, y]), [r - 0.007, heights.at(-1)]], dented, 44);
+  sleeve('paper', [0.062, shoulder - 0.0025], 0);
+  sleeve('navy', [foot + 0.002, 0.034, 0.039, 0.0445, 0.0495, 0.055, 0.0615], 0.0003);
+  sleeve('navy', [0.139, shoulder - 0.0027], 0.0003);
+  // An invented maker, small print and a price code.
+  for (const turn of [0.35 * r, (0.35 + Math.PI) * r]) {
+    const side = Object.assign((u, v, lift) => skin(u + turn, v, lift), { step: 0.006 });
+    lettering(b, 'black', (u, v, lift) => side(u, v, lift * 0.1), 'KITA', [0, 0.112], 0.022, 0.0036);
+    for (const [i, wide] of [0.019, 0.022, 0.013].entries()) strip(b, 'black', side, [[-0.022, 0.09 - i * 0.0045], [-0.022 + wide * 1.8, 0.09 - i * 0.0045]], 0.0012, fine);
+    patch(b, 'navy', side, oblong(-0.022, 0.066, -0.01, 0.0765), fine);
+    for (let i = 0; i < 7; i++) strip(b, 'black', side, [[0.004 + i * 0.0026, 0.0665], [0.004 + i * 0.0026, 0.076]], i % 3 ? 0.0009 : 0.0016, fine);
   }
-  for (let i = 0; i < 11; i++) b.ring('steel', 0.014, 0.003, [0, up + (i - 5) * 0.026 * Math.cos(tilt) + 0.022 * Math.sin(-tilt), (i - 5) * 0.026 * Math.sin(tilt) + 0.022 * Math.cos(tilt)], [tilt + HALF, 0, 0], 10, 5);
-  // Left: a bird in three strokes. Right: a city and a moon.
-  draw('pink', [[-0.075, 0.03], [-0.02, 0.075], [0.0, 0.03], [0.05, 0.085], [0.075, 0.02], [0.03, 0.035], [0.005, -0.02], [-0.025, 0.025]], -0.11, 0.02, 0.026);
-  draw('black', [[-0.06, -0.075], [0.06, -0.06], [0.06, -0.05], [-0.06, -0.063]], -0.11, 0, 0.026);
-  draw('black', [[-0.05, -0.105], [0.03, -0.095], [0.03, -0.085], [-0.05, -0.093]], -0.11, 0, 0.026);
-  draw('navy', [[-0.08, -0.11], [-0.08, 0.0], [-0.05, 0.0], [-0.05, 0.05], [-0.02, 0.05], [-0.02, -0.03], [0.01, -0.03], [0.01, 0.03], [0.045, 0.045], [0.045, -0.05], [0.08, -0.05], [0.08, -0.11]], 0.11, 0, 0.026);
-  draw('yellow', arc(0.027, 0, Math.PI * 2, 14).slice(0, -1), 0.155, 0.085, 0.026);
-  // A fold-out leg holds it up; pens lie in front.
-  b.hull('violet', [[-0.09, 0, -0.17], [0.09, 0, -0.17], [-0.09, 0, -0.158], [0.09, 0, -0.158], [-0.09, 0.19, -0.115], [0.09, 0.19, -0.115], [-0.09, 0.18, -0.09], [0.09, 0.18, -0.09]]);
-  b.tube('orange', 0.008, 0.008, 0.15, [0.09, 0.009, 0.2], [0, 0.35, HALF], 8).tube('black', 0.008, 0.001, 0.025, [0.09 + 0.0875 * Math.cos(0.35), 0.009, 0.2 - 0.0875 * Math.sin(0.35)], [0, 0.35, HALF], 8);
-  b.tube('teal', 0.011, 0.011, 0.1, [-0.09, 0.011, 0.19], [0, -0.3, HALF], 10).tube('black', 0.017, 0.017, 0.045, [-0.15, 0.017, 0.171], [0, -0.3, HALF], 10);
-}
-
-function sneaker(b) {
-  // One high-top, toe to the front, with a sole as thick as a sandwich.
-  const plan = (grow, z = 0) => [[-0.036, -0.13], [0.036, -0.13], [0.046, -0.09], [0.04, -0.02], [0.054, 0.07], [0.048, 0.13], [0.022, 0.165], [-0.02, 0.165], [-0.046, 0.13], [-0.052, 0.07], [-0.04, -0.02], [-0.046, -0.09]]
-    .map(([x, d]) => [x + Math.sign(x) * grow, d + Math.sign(d) * grow + z]);
-  const sole = (ink, grow, low, high) => b.slab(ink, plan(grow).map(([x, z]) => [x, -z]), high - low, [0, (low + high) / 2, 0], [-HALF, 0, 0], { bevel: 0.003 });
-  sole('orange', 0.008, 0, 0.014);
-  sole('paper', 0.012, 0.012, 0.044);
-  sole('teal', 0.018, 0.022, 0.031);
-  const ring = (y, w, back, front) => [[-w * 0.7, y, back], [w * 0.7, y, back], [-w, y, back + 0.03], [w, y, back + 0.03], [-w, y, front - 0.03], [w, y, front - 0.03], [-w * 0.6, y, front], [w * 0.6, y, front]];
-  b.hull('yellow', [...ring(0.042, 0.047, -0.13, 0.06), ...ring(0.1, 0.042, -0.128, 0.035), ...ring(0.17, 0.04, -0.13, -0.022)]);
-  b.hull('yellow', [...ring(0.042, 0.05, -0.02, 0.15), ...ring(0.072, 0.044, -0.02, 0.125), ...ring(0.105, 0.036, -0.02, 0.05)]);
-  b.hull('paper', [...ring(0.042, 0.053, 0.09, 0.17), ...ring(0.066, 0.047, 0.09, 0.15), ...ring(0.074, 0.032, 0.09, 0.125)]);
-  b.hull('black', [...ring(0.165, 0.033, -0.118, -0.034), ...ring(0.175, 0.033, -0.118, -0.034)]);
-  b.hull('pink', [[-0.026, 0.1, 0.03], [0.026, 0.1, 0.03], [-0.026, 0.1, 0.055], [0.026, 0.1, 0.055], [-0.032, 0.195, -0.03], [0.032, 0.195, -0.03], [-0.032, 0.195, -0.004], [0.032, 0.195, -0.004]]);
-  for (let i = 0; i < 5; i++) b.rod('paper', 0.006, [-0.034, 0.1 + i * 0.018, 0.054 - i * 0.0108], [0.034, 0.1 + i * 0.018 + (i % 2 ? 0.006 : -0.004), 0.054 - i * 0.0108], 6);
-  for (const s of SIDES) {
-    // Our own mark: a dot with a short tail, like a tadpole.
-    b.slab('teal', [[-0.115, 0.066], ...arc(0.026, -1.9, 2.6, 12, [-0.03, 0.094])], 0.012, [s * 0.046, 0, 0], [0, -HALF, 0]);
-    b.path('paper', 0.005, [[0, 0.178, -0.004], [s * 0.03, 0.196, 0.012], [s * 0.045, 0.176, 0.02], [s * 0.012, 0.172, 0.004]], 5);
-  }
-  b.box('pink', [0.03, 0.1, 0.012], [0, 0.115, -0.132]).ring('teal', 0.013, 0.004, [0, 0.182, -0.135], [0, HALF, 0], 12, 5);
+  // Stem and nozzle; paint has dried around the hole and run down.
+  b.tube('paper', 0.0025, 0.0025, 0.008, [0, 0.183, 0], [0, 0, 0], 10);
+  spun(b, 'paper', [[0, 0.184], [0.0068, 0.184], [0.0072, 0.1865], [0.0066, 0.196], [0.0052, 0.1978], [0, 0.1968]], [0, 0, 0], [0, 0, 0], 20);
+  b.tube('navy', 0.0024, 0.0024, 0.002, [0, 0.192, 0.0066], [HALF, 0, 0], 10);
+  cord(b, 'navy', [[0.0008, 0.1915, 0.0068], [0.001, 0.186, 0.0078], [0.002, 0.1815, 0.0125], [0.0035, 0.1795, 0.0168], [0.0045, 0.174, 0.0235], [0.0055, 0.1645, 0.0302], [0.006, 0.161, 0.0347], [0.006, 0.152, 0.0338], [0.006, 0.146, 0.0338]], [0.0014, 0.0014, 0.002, 0.0022, 0.0018, 0.0022, 0.0018, 0.0016, 0.0024], { sides: 8, flat: 0.7, up: [0, 0.5, 1] });
+  // The cap stands beside it, upside down as people leave it.
+  const wall = 0.0014, cap = [0.066, 0, 0.026];
+  spun(b, 'navy', [[0, 0], [0.0235, 0], [0.0252, 0.002], [0.0272, 0.036], [0.0282, 0.0365], [0.0282, 0.0395], [0.0282 - wall * 1.6, 0.0395], [0.0245, 0.003], [0, 0.003]], cap, [0, 0, 0], 36);
+  spun(b, 'navy', [[0, 0.002], [0.0125, 0.002], [0.0125, 0.03], [0.0108, 0.03], [0.0108, 0.004], [0, 0.004]], cap, [0, 0, 0], 20);
 }
 
 function skateboard(b) {
-  // Side view of the deck: flat, with both ends kicked up.
-  const high = 0.105, curve = [[-0.41, high + 0.055], [-0.3, high + 0.006], [-0.24, high], [0.24, high], [0.3, high + 0.006], [0.41, high + 0.055]];
-  const width = z => (Math.abs(z) > 0.4 ? 0.055 : Math.abs(z) > 0.35 ? 0.09 : 0.105);
-  const line = [[-0.41, high + 0.055], [-0.37, high + 0.037], ...curve.slice(1, 5), [0.37, high + 0.037], [0.41, high + 0.055]];
-  const layer = (ink, low, tall, shrink) => {
-    for (let i = 1; i < line.length; i++) {
-      b.hull(ink, [line[i - 1], line[i]].flatMap(([z, y]) => SIDES.flatMap(s => [low, low + tall].map(h => [s * (width(z) - shrink), y + h, z * (1 - shrink)]))));
-    }
-  };
-  layer('pink', 0, 0.012, 0);
-  layer('black', 0.006, 0.017, 0.012);
-  // The underside carries a comet, for when it is carried or flipped.
-  b.slab('yellow', star(0.055, 0.024, 6), 0.02, [0, high, 0.08], [HALF, 0, 0]);
-  for (const [x, l] of [[-0.03, 0.14], [0, 0.2], [0.03, 0.14]]) b.box('teal', [0.014, 0.02, l], [x, high, 0.0 - l / 2 + 0.03]);
-  for (const s of SIDES) {
-    const z = s * 0.215;
-    b.box('steel', [0.06, 0.014, 0.085], [0, high - 0.006, z]).hull('steel', [[-0.03, 0.095, z - 0.03], [0.03, 0.095, z - 0.03], [-0.03, 0.095, z + 0.03], [0.03, 0.095, z + 0.03], [-0.07, 0.035, z], [0.07, 0.035, z], [-0.07, 0.05, z], [0.07, 0.05, z]]);
-    b.rod('steel', 0.008, [-0.11, 0.036, z], [0.11, 0.036, z]);
-    for (const x of SIDES) b.tube('yellow', 0.036, 0.036, 0.042, [x * 0.088, 0.036, z], [0, 0, HALF], 20).tube('teal', 0.018, 0.018, 0.062, [x * 0.088, 0.036, z], [0, 0, HALF], 12);
+  const LONG = 0.4, HALF_WIDE = 0.102, DECK = 0.088, bend = 0.235;
+  const height = z => DECK + 0.052 * Math.max(0, (Math.abs(z) - bend) / (LONG - bend)) ** 1.55;
+  const wide = z => { const t = Math.max(0, (Math.abs(z) - 0.29) / (LONG - 0.29)); return HALF_WIDE * Math.sqrt(Math.max(0.012, 1 - t ** 2.3)); };
+  const cup = (x, z) => 0.006 * (x / HALF_WIDE) ** 2 * (Math.abs(z) < 0.33 ? 1 : 0.4);
+  const ends = [0.4, 0.397, 0.39, 0.377, 0.355, 0.325, 0.285, 0.265, 0.245];
+  const stations = [...ends.map(z => -z), -0.15, 0, 0.15, ...ends.toReversed()];
+  const ply = (ink, low, high, shrink, zs = stations) => loft(b, ink, zs.map(z => {
+    const w = wide(z) - shrink, xs = [-1, -0.6, 0, 0.6, 1].map(t => t * w), inner = z * (1 - shrink / LONG);
+    return [...xs.map(x => [x, height(z) + cup(x, z) + high, inner]), ...xs.toReversed().map(x => [x, height(z) + cup(x, z) + low, inner])];
+  }));
+  // Painted underside, maple, one dyed ply, maple, grip tape with a gap cut across it.
+  ply('brick', 0, 0.0024, 0.0006);
+  ply('parchment', 0.0022, 0.005, 0);
+  ply('brick', 0.0048, 0.0064, 0.0002);
+  ply('parchment', 0.0062, 0.0098, 0);
+  ply('black', 0.009, 0.0108, 0.0012, [...stations.filter(z => z < 0.18), 0.183]);
+  ply('black', 0.009, 0.0108, 0.0012, [0.192, ...stations.filter(z => z > 0.2)]);
+  const under = Object.assign((z, x, lift = 0) => [x, height(z) + cup(x, z) - lift, z], { step: 0.05 });
+  // Our own drawing below: a sun going down in stripes, scraped through where the board has slid.
+  patch(b, 'parchment', under, Array.from({ length: 21 }, (_, i) => [Math.cos(i / 20 * Math.PI) * 0.064, 0.004 + Math.sin(i / 20 * Math.PI) * 0.064]), { proud: 0.0008, sunk: 0.001 });
+  for (const [i, w] of [0.05, 0.035, 0.02].entries()) strip(b, 'parchment', under, [[-w * 1.15, -0.008 - i * 0.012], [w * 1.15, -0.008 - i * 0.012]], 0.006 - i * 0.0012, { proud: 0.0008, sunk: 0.001 });
+  for (const [z, x, l] of [[-0.075, 0.03, 0.05], [0.09, -0.02, 0.07], [-0.09, -0.05, 0.036]]) patch(b, 'wood', under, [[z - l / 2, x - 0.003], [z + l / 2, x - 0.006], [z + l * 0.42, x + 0.004], [z - l * 0.3, x + 0.007]], { proud: 0.0011, sunk: 0.001 });
+  for (const s of SIDES) truck(b, s, s * 0.183, DECK);
+}
+
+function truck(b, s, z, deck) {
+  const axle = 0.0265, r = 0.0265, h = 0.0165;
+  b.box('black', [0.054, 0.0035, 0.084], [0, deck - 0.0012, z]);
+  b.slab('steel', [[-0.04, 0], [0.04, 0], [0.036, -0.006], [0.016, -0.0075], [0.008, -0.015], [-0.012, -0.015], [-0.02, -0.0075], [-0.036, -0.006]].map(([u, v]) => [u * s, v]), 0.05, [0, deck - 0.0028, z], [0, -HALF, 0]);
+  // Hanger: thick in the middle, thin where the axle comes out. Its nose leans on the plate.
+  loft(b, 'steel', [[-0.066, 0.0075, 0], [-0.05, 0.0095, 0], [-0.03, 0.011, 0.006], [-0.012, 0.0125, 0.017], [0.012, 0.0125, 0.017], [0.03, 0.011, 0.006], [0.05, 0.0095, 0], [0.066, 0.0075, 0]].map(([x, size, up]) =>
+    [[-1, 0], [-0.7, -0.75], [0.7, -0.75], [1, 0], [0.62, 0.85], [-0.62, 0.85]].map(([u, v]) => [x, axle + v * size + (v > 0 ? up : 0), z + u * size])));
+  const pin = t => [0, axle - 0.006 + t * 0.042, z - s * (0.021 - t * 0.012)];
+  b.rod('steel', 0.0035, pin(-0.12), pin(1), 8).rod('steel', 0.0068, pin(-0.06), pin(0.05), 6);
+  b.rod('brick', 0.0118, pin(0.12), pin(0.36), 14).rod('brick', 0.0118, pin(0.5), pin(0.8), 14).rod('steel', 0.0125, pin(0.36), pin(0.42), 14);
+  b.rod('steel', 0.0042, [-0.1, axle, z], [0.1, axle, z], 10);
+  for (const x of SIDES) {
+    // Cast wheels with rounded lips, a bearing pressed in, a locknut.
+    spun(b, 'paper', [[0, -h], [r * 0.62, -h], [r * 0.88, -h * 0.94], [r, -h * 0.5], [r, h * 0.5], [r * 0.88, h * 0.94], [r * 0.62, h], [r * 0.46, h * 0.8], [0, h * 0.8]], [x * 0.083, axle, z], [0, 0, -x * HALF], 28);
+    b.tube('steel', r * 0.4, r * 0.4, 0.004, [x * (0.083 + h * 0.86), axle, z], [0, 0, HALF], 16);
+    b.tube('steel', 0.0062, 0.0062, 0.006, [x * 0.101, axle, z], [0, 0, HALF], 6);
+    for (const d of SIDES) b.tube('steel', 0.0038, 0.0048, 0.0018, [x * 0.0205, deck + 0.0112, z + d * 0.0265], [0, 0, 0], 10);
   }
 }
 

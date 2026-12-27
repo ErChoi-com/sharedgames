@@ -22,5 +22,5 @@
 - 2026-12-27, done, waiting for the user to look: "Have another agent making note of and checking core artistic sensibilities of the overall style"
 - 2026-12-27, open: "Ensure that it works as in that the rendering and technical system is insanely impressive. Focus on main world artstyle for now"
 - 2026-12-27, done, waiting for the user to look: "Feel free to add in your own custom nodes. /loop go insane"
-- 2026-12-27, open: "Can you create some better models"
+- 2026-12-27, open (street, buildings and gear done; people in work): "Can you create some better models"
 - 2026-12-27, open: "did you even … check the visual style" (about the models: compare every model with the film stills, not with each other)
