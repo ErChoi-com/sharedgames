@@ -39,6 +39,19 @@ export const COLOUR_LAYERS = {
     glsl: 'float t = clamp(floor(tone * bands) / bands + shift, 0.0, 1.0); color = clamp(vec3(t * 2.2 - 0.4, t * 2.0 - 1.0 + 0.6 * smoothstep(0.7, 1.0, t), 0.5 + 0.6 * sin(t * 5.2 + 0.4)), 0.0, 1.0);' },
   steps: { group: 'tone', about: 'Hard-edged shadow with its own colour', params: { edge: [0.4, 0, 1], own: [0.55, 0, 1] }, tints: { shadow: '#3a1d6e' },
     glsl: 'color = mix(color, mix(color * shadow * 1.6, color, own * 0.6), step(m.light, edge));' },
+  form: { group: 'tone', about: 'Painted light: deep shade, a warm burning turn, full light and a pale top, laid on in strokes', params: { turn_: [0.5, 0, 1], soft: [0.16, 0.01, 0.5], rough: [0.16, 0, 0.6], size: [22, 5, 90], burn: [0.45, 0, 1], deep: [0.55, 0, 1], top: [0.3, 0, 1], own: [0.6, 0, 1] }, tints: { shade: '#4a3a9a', warm: '#ff5a3c' },
+    glsl: `vec3 b = strokes(q, size, 2.6, -0.9, 0.8); float l = m.light + (b.x - 0.5) * rough + (b.z - 0.5) * rough * 0.4;
+      float lit = smoothstep(turn_ - soft, turn_ + soft, l), low = falling(0.0, turn_ - soft, l);
+      vec3 dark = mix(shade * (0.35 + brightness(color)), color * mix(vec3(1.0), shade * 1.7, 0.6), own) * (1.0 - deep * low);
+      vec3 hot = mix(color, color * warm * 1.5 + warm * 0.12, burn);
+      vec3 pale = mix(color, vec3(1.0, 0.97, 0.88), top * smoothstep(0.78, 0.98, l));
+      color = m.light > 1.0 ? color : mix(mix(dark, hot, smoothstep(0.0, 0.55, lit)), pale, smoothstep(0.45, 1.0, lit));` },
+  lampLight: { group: 'tone', about: 'Coloured light from lamps and the second light, in broken strokes', params: { power: [0.9, 0, 2], steps_: [4, 1, 12], size: [18, 5, 90], own: [0.5, 0, 1] },
+    glsl: `vec3 b = strokes(q, size, 2.2, 0.5, 0.8); float much = max(m.lit.r, max(m.lit.g, m.lit.b));
+      if (much > 0.02) { float level = floor(clamp(much, 0.0, 1.0) * steps_ + b.x * 0.9) / steps_; vec3 tint_ = m.lit / much;
+        color = mix(color, mix(tint_ * (0.30 + 0.75 * brightness(m.base)), m.base * tint_ * 1.7 + tint_ * 0.10, own), clamp(level * power * (1.0 - 0.6 * smoothstep(0.45, 0.8, m.light)), 0.0, 1.0)); }` },
+  shine: { group: 'tone', about: 'One hard, brushed highlight where light bounces to the eye', params: { edge: [0.35, 0.02, 1], rough: [0.25, 0, 1], power: [0.85, 0, 1] }, tints: { light: '#fffaf0' },
+    glsl: 'color = mix(color, light, step(edge, m.shine + (strokes(q, 12.0, 2.4, -0.9, 1.0).x - 0.5) * rough * step(0.05, m.shine)) * power);' },
   core: { group: 'tone', about: 'Solid black in the deepest shade', params: { edge: [0.1, 0, 1] }, tints: { ink: '#120a26' },
     glsl: 'color = mix(color, ink, step(m.light, edge));' },
   spotBlacks: { group: 'tone', about: 'Solid black pools in corners, under things and in deep shade', params: { amount: [0.55, 0, 1], shade: [0.12, 0, 1], feather: [0.35, 0, 1] }, tints: { ink: '#120a26' },

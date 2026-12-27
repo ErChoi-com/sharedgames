@@ -33,6 +33,19 @@ function partFinder(parts) {
   };
 }
 
+// How far each point lies along its limb, in metres. Pen strokes of equal distance wrap around the limb.
+// Arms rest straight out to the side, everything else upright.
+function alongLimbs(positions, skinIndex, skinWeight) {
+  const along = new Float32Array(skinIndex.length / 2);
+  for (let i = 0; i < skinIndex.length / 4; i++) {
+    let arm = 0;
+    for (let k = 0; k < 4; k++) if (/^(arm|fore|hand)/.test(JOINT_NAMES[skinIndex[i * 4 + k]])) arm += skinWeight[i * 4 + k];
+    along[i * 2] = arm * Math.abs(positions[i * 3]) + (1 - arm) * positions[i * 3 + 1];
+    along[i * 2 + 1] = 1;
+  }
+  return along;
+}
+
 function bodyGeometry({ parts, box }) {
   const partsNear = partFinder(parts);
   const distance = (x, y, z) => {
@@ -66,6 +79,7 @@ function bodyGeometry({ parts, box }) {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
+  geometry.setAttribute('along', new THREE.BufferAttribute(alongLimbs(positions, skinIndex, skinWeight), 2));
   geometry.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
   return geometry;

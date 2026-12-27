@@ -97,6 +97,8 @@ function show(name, asked, askedFigure) {
     script: {
       strength: script.strength ?? 0.8, key: color(script.key), shade: color(script.shade), rim: color(script.rim), rimSide: script.rimSide ?? [0, 0],
       airLow: color(script.airLow), airHigh: color(script.airHigh), reach: script.reach ?? 60, sun: vector(script.sun), sunSize: script.sunSize ?? 40,
+      fill: script.fill && { from: vector(script.fill.from), color: color(script.fill.color) },
+      lamps: (script.lamps ?? []).map(lamp => ({ ...lamp, at: vector(lamp.at), color: color(lamp.color) })),
     },
   });
   print.dropTargets();

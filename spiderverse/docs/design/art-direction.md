@@ -38,7 +38,7 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 - **Idea:** say the light in one sentence: "low amber sun, violet shade", "red from the left, teal from the right, the rest black". One key colour, one shade colour, one air colour, and one small accent.
 - **Why it works:** a colourist gives a page a mood, not a list of true colours. Shared light also holds unlike things together.
 - **Missing when:** every object shows its own full colour, or you cannot say where the light stands. Everything glows a little.
-- **Controls:** `script` (`strength`, `key`, `shade`, `rim`, `rimSide`, `airLow`, `airHigh`, `sun`); `mood` and `duotone` for worlds that replace colour; `hotEdge` for the burning band where sun meets shade; `bounce` for one return light. Keep `rimSide` on the side of the sun. A colour script is a row of these `script` objects: neighbours must differ clearly.
+- **Controls:** `script` (`strength`, `key`, `shade`, `rim`, `rimSide`, `airLow`, `airHigh`, `sun`); `mood` and `duotone` for worlds that replace colour; `hotEdge` for the burning band where sun meets shade; `bounce` for one return light. Keep `rimSide` on the side of the sun. `neonRim` in `src/cast.js` paints its own cyan and pink edge and ignores the script; it fits a neon street only. `halo` on a look allows dots around lamps. A colour script is a row of these `script` objects: neighbours must differ clearly.
 
 ### 4. Marks sit where the light changes
 - **Idea:** dots carry light as it fades (C1.1). Pen strokes carry shade and swell with it (C1.9). The clean light, the solid black and the middle of a face have no marks.

@@ -8,16 +8,18 @@ const use = (layer, params = {}, tints = {}, more = {}) => ({ layer, params, tin
 
 const STACKS = {
   // Home: a modern printed comic. Light is dots, shade is pen strokes.
-  print: { layers: [
+  print: { line: 0.75, layers: [
     use('paint'),
-    use('steps', { edge: 0.40, own: 0.75 }, { shadow: '#5b38a0' }),
-    use('daubs', { size: 30, vary: 0.13, hueVary: 0.03 }, {}, { where: 'world' }),
-    use('dots', { size: 4.6, most: 0.5, own: 0.55 }, {}, { where: 'near' }),
-    use('hatching', { gap: 4.6, from: 0.36, to: 0.06 }, {}, { where: 'things', strength: 0.55 }),
-    use('hotEdge', {}, {}, { where: 'things' }),
-    use('spotBlacks', { amount: 0.5 }, {}, { strength: 0.9 }),
+    use('form', {}, {}, { where: 'solid' }),
+    use('lampLight'),
+    use('daubs', { size: 34, vary: 0.10, hueVary: 0.02 }, {}, { where: 'scenery' }),
+    use('turnDots', {}, {}, { where: 'near' }),
+    use('wrap', { gap: 5, from: 0.46, to: 0.05 }, {}, { where: 'solid' }),
+    use('hotEdge', { power: 0.8 }, {}, { where: 'scenery' }),
+    use('shine', {}, {}, { where: 'near' }),
+    use('spotBlacks', { amount: 0.4, feather: 0.2 }, {}, { strength: 0.9 }),
     use('ownLine', { dark: 0.3, solid: 0.6 }, {}, { where: 'world' }),
-    use('ink', {}, {}, { where: 'figure' }),
+    use('ownLine', { dark: 0.12, solid: 0.9 }, {}, { where: 'figure' }),
     use('grain'),
   ] },
   // Emotion paints the room: two mood colours, wet edges, paint that runs.

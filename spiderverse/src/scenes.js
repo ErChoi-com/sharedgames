@@ -24,20 +24,21 @@ export const STANCES = {
 
 export const SCENES = {
   corner: {
-    world: 'print', focus: [0, 1.1, 0], lean: 0.004,
-    camera: { from: [-1.3, 0.55, 2.9], to: [0.45, 1.45, 0], fov: 58, roll: -3 },
-    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffb36b', airHigh: '#ffe3a0', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44 },
+    world: 'print', focus: [0.05, 1.45, 0.1], lean: 0.008,
+    camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
+    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#3f9fc4', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44,
+      fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
-      { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7] },
-      { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20] },
+      { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
+      { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } },
       { surface: 'glass', size: [10, 44, 14], at: [-11, 0, -36] },
-      { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20] },
+      { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20], settings: { uBays: 3.4 } },
       { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
-      { surface: 'concrete', size: [16, 80, 14], at: [1, 0, -95] },
+      { surface: 'concrete', size: [16, 80, 14], at: [1, 0, -95], settings: { uBays: 4 } },
     ],
     props: [['taxi', [3.0, 0, -3.2], 28], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
-    cast: [{ who: 'courier', stance: 'stand', at: [0, 0, 0], turn: -24 }],
+    cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 38, floating: true }],
   },
   rooftop: {
     world: 'print', focus: [0.6, 1.2, 0], lean: 0,
@@ -51,6 +52,21 @@ export const SCENES = {
     ],
     props: [['water-tower', [4.4, 0, -4.5], 20], ['rooftop-vent', [-3.4, 0, -2.4], 30], ['deco-tower-top', [-9, 6, -62], 0, 1.3]],
     cast: [{ who: 'lamplighter', stance: 'crouch', at: [0.6, 0, 0], turn: -30 }],
+  },
+  // Night: no sun to speak of, only coloured lamps on a body close to the camera.
+  neonAlley: {
+    world: 'print', focus: [0, 1.45, 0],
+    camera: { from: [-0.55, 1.15, 1.75], to: [0.16, 1.42, 0], fov: 46, roll: -5 },
+    script: { key: '#ff5a9e', shade: '#1a1f66', rim: '#38e6ff', rimSide: [-0.8, 0.3], airLow: '#3a1d8a', airHigh: '#0f1240', reach: 60, sun: [0.8, 0.5, 0.35], sunSize: 24,
+      fill: { from: [-0.9, 0.1, 0.4], color: '#1688d8' }, lamps: [{ at: [2.2, 2.6, -1.5], color: '#ff2f8a', reach: 7, power: 1.1 }, { at: [-2.4, 1.9, -1.8], color: '#19d9e0', reach: 6, power: 1.1 }, { at: [0.6, 0.4, -4], color: '#ffb02e', reach: 6, power: 1 }] },
+    blocks: [
+      { surface: 'wetStreet', size: [30, 0.1, 40], at: [0, -0.1, -14] },
+      { surface: 'brick', size: [5, 14, 16], at: [-5.4, 0, -7], settings: { uBays: 2.8 } },
+      { surface: 'concrete', size: [5, 18, 18], at: [5.6, 0, -8], settings: { uBays: 3 } },
+      { surface: 'glass', size: [14, 40, 10], at: [0, 0, -34] },
+    ],
+    props: [['street-lamp', [-2.3, 0, -4], 80]],
+    cast: [{ who: 'mechanic', stance: 'stand', at: [0, 0, 0], turn: -32 }],
   },
   // A plain set for effects: four at a time, drawn by the world's own style.
   effects: {

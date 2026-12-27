@@ -21,7 +21,7 @@ const flowFrom = (radius, sides) => `
 // Where this pixel is on the object itself, and how fast that place changes over the page (4 more reads).
 // The object's own grid repeats every 4 m, so marks are laid at 45 degrees with spacings of 4 / sqrt(2) / 2^n metres:
 // only then does a pattern meet itself at the repeat. Leaves: vec2 on (metres), mat2 per (metres per design unit across
-// and up the page), float least (the same along the direction that is not foreshortened).
+// and up the page), float least (the same along the direction that is not foreshortened; limited on grazing surfaces, or marks get thinner than a pixel).
 const ON_SURFACE = `
   vec2 on = texture(tPlace, m.px / uSize).xy; mat2 per;
   for (int axis = 0; axis < 2; axis++) {
@@ -30,7 +30,7 @@ const ON_SURFACE = `
     per[axis] = (dot(up, up) < dot(down, down) ? up : down) * 0.5 * uPixel;   // the side that does not cross an edge
   }
   float area = abs(determinant(per)), sum2 = dot(per[0], per[0]) + dot(per[1], per[1]);
-  float most_ = sqrt(max(0.5 * (sum2 + sqrt(max(sum2 * sum2 - 4.0 * area * area, 0.0))), 1e-12)), least = max(area / most_, most_ * 0.12);
+  float most_ = sqrt(max(0.5 * (sum2 + sqrt(max(sum2 * sum2 - 4.0 * area * area, 0.0))), 1e-12)), least = max(area / most_, most_ * 0.35);
   const float UNIT = 2.8284271;   // 4 m / sqrt(2)
 `;
 
@@ -186,7 +186,7 @@ export const BORROWED_LAYERS = {
         dark += w * step(inkAt(at).a, edge) * step(s.z, SKY * 0.9); crossed += w * step(0.06, abs(s.z - mine.z) / mine.z + 3.0 * abs(s.w - mine.w)); weights += w;
       }
       float near_ = max(dark, crossed * 1.3 * lines * uLines * (1.0 - m.far)) / weights;
-      float vein = noise(turn(q, 0.5) / vec2(size * 0.7, 1.5) + uStep * creep) * 0.5 + noise(turn(q, -0.9) / vec2(size * 0.5, 1.3)) * 0.5;
+      float vein = noise(turn(q, 0.5) / vec2(size * 0.7, 2.6) + uStep * creep) * 0.5 + noise(turn(q, -0.9) / vec2(size * 0.5, 2.2)) * 0.5;
       float wet = near_ + (vein - 0.5) * feather * 0.7 * step(0.001, near_) + (clouds(q / size) - 0.5) * 0.3 * feather * step(0.001, near_);
       color = mix(color, color * mix(vec3(1.0), thin * 1.25, 0.75), smoothstep(0.20, 0.23, wet));
       color = mix(color, color * thin, falling(0.0, 0.035, abs(wet - 0.225)) * rim);

@@ -59,6 +59,7 @@ Face findFace() {
   f.up = toWorld * up;
   if (uFollow > 0.5) key = cameraKey();
   brushAt = f.p;
+  gloss = 0.0;   // walls and roads are dull; a surface that shines says so
   return f;
 }
 

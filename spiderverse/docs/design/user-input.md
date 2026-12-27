@@ -20,3 +20,5 @@
 - 2026-12-27, open: "Focus on fleshing out the core shader system of assets and also effects, just do that for now"
 - 2026-12-27, open: "Strengthen the FUCK outta the base system"
 - 2026-12-27, open: "Have another agent making note of and checking core artistic sensibilities of the overall style"
+- 2026-12-27, open: "Ensure that it works as in that the rendering and technical system is insanely impressive. Focus on main world artstyle for now"
+- 2026-12-27, open: "Feel free to add in your own custom nodes. /loop go insane"

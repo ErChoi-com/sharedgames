@@ -14,6 +14,7 @@ export const LAYERS = { ...WARP_LAYERS, ...COLOUR_LAYERS, ...MARK_LAYERS, ...LIN
 /** Where a layer applies. */
 export const PLACES = {
   all: '1.0', figure: 'm.figure', world: '(1.0 - m.figure)', light: 'step(0.5, m.light)', shade: 'step(m.light, 0.5)',
+  solid: '(1.0 - m.sky)', scenery: '((1.0 - m.figure) * (1.0 - m.sky))', sky: 'm.sky',
   far: 'step(0.5, m.far)', near: 'step(m.far, 0.5)', lamps: 'step(1.9, m.light)', things: 'step(m.light, 1.01)',
 };
 const ROWS = 4;        // rows of settings per layer: params 1-4, params 5-8, first tint + strength, second tint
