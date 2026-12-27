@@ -12,6 +12,7 @@ npm test
 
 | Page | What it is for |
 |---|---|
+| `bench.html?scene=prop:taxi` | One model alone; also `cast:courier`, and `prop:taxi:180` to turn it. |
 | `bench.html?scene=corner` | One still scene to judge by eye. Scenes are in `src/scenes.js`: corner, rooftop, neonAlley, portrait, street, impact, effects, word, chase. Add `&world=noir` for another world, `&frame=30` for a moment of `chase` |
 | `assets.html` | Shader lab: every character, prop, material and effect; take a world apart layer by layer |
 | `nodes.html` | Node editor in the manner of Blender. A graph can be used as a world |

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CAST } from './cast.js';
 import { Figure } from './figure.js';
 import { finishedProp, loadFinished } from './kit/finished.js';
+import { PROPS } from './kit/props.js';
 import { LOOKS as STACKS } from './looks.js';
 import { EXAMPLES } from './nodes/examples.js';
 import { PrintRenderer, setLean, pageRatio } from './print.js';
@@ -59,12 +60,34 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
   return figure.group;
 }
 
+const TURNTABLE_ANGLE = 32 * Math.PI / 180, TURNTABLE_FOV = 34;
+const madeUp = new Map();
+
+/** The named scene, or for `prop:taxi` and `cast:courier` a made-up one with that model alone. A number behind it turns the model: `prop:taxi:180`. */
+function sceneOf(name) {
+  if (SCENES[name]) return SCENES[name];
+  if (madeUp.has(name)) return madeUp.get(name);
+  const [kind, model, turn = '0'] = name.split(':');
+  if (!['prop', 'cast'].includes(kind) || !model) throw new Error(`unknown scene: ${name}`);
+  const alone = kind === 'prop' ? finishedProp(model) : standing({ who: model, stance: 'stand', at: [0, 0, 0] });
+  const box = new THREE.Box3().setFromObject(alone), middle = box.getCenter(new THREE.Vector3()), radius = box.getSize(new THREE.Vector3()).length() / 2;
+  const away = radius / Math.sin(TURNTABLE_FOV * Math.PI / 360) * 1.06;
+  const from = [middle.x + Math.sin(TURNTABLE_ANGLE) * away, middle.y + radius * 0.35, middle.z + Math.cos(TURNTABLE_ANGLE) * away];
+  const spec = {
+    ...SCENES.street, focus: middle.toArray(), camera: { from, to: middle.toArray(), fov: TURNTABLE_FOV },
+    script: { ...SCENES.street.script, reach: 400, lamps: [], sunSize: Math.max(10, radius * 5) }, blocks: [{ surface: 'concrete', size: [400, 0.1, 400], at: [0, box.min.y - 0.1, 0], settings: { uCracks: 0 } }],
+    props: kind === 'prop' ? [[model, [0, 0, 0], Number(turn)]] : [], cast: kind === 'cast' ? [{ who: model, stance: 'stand', at: [0, 0, 0], turn: Number(turn) }] : [],
+  };
+  madeUp.set(name, spec);
+  return spec;
+}
+
 const stages = new Map();
 
 /** The scene's objects, built once. */
 function stageOf(name) {
   if (!stages.has(name)) {
-    const spec = SCENES[name];
+    const spec = sceneOf(name);
     const stage = new THREE.Scene();
     for (const item of spec.blocks ?? []) stage.add(block(item));
     for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(finishedProp(prop), at, turn, size));
@@ -105,8 +128,7 @@ function printerFor(world, figure) {
 
 /** Draws one scene once. Worlds default to the scene's own. `frame` is the film frame (24 a second) for scenes that move. */
 function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0)) {
-  const spec = SCENES[name];
-  if (!spec) throw new Error(`unknown scene: ${name}`);
+  const spec = sceneOf(name);
   const world = LOOKS[asked] ? asked : spec.world;
   const figure = LOOKS[askedFigure] ? askedFigure : LOOKS[asked] ? world : spec.figure ?? world;
   const print = printerFor(world, figure);
@@ -148,7 +170,8 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
 }
 
 await loadLettering();
-await loadFinished(Object.values(SCENES).flatMap(({ props = [] }) => props.map(([name]) => name)));
+const alone = query.get('scene')?.includes(':');   // a model by itself: have them all ready
+await loadFinished(alone ? Object.keys(PROPS) : Object.values(SCENES).flatMap(({ props = [] }) => props.map(([name]) => name)));
 show(query.get('scene') ?? Object.keys(SCENES)[0], query.get('world'), query.get('figure'));
 window.bench = show;   // for scripts that draw many pictures
 document.body.dataset.ready = '';
