@@ -1,0 +1,20 @@
+// The kit's palette. `glow` inks are lights: the print gives them a halo of dots.
+export const INKS = {
+  black: { color: 0x120a26 },
+  paper: { color: 0xfaf0db },
+  yellow: { color: 0xffb30a },
+  pink: { color: 0xff1a6b },
+  teal: { color: 0x05a8ad },
+  navy: { color: 0x1f1f5c },
+  violet: { color: 0x5c29a8 },
+  plum: { color: 0x521269 },
+  rust: { color: 0xc4482a },
+  wood: { color: 0x9c5a3c },
+  steel: { color: 0x7f86b8 },
+  glass: { color: 0x1b2a6b },
+  lampYellow: { color: 0xffdb59, glow: true },
+  lampPink: { color: 0xff3d85, glow: true },
+  lampCyan: { color: 0x26ebff, glow: true },
+  lampRed: { color: 0xff1f4d, glow: true },
+  lampGreen: { color: 0x3dffa0, glow: true },
+};
