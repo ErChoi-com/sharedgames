@@ -91,11 +91,12 @@ export function setLean(amount) {
  * `head` (0 or 1) marks faces and hair: they get a simpler drawing than cloth.
  * `helped` (0..1, usually 0) is a light that follows the camera into the shade, so that a face can always be read.
  * The uniform `uRagged` (0..1, usually 1) is how much the brush tears the light's edge; people want far less than walls.
+ * `uFlat` 1 marks a plain wall or floor, which gets dots only where a shadow ends, however near it is.
  * `uOwnShadow` (metres, usually 0) ignores whatever is nearer than this toward the sun, so that arms do not stripe a chest.
  * color: the flat ink. glow: 0 is lit by the scene, 1 is a light source. id: 0..1, a line is drawn where it changes.
  */
 export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
-  const uniforms = { uRagged: { value: 1 }, uOwnShadow: { value: 0 }, ...ownUniforms };
+  const uniforms = { uRagged: { value: 1 }, uOwnShadow: { value: 0 }, uFlat: { value: 0 }, ...ownUniforms };
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
@@ -195,7 +196,9 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
           if (!gl_FrontFacing) facing = -facing;
           light = min(light, mix(0.26 + edge * 0.12 * uPaint, 1.0, sunAt(vPlaced, facing, edge)));
           float width = clamp(vDepth * 0.006, 0.015, 0.25);
-          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width) * (1.0 - helped) * (1.0 - plain);
+          // Light that only grazes a wall gives no clean edge, just dots everywhere.
+          float graze = smoothstep(0.30, 0.50, dot(facing, uSun));
+          if (graze > 0.0) sunEdge = graze * edgeAt(vPlaced, facing, width) * (1.0 - helped) * (1.0 - plain);
           light = max(light, helped * clamp(dot(n, cameraKey()) * 0.5 + 0.5 + edge * 0.42 * uRagged * uPaint, 0.0, 1.0));
           // A face far from the camera is a few dozen pixels: keep it out of the deepest shade altogether.
           light = max(light, helped * 0.52 * smoothstep(1.6, 2.8, vDepth));
@@ -211,7 +214,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         // Where this spot is on the object itself, so that pen strokes can stick to it. Repeats every 4 m to stay precise.
         vec3 side = abs(vRestNormal);
         vec2 place = side.y > max(side.x, side.z) ? vRest.xz : side.x > side.z ? vRest.zy : vRest.xy;
-        outPlace = vec4(mod(place, 4.0), head > 0.5 ? -1.0 : sunEdge, fract(vAlong));   // -1 marks a head
+        outPlace = vec4(mod(place, 4.0), head > 0.5 ? -1.0 : sunEdge + 2.0 * uFlat, fract(vAlong));   // -1 marks a head, 2 and up a flat wall
         // Light of other colours: a second light, and every lamp near by. The paint edge breaks it up like the sun's.
         vec3 toEye = normalize(cameraPosition - vWorld);
         float ragged = edge * 0.35 * uPaint;
@@ -281,6 +284,7 @@ struct Mark {
   float tone;     // how bright the finished drawing should feel, 0..1
   float far;      // 0 at the figure, 1 in the distance
   float figure;   // 1 on the figure
+  float flat_;    // 1 on plain walls and floors
   float head;     // 1 on faces and hair, which are drawn more simply than cloth
   float small;    // 1 where the figure is small on the page: fewer marks, or it falls apart
   float sky;      // 1 where nothing stands
@@ -433,6 +437,15 @@ void lightMark(inout Mark m, vec2 px, float depth) {
   // Seen end on, strokes around a limb would spread too far apart to mean anything.
   if (m.slope * uMetre < depth * 0.22) m.slope = 0.0;
 }
+// What kind of thing is here. The scene packs it into one number: -1 a head, 0..1 the edge of a shadow, 2..3 the same on a flat wall.
+void kindMark(inout Mark m, vec2 px, float depth, bool seen) {
+  float packed_ = seen ? texture(tPlace, px / uSize).z : 0.0;
+  m.flat_ = step(1.5, packed_);
+  m.edge = max(packed_ - 2.0 * m.flat_, 0.0);
+  m.head = step(packed_, -0.5);
+  m.figure = float(isFigure(depth));
+  m.small = m.figure * falling(220.0, 520.0, uMetre / max(depth, 0.01) / uPixel);
+}
 // Pen strokes that run around the form. gap in design units, dark 0..1 sets their weight.
 // When the form comes closer new strokes grow between the old ones, so their spacing on the page stays put.
 float wrapLines(Mark m, float gap, float dark) {
@@ -477,13 +490,9 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
     m.base = d.base; m.light = d.light; m.line = d.line * uLines; m.normal = vec2(0.0);
     depth = lineDepth = place.w;
   }
-  float mark = depth == shape.z && depth < SKY * 0.9 ? texture(tPlace, px / uSize).z : 0.0;
-  m.edge = max(mark, 0.0);
-  m.head = step(mark, -0.5);
+  kindMark(m, px, depth, depth == shape.z && depth < SKY * 0.9);
   lightMark(m, px, depth == shape.z ? depth : SKY);
   bool figure = isFigure(depth);
-  m.figure = float(figure);
-  m.small = m.figure * falling(220.0, 520.0, uMetre / max(depth, 0.01) / uPixel);
   m.sky = step(SKY * 0.9, depth);
   int look = figure ? figureLook : worldLook;
   // Seen at a steep angle, stuck marks would crowd together, so those surfaces are drawn on the page.

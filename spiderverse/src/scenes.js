@@ -59,18 +59,18 @@ export const SCENES = {
   },
   rooftop: {
     world: 'print', focus: [0.5, 1.4, 0], lean: 0.002,
-    camera: { from: [-0.9, 0.35, 2.7], to: [0.95, 1.75, -0.4], fov: 64, roll: 8 },
+    camera: { from: [-0.5, 0.42, 2.25], to: [0.85, 1.62, -0.4], fov: 62, roll: 8 },
     script: { key: '#ffb08a', shade: '#33278a', rim: '#ff4f9a', rimSide: [0.8, 0.35], airLow: '#ff7a86', airHigh: '#5a2fa8', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
       fill: { from: [-0.8, 0.2, 0.5], color: '#2a5be0' }, lamps: [{ at: [3.4, 0.6, -3.2], color: '#22d8e6', reach: 5, power: 0.9 }] },
     blocks: [
       { surface: 'concrete', size: [16, 1, 12], at: [0, -1, -3], settings: { uCracks: 0.25 } },
       { surface: 'brick', size: [16, 0.62, 0.6], at: [0, 0, -0.05] },
       { surface: 'glass', size: [12, 60, 12], at: [-24, -34, -30] }, { surface: 'concrete', size: [13, 44, 12], at: [-7, -34, -44], settings: { uBays: 3.2, uCracks: 0.2 } },
-      { surface: 'brick', size: [14, 46, 14], at: [20, -34, -28], settings: { uBays: 3 } }, { surface: 'glass', size: [12, 76, 12], at: [36, -34, -58] },
+      { surface: 'brick', size: [14, 46, 14], at: [31, -34, -34], settings: { uBays: 3 } }, { surface: 'glass', size: [12, 76, 12], at: [36, -34, -58] },
       { surface: 'stone', size: [14, 58, 14], at: [6, -34, -84], settings: { uBays: 3.6 } }, { surface: 'glass', size: [14, 84, 14], at: [-28, -34, -84] },
     ],
-    props: [['water-tower', [5.6, 0, -5.5], 20], ['rooftop-vent', [-3.4, 0, -2.4], 30], ['deco-tower-top', [-7, 10, -44], 0, 1.3]],
-    cast: [{ who: 'skater', stance: 'crouch', at: [0.5, 0.62, 0], turn: 34 }],
+    props: [['water-tower', [9.4, 0, -7.5], 20], ['rooftop-vent', [-3.4, 0, -2.4], 30], ['deco-tower-top', [-7, 10, -44], 0, 1.3]],
+    cast: [{ who: 'skater', stance: 'crouch', at: [0.5, 0.62, 0], turn: 4, face: 'grin', look: [0.2, 0.1] }],
   },
   // Night: no sun to speak of, only coloured lamps on a body close to the camera.
   neonAlley: {

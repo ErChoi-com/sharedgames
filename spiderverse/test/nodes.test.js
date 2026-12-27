@@ -223,3 +223,9 @@ test('a node dropped on a wire joins it', () => {
 test('no example hides a style of the same name on the bench', () => {
   assert.deepEqual(Object.keys(EXAMPLES).filter(name => name in LOOKS), []);
 });
+
+test('a node graph and the page fill the marks of a place with the same function', async () => {
+  const { pageHelpers } = await import('../src/nodes/glsl.js');
+  assert.match(pageHelpers, /kindMark\(m, px/);
+  assert.doesNotMatch(pageHelpers, /tPlace/);
+});

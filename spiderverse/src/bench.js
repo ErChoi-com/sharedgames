@@ -35,6 +35,7 @@ function block({ surface, size, at, turn, settings = {} }) {
   const values = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, typeof value === 'string' ? color(value) : Array.isArray(value) ? vector(value) : value]));
   const geometry = new THREE.BoxGeometry(...size).translate(0, size[1] / 2, 0);
   const material = surfaceMaterial(surface, values);
+  material.uniforms.uFlat.value = 1;
   // Walls are quieter than the road and the people in front of them.
   if (surface !== 'asphalt') material.uniforms.uRagged.value = WALL_RAGGED;
   return turned(new THREE.Mesh(geometry, material), at, turn);

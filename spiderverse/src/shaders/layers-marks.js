@@ -35,7 +35,7 @@ export const MARK_LAYERS = {
   turnDots: { group: 'screen', about: 'Fine dots only where light turns into shade; clean paint on both sides', params: { size: [4.6, 2, 40], angle: [0.5, -1.6, 1.6], at: [0.6, 0, 1], width: [0.13, 0.02, 0.6], most: [0.42, 0, 1], own: [0.8, 0, 1] }, tints: { ink: '#fff2d0' },
     glsl: `float band = 1.0 - smoothstep(0.35, 1.0, abs(m.light - at) / width);
       // A flat wall has one light all over, so there dots belong only where a shadow ends.
-      band *= mix(smoothstep(0.3, 0.7, m.edge), (1.0 - 0.65 * m.small) * (1.0 - m.head * mix(0.5, 1.0, m.small)), m.figure);
+      band *= mix(smoothstep(0.3, 0.7, m.edge), (1.0 - 0.65 * m.small) * (1.0 - m.head * mix(0.5, 1.0, m.small)), m.figure * (1.0 - m.flat_));
       color = mix(color, mix(ink, color * 1.3 + 0.06, own), dots(q, size * (1.0 - 0.4 * m.head), angle, band * most) * step(m.light, 1.0));` },
   contour: { group: 'pen', about: 'Engraved lines that bend around the form', params: { gap: [6, 2, 40], bend: [40, 0, 160], angle: [0.2, -1.6, 1.6], ...DARK }, tints: { ink: '#120a26' },
     glsl: `${amountOf} vec2 c = turn(q, angle); float row = (c.y + dot(m.normal, vec2(0.35, 1.0)) * bend) / gap;

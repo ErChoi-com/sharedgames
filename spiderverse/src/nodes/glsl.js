@@ -170,10 +170,9 @@ Mark ndEarlyMark(vec2 px, bool withLine, bool withNook) {
   m.light = ink.a;
   m.normal = shape.xy;
   m.line = withLine ? lineAt(px, 1.0, lineDepth) * uLines : 0.0;
-  m.edge = texture(tPlace, px / uSize).z;
+  kindMark(m, px, shape.z, shape.z < SKY * 0.9);
   lightMark(m, px, shape.z);
   m.nook = withNook ? nookAt(px, shape) : 0.0;
-  m.figure = float(isFigure(shape.z));
   m.sky = step(SKY * 0.9, shape.z);
   m.at = isFigure(shape.z) ? px - uCenter * uSize : px;
   m.tone = clamp(min(m.light, 1.0) * 0.6 + ndLuminance(m.base) * 0.45 + step(1.9, m.light) * 0.3, 0.0, 1.0);
