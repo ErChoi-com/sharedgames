@@ -1,48 +1,64 @@
 # spiderverse
 
-A real-time renderer that draws 3D scenes like the printed-comic look of the Spider-Verse films, with a demo: a courier in free fall through a neon city.
+A real-time renderer that draws 3D scenes as printed comic pages, in the manner of the Spider-Verse films: painted light, dots where light turns, pen strokes that wrap around the form, misprinted distance, ink effects and impact frames.
 
-The style is recreated from scratch. The character, city and sound words are original; nothing here is taken from the films, and this is not affiliated with Sony or Marvel.
+Only the technique is recreated. Characters, props, city and words are original; nothing here is taken from the films, and this is not affiliated with Sony or Marvel.
 
 ```sh
 npm install
-npm run dev      # then open the address it prints
+npm run dev      # then open one of the pages below
 npm test
 ```
 
-Drag to look around, double-click to go back to the directed camera. The buttons switch each part of the style, so you can see what it does. `?at=4.6` draws one moment and stops. With "reduce motion" on in your system, there are no flashes, words or panels.
+| Page | What it is for |
+|---|---|
+| `bench.html?scene=corner` | One still scene to judge by eye. Scenes are in `src/scenes.js`: corner, rooftop, neonAlley, portrait, street, impact, effects, chase. Add `&world=noir` for another world, `&frame=30` for a moment of `chase` |
+| `assets.html` | Shader lab: every character, prop, material and effect; take a world apart layer by layer |
+| `nodes.html` | Node editor in the manner of Blender. A graph can be used as a world |
+| `index.html` | An older moving demo: a fall through the city |
+
+## How a picture is made
+
+1. The scene is drawn into four data images: paint and light; shape; place on the object; coloured light and shine.
+2. The scene is drawn once from the sun, for hard cast shadows.
+3. One page pass prints it. A **world** is a stack of layers (`src/looks.js`), or a node graph. Settings live in a small texture, so tuning does not compile anything.
+
+A scene also has a **light script**: sun, second light, up to eight coloured lamps, shade, edge light, and the colour of the air. See `render` in `src/print.js`.
 
 ## What makes the look
 
-Based on what the crew said in interviews and talks; the sources are in `research/`.
+Based on what the crew said in interviews and talks (`research/`), and on comparing with film stills by eye (`docs/design/art-direction.md`).
 
 | In the films | Here |
 |---|---|
-| Light, reflections and glows are dots, never soft gradients | Dots swell toward the light, and lamps get a field of dots around them |
-| Shadows are pen strokes that swell from thin to thick | Hatching over one flat step of tone |
-| Dots on rim light stick to the character | The rim pattern is fixed to the clothes |
-| Depth is misprinted colour plates, not lens blur | Red and blue slip apart with distance from the figure |
-| No motion blur: sharp, stepped repeats | Two flat echoes follow each fast move |
-| Timing mixes ones, twos and threes | Fast moves on ones, action on twos, settled poses on threes; the city moves smoothly |
-| Smears and ink bursts last one or two frames | The impact burst lasts 1/8 second |
-
-Under the print lies a painted base in the manner of *Arcane*: brush daubs that stick to the surface, break up the shadow edge and shift the paint from cool to warm.
+| Light fades in dots, never in soft gradients | `turnDots`: fine dots only where light turns; lamps throw a field of dots |
+| Shade is drawn with strokes that follow the form | `wrap`: strokes run around each limb and keep their spacing on the page as things come closer |
+| Few outlines on bodies | Lines are a darker tone of the paint itself |
+| Depth is misprinted colour plates, not lens blur | Red and blue slip apart with distance |
+| Coloured light in broad strokes | `form`, `lampLight`, `shine` |
+| Impacts are a few drawings in other inks | Five palettes; a run is three drawings, at most once per beat, because faster flashing can harm people with photosensitive epilepsy |
+| Action on twos | The figure moves on twos, the camera on ones |
 
 Known differences:
 
-- The films' artists drew lines by hand, and in the first film only on faces and hands. Here lines are detected from depth, folds and colour seams, all over the figure.
-- *Arcane*'s textures are painted by hand; here a formula makes the daubs.
+- The films' artists drew many lines by hand. Here lines come from depth, folds and colour seams.
 - No source gives numbers for dots, strokes or offsets, so all sizes are tuned by eye.
+- Speed on a real graphics card has not been measured.
 
 ## Use the style on your own scene
 
-Give every mesh an `inkMaterial` from `src/print.js` and draw with `PrintRenderer`. The comments there list what a material can read and set. Other three.js materials will not work.
+Give every mesh an `inkMaterial` from `src/print.js`, a `surfaceMaterial` from `src/shaders/surfaces.js` or a `kitMaterial`, and draw with `PrintRenderer`. Other three.js materials will not work.
+
+## Free 3D software
+
+`npm run tools3d:install` sets up Blender, OpenUSD, MaterialX, Mitsuba, OpenSCAD and more in `tools3d/.local` (about 2.5 GB, not in git). `npm run models` finishes the props in Blender and writes `assets/models/`. See `tools3d/README.md`; note the licence remark about the Blender scripts there. Borrowed shader code is listed in `THIRD-PARTY.md`.
 
 ## The agents
 
 `.claude/` is a copy of [agent-harness](https://github.com/ErChoi-com/agent-harness) at commit `20a1fcc`. **Start Claude Code in this folder**, not in the repo root, or it does not load the agents and the hook. Changes against the original:
 
 - Paths point to this folder instead of `~/.claude`: `agents/auditor.md`, `agents/method-auditor.md`, `agents/swarm-*.md`, `hooks/method-audit-nudge.js`.
+- `skills/package.json` is new. This project uses ES modules, and without it the harness's CommonJS scripts stop with "require is not defined".
 - `settings.json` is new. It turns on the reminder hook and the ponytail plugin, as step 4 of the harness README describes.
 
 Reports still go to `~/.claude/method-audits` and `~/.claude/reviews`.

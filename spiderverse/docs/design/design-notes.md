@@ -2,8 +2,11 @@
 
 - The city stays darker and less detailed than the figure. When walls had dots and highlights everywhere, the figure got lost.
 - Windows and signs fade to a flat colour when they get small on the page. Otherwise they turn into grey noise.
-- Very dark inks get no highlight dots: on the mask they looked like dirt.
-- Original character on purpose: yellow hood, visor, scarf. Keep away from webs, spider emblems, red-and-blue or red-and-black suits, and the word "thwip".
-- Light is dots, shadow is hatching. Do not shade shadow edges with dots; the first version did, and it was wrong.
+- Original characters on purpose. Keep away from webs, spider emblems, red-and-blue or red-and-black suits, and the word "thwip".
+- Dots belong where light turns, strokes in the shade, and full light stays clean. On flat walls dots come in patches; all over, they were wallpaper.
+- The open sky is three or four flat shapes. Strokes in the sky fought with the figure.
+- Walls and roads have no shine. With it, a flat wall broke up into white flakes.
+- Coloured lamps act in the shade only. In full light they turned yellow into mud.
+- The user judges by eye and against film stills, not by scores.
 - The painted base is a layer of its own under the print. The user asked for an Arcane-style shader as the base.
 - Echoes go behind the body and over the city. In front, they hid the figure.
