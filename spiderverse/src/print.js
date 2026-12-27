@@ -166,7 +166,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
           float other = texture(tSun, uv + (vec2(x, y) + rough * 2.0) * texel).r * uSunDepth;
           lit += step(mine - 0.03 - cell * 4.0 / max(dot(normal, uSun), 0.2), other < 1e-4 ? 1e6 : other);
         }
-        return step(4.5, lit);
+        return smoothstep(1.5, 7.5, lit);   // nine looks at the shadow picture make one clean, soft edge
       }
       // 1 where sunlight ends on a surface, 0 deep in light or shade.
       float edgeAt(vec3 at, vec3 normal, float width) {
@@ -188,7 +188,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
         // Far walls are plain: a brush mark as tall as a house looks melted.
         float plain = smoothstep(45.0, 85.0, vDepth);
-        float edge = (daub(brushAt / brushSize) - 0.5) * (1.0 - plain);
+        float edge = (daub(brushAt / brushSize) - 0.5) * (1.0 - plain) * (1.0 - 0.6 * uFlat);   // big flat planes keep a calm light
         light = clamp(light + edge * 0.42 * uRagged * uPaint - vCorner * 0.45, 0.0, 1.0);
         float sunEdge = 0.0;
         if (uSunOn > 0.5) {
@@ -511,7 +511,7 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       m.light = 0.58;
     } else if (m.light <= 1.0) {
       // People keep more of their own colour in the shade, and turn into it softly; a yellow coat must stay yellow.
-      vec3 shaded = mix(uShadeInk, vec3(brightness(uShadeInk) + 0.30), mix(0.35, 0.55, m.figure));
+      vec3 shaded = mix(uShadeInk, vec3(brightness(uShadeInk) + 0.30), mix(0.72, 0.62, m.figure));
       vec3 tinge = mix(shaded, uKeyInk, smoothstep(0.26, 0.60, m.light));
       m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, 0.10), uScript);
       float rim = smoothstep(0.70, 0.84, dot(m.normal, uRimSide)) * m.figure;
@@ -533,26 +533,32 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
   return drawLook(look, m);
 }
 
-// Light spills as a field of dots around a lamp, never as a soft glow.
+// Light from lamps close to this place on the page: colour, and how much of it.
+vec4 lampsNear(vec2 at, float here, float reach) {
+  vec4 sum = vec4(0.0);
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 2.399963;
+    vec2 to = at + vec2(cos(a), sin(a)) * reach * sqrt((float(i) + 0.5) / 12.0) * uPixel;
+    vec4 ink = inkAt(to);
+    // Only a lamp near this depth throws light here.
+    float there = shapeAt(to).z;
+    float lamp = step(1.9, ink.a) * step(abs(there - here), here * 0.35 + 1.0) * step(uFocus * 1.2, there) * (1.0 - float(i) / 14.0);
+    sum += vec4(ink.rgb, 1.0) * lamp;
+  }
+  return vec4(sum.rgb / max(sum.a, 1e-3), sum.a / 6.9);
+}
+
+// Light spills round a lamp as a quiet glow that breaks into fine dots at its rim.
 vec3 addHalo(vec3 color, vec2 px) {
   float here = shapeAt(px).z;
   if (isFigure(here) || inkAt(px).a > 1.0) return color;
   const float ANGLE = 0.5;
-  float size = 5.4 * uPixel;
+  float size = 3.2 * uPixel;
+  vec4 wide = lampsNear(px, here, 26.0);
+  color += wide.rgb * wide.a * 0.22;
   vec2 center = turn((floor(turn(px, ANGLE) / size) + 0.5) * size, -ANGLE);
-  vec3 sum = vec3(0.0);
-  float found = 0.0;
-  for (int i = 0; i < 12; i++) {
-    float a = float(i) * 2.399963;
-    vec4 ink = inkAt(center + vec2(cos(a), sin(a)) * (5.0 + 1.6 * float(i)) * uPixel);
-    // Only a lamp near this depth throws light here.
-    float there = shapeAt(center + vec2(cos(a), sin(a)) * (5.0 + 1.6 * float(i)) * uPixel).z;
-    float lamp = step(1.9, ink.a) * step(abs(there - here), here * 0.35 + 1.0) * step(uFocus * 1.2, there) * (1.0 - float(i) / 14.0);
-    sum += ink.rgb * lamp;
-    found += lamp;
-  }
-  if (found < 0.01) return color;
-  return mix(color, sum / found, dots(px / uPixel, size / uPixel, ANGLE, min(found * 0.085, 0.42)));
+  vec4 close = lampsNear(center, here, 15.0);
+  return close.a < 0.02 ? color : mix(color, close.rgb, dots(px / uPixel, size / uPixel, ANGLE, min(close.a * 0.5, 0.32)) * 0.7);
 }
 
 // Cosmic energy: a hot field that boils over into black dots of every size.

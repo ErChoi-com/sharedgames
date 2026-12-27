@@ -117,16 +117,18 @@ ${SURFACE} {
   },
   brick: {
     about: 'Courses of brick with mortar, holes where bricks fell out, and plaster that still clings on',
-    uniforms: { uBrick: ink(0.74, 0.24, 0.26), uMortar: ink(0.86, 0.74, 0.78), uPlaster: ink(0.93, 0.80, 0.66), uMissing: 0.05, uCover: 0.28, ...FACADE_UNIFORMS },
+    uniforms: { uBrick: ink(0.74, 0.24, 0.26), uMortar: ink(0.86, 0.74, 0.78), uPlaster: ink(0.93, 0.80, 0.66), uMissing: 0.03, uCover: 0.28, uCourse: 0.125, ...FACADE_UNIFORMS },
     glsl: /* glsl */`${FACADE}
 ${SURFACE} {
   Face f = findFace();
   brushSize = 0.7;
   id = uId;
+  float grow = uCourse / 0.25;   // height of a course in metres; the drawing below is made for 0.25
+  vec2 q = f.at / grow;
   // Bricks are drawn in groups and left out between them, as a pen would.
-  float shown = shows(f, 0.25) * mix(0.25, 1.0, smoothstep(0.44, 0.52, clouds(f.at * 0.45 + 60.0)));
-  vec4 b = blocks(f.at, vec2(0.5, 0.25), 0.5);
-  float pick = hash(b.zw), wobble = (noise(f.at * 22.0) - 0.5) * 0.022;
+  float shown = shows(f, uCourse) * mix(0.25, 1.0, smoothstep(0.44, 0.52, clouds(f.at * 0.45 + 60.0)));
+  vec4 b = blocks(q, vec2(0.5, 0.25), 0.5);
+  float pick = hash(b.zw), wobble = (noise(q * 22.0) - 0.5) * 0.022;
   float d = boxAt(b.xy, vec2(0.236, 0.111), 0.025) + wobble;
   // Each brick is one flat colour; a few are burnt, a few are pale.
   vec3 fired = uBrick * (pick < 0.16 ? vec3(0.52, 0.44, 0.72) : pick < 0.4 ? vec3(0.84, 0.76, 0.86) : pick < 0.8 ? vec3(1.0) : vec3(1.18, 1.35, 1.12));
@@ -135,12 +137,12 @@ ${SURFACE} {
   if (d < 0.0) {
     if (gone) {
       wall = b.y > 0.03 - wobble * 2.0 ? uBrick * vec3(0.10, 0.05, 0.18) : uBrick * vec3(0.34, 0.22, 0.42);
-      outline(f, id, 0.30, 0.25);
+      outline(f, id, 0.30, uCourse);
     } else {
       // A lit upper lip and a chip or two.
       if (d > -0.022) bend(f, vec2(sign(b.x) * step(0.2, abs(b.x)), sign(b.y)) * 0.7 * shown);
-      if (noise(f.at * 13.0 + pick * 40.0) > 0.80) wall = fired * 0.68;
-      if (pick > 0.88) outline(f, id, 0.06, 0.25);
+      if (noise(q * 13.0 + pick * 40.0) > 0.80) wall = fired * 0.68;
+      if (pick > 0.88) outline(f, id, 0.06, uCourse);
     }
   } else relight(-0.25 * shown);
   color = mix(mix(uBrick, uMortar, 0.16), wall, shown);
@@ -216,11 +218,11 @@ ${SURFACE} {
   float cut = boxAt(patch_.xy, vec2(0.8, 0.55), 0.03) + (noise(f.at * 6.0) - 0.5) * 0.05;
   if (cut < 0.0) { color = uRoad * 0.66; outline(f, id, 0.10, 0.06); }
   float mark = roadPaint(f.at);
-  float worn = noise(f.at * 9.0) * 0.6 + noise(f.at * 31.0) * 0.4;
+  float worn = noise(f.at * 17.0) * 0.45 + noise(f.at * 58.0) * 0.35 + clouds(f.at * 0.9) * 0.2;
   if (mark < 0.0 && worn > uWear) { color = mix(color, worn < uWear + 0.05 ? uPaintInk * 0.72 : uPaintInk, shows(f, 0.35)); outline(f, id, 0.22, 0.12); }
-  // Tar poured over cracks: fat, glossy, lit along one side.
-  float seam = ridge(f.at * 0.55 + 3.0, 0.030), side = ridge(f.at * 0.55 + vec2(3.012, 3.02), 0.030);
-  if (seam > 0.5) { color = side < 0.5 ? uRoad * 1.35 : uTar; }
+  // Tar run along the cracks: a thin line that stops and starts.
+  float seam = ridge(f.at * 0.55 + 3.0, 0.009) * smoothstep(0.46, 0.54, noise(f.at * 0.5 + 20.0));
+  color = mix(color, uTar, seam * shows(f, 0.06));
 }`,
   },
 

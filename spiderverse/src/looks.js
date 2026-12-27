@@ -11,15 +11,15 @@ const STACKS = {
   print: { line: 0.6, layers: [
     use('paint'),
     // Daylight, not poster paint: light turns softly and shade keeps the thing's own colour, only darker and cooler.
-    use('form', { soft: 0.30, rough: 0.07, burn: 0.14, deep: 0.5, top: 0.16, own: 0.92 }, { shade: '#4c5274' }, { where: 'scenery' }),
+    use('form', { soft: 0.30, rough: 0.07, burn: 0.14, deep: 0.5, top: 0.16, own: 0.92 }, { shade: '#6b6d80' }, { where: 'scenery' }),
     // People are clean volumes: light rolls over them softly, and shade keeps the colour of the cloth.
-    use('form', { turn_: 0.48, soft: 0.34, rough: 0.05, burn: 0.28, deep: 0.45, top: 0.12, own: 0.94 }, { shade: '#4c5274' }, { where: 'figure' }),
+    use('form', { turn_: 0.48, soft: 0.34, rough: 0.05, burn: 0.28, deep: 0.45, top: 0.12, own: 0.94 }, { shade: '#6b6d80' }, { where: 'figure' }),
     use('addLight'),
     use('contact'),
     use('daubs', { size: 34, vary: 0.07, hueVary: 0.015 }, {}, { where: 'scenery' }),
     // Print marks are fine: seen second, after the light and the form.
     use('turnDots', { size: 3.2, most: 0.34, width: 0.16 }, {}, { where: 'near' }),
-    use('wrap', { gap: 3.4, from: 0.40, to: 0.02, own: 0.75 }, {}, { where: 'solid', strength: 0.6 }),
+    use('wrap', { gap: 3.2, from: 0.36, to: 0.02, own: 0.75 }, {}, { where: 'figure', strength: 0.5 }),   // bodies and things near them, never walls
     use('hotEdge', { power: 0.22, dotted: 0.8 }, {}, { where: 'scenery' }),
     use('shine', { edge: 0.74 }, {}, { where: 'near' }),   // above what cloth can reach
     use('spotBlacks', { amount: 0.3, feather: 0.2 }, {}, { strength: 0.75 }),

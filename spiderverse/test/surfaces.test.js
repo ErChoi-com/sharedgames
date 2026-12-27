@@ -46,7 +46,7 @@ test('materials keep their own colours, share given uniforms and refuse unknown 
 });
 
 test('pattern rows on moving walls fit the loop, so nothing jumps when it starts again', () => {
-  const STOREY = 4, STOREYS_PER_CORNICE = 5, STONE_ROW = 0.5, BRICK_ROW = 0.25;
+  const STOREY = 4, STOREYS_PER_CORNICE = 5, STONE_ROW = 0.5, BRICK_ROW = 0.125;
   for (const size of [STOREY * STOREYS_PER_CORNICE, STONE_ROW * 2, BRICK_ROW * 2]) assert.equal(PATTERN_LOOP % size, 0);
 });
 

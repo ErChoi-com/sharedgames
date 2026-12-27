@@ -24,3 +24,4 @@
 - 2026-12-27, done, waiting for the user to look: "Feel free to add in your own custom nodes. /loop go insane"
 - 2026-12-27, open (street, buildings and gear done; people in work): "Can you create some better models"
 - 2026-12-27, open: "did you even … check the visual style" (about the models: compare every model with the film stills, not with each other)
+- 2026-12-27, open: "Yeah, fix the shaders dawg"
