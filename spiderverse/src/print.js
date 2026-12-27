@@ -88,9 +88,12 @@ export function setLean(amount) {
  * Under the print lies a painted base: brush daubs that stick to the surface. `brushAt` is where on the surface
  * the paint is looked up (metres) and `brushSize` how large a daub is.
  * `gloss` (0..1, usually 0.35) is how strongly it shines where the light bounces to the eye.
+ * `helped` (0..1, usually 0) is a light that follows the camera into the shade, so that a face can always be read.
+ * The uniform `uRagged` (0..1, usually 1) is how much the brush tears the light's edge; people want far less than walls.
  * color: the flat ink. glow: 0 is lit by the scene, 1 is a light source. id: 0..1, a line is drawn where it changes.
  */
-export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
+export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
+  const uniforms = { uRagged: { value: 1 }, ...ownUniforms };
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
@@ -141,6 +144,7 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       vec3 brushAt;
       float brushSize = 1.6;
       float gloss = 0.35;
+      float helped = 0.0;
       vec3 n;
       vec3 key = normalize(vec3(0.75, 0.55, 0.45));
       // A light over the camera's shoulder: relights the subject for every shot.
@@ -179,18 +183,19 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
         float light = dot(n, key) * 0.5 + 0.5;
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
         float edge = daub(brushAt / brushSize) - 0.5;
-        light = clamp(light + edge * 0.42 * uPaint - vCorner * 0.45, 0.0, 1.0);
+        light = clamp(light + edge * 0.42 * uRagged * uPaint - vCorner * 0.45, 0.0, 1.0);
         float sunEdge = 0.0;
         if (uSunOn > 0.5) {
           vec3 facing = normalize(vNormalWorld);
           if (!gl_FrontFacing) facing = -facing;
           light = min(light, mix(0.26 + edge * 0.12 * uPaint, 1.0, sunAt(vPlaced, facing, edge)));
           float width = clamp(vDepth * 0.006, 0.015, 0.25);
-          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width);
+          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width) * (1.0 - helped);
+          light = max(light, helped * clamp(dot(n, cameraKey()) * 0.5 + 0.5 + edge * 0.42 * uRagged * uPaint, 0.0, 1.0));
         }
         float mottle = daub(brushAt / brushSize * 1.7 + 31.0) - 0.5;
         vec3 tint = mix(vec3(0.84, 0.80, 1.16), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
-        vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38);
+        vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38 * mix(0.4, 1.0, uRagged));
         color = mix(color, painted, uPaint * (1.0 - glow));
         // Light 0..1 is shaded ink; above 1 marks a light source.
         outInk = vec4(color, mix(light, 2.0, glow));
@@ -483,9 +488,11 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       m.base = mix(uAirLow, uAirHigh, clamp((floor(level) + 0.25 * step(0.62, fract(level))) / 3.0, 0.0, 1.0));
       m.light = 0.58;
     } else if (m.light <= 1.0) {
-      vec3 tinge = mix(uShadeInk, uKeyInk, step(0.44, m.light));
-      m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, 0.30), uScript);
-      float rim = step(0.70, dot(m.normal, uRimSide)) * m.figure;
+      // People keep more of their own colour in the shade, and turn into it softly; a yellow coat must stay yellow.
+      vec3 shaded = mix(uShadeInk, vec3(brightness(uShadeInk) + 0.30), 0.55 * m.figure);
+      vec3 tinge = mix(shaded, uKeyInk, mix(step(0.44, m.light), smoothstep(0.26, 0.60, m.light), m.figure));
+      m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, mix(0.30, 0.12, m.figure)), uScript);
+      float rim = smoothstep(0.70, 0.84, dot(m.normal, uRimSide)) * m.figure;
       m.base = mix(m.base, uRimInk, rim);
       m.light = max(m.light, rim);
     }

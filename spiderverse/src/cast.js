@@ -395,7 +395,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   vec3 shade = SKIN * vec3(0.66, 0.50, 0.60), light = SKIN + (vec3(1.0, 0.95, 0.84) - SKIN) * 0.38;
   vec3 f = faceAt(p);
   float m = abs(f.x), away = sign(f.x);
-  gloss = 0.10;
+  gloss = 0.10; helped = 0.85;
   color = SKIN * mix(vec3(0.97, 0.93, 1.0), vec3(1.03), noise3(p * 16.0));
   if (abs(f.x) > 0.080 && f.z < 0.02) { fill(color, oval(f.zy, vec2(-0.010, -0.002), vec2(0.011, 0.018)) - 1.0, shade); return; }
   if (f.z < 0.0) return;

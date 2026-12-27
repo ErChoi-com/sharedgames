@@ -108,8 +108,8 @@ export const SCENES = {
       { surface: 'concrete', size: [16, 70, 14], at: [2, 0, -90], settings: { uBays: 4 } },
     ],
     words: [{ text: 'KRAKOOM!', at: [1.0, 0, -5.0], turn: -24, size: 2.0, grow: 1.09, jump: 0.7 }],
-    props: [['taxi', [5.4, 0, -0.6], -50]],
-    cast: [{ who: 'skater', stance: 'leap', at: [-0.3, 1.75, 0.3], turn: 24, face: 'grin', floating: true }],
+    props: [['taxi', [5.9, 0, -0.9], -46]],
+    cast: [{ who: 'skater', stance: 'leap', at: [-0.3, 1.75, 0.3], turn: 26, face: 'grin', look: [-0.2, -0.2], floating: true }],
   },
   // One blow, five drawings: change `impact` to see each palette.
   impact: {

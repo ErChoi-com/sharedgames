@@ -10,8 +10,11 @@ const STACKS = {
   // Home: a modern printed comic. Light is dots, shade is pen strokes.
   print: { line: 0.75, layers: [
     use('paint'),
-    use('form', {}, {}, { where: 'solid' }),
-    use('lampLight'),
+    use('form', {}, {}, { where: 'scenery' }),
+    // People are clean volumes: light rolls over them softly, and shade keeps the colour of the cloth.
+    use('form', { turn_: 0.48, soft: 0.34, rough: 0.05, burn: 0.28, deep: 0.35, top: 0.2, own: 0.85 }, {}, { where: 'figure' }),
+    use('lampLight', {}, {}, { where: 'scenery' }),
+    use('lampLight', { steps_: 12, size: 9, own: 0.65, power: 0.75 }, {}, { where: 'figure' }),
     use('daubs', { size: 34, vary: 0.10, hueVary: 0.02 }, {}, { where: 'scenery' }),
     use('turnDots', {}, {}, { where: 'near' }),
     use('wrap', { gap: 5, from: 0.46, to: 0.05 }, {}, { where: 'solid' }),

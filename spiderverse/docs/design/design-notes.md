@@ -10,3 +10,5 @@
 - The user judges by eye and against film stills, not by scores.
 - The painted base is a layer of its own under the print. The user asked for an Arcane-style shader as the base.
 - Echoes go behind the body and over the city. In front, they hid the figure.
+- People get calmer light than the city: soft turns, little brush raggedness, and shade that keeps the colour of the cloth. With the city's treatment they broke up into patches. In the film stills, people are large smooth volumes with fine marks on top.
+- Faces have a small light of their own that follows the camera, because leaps often put them in the shade.
