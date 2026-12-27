@@ -22,7 +22,7 @@ def dress():
     y = lambda t: low + (me.neck - low) * t
     front = lambda x, t: [x, y(t), 0.4]
     deep = rgb(OCHRE) * [0.84, 0.76, 0.6]
-    me.add('flap', cloth.ribbon('flap', skin, [front(0, t) for t in np.linspace(0.02, 1.0, 14)], 0.034, 0.002, 0.004, stiff=12), deep * 1.06, 'cloth', 0.12, jacket)
+    me.add('flap', cloth.ribbon('flap', skin, [front(0, t) for t in np.linspace(0.02, 1.0, 14)], 0.034, 0.002, 0.004, stiff=12, plumb=True), deep * 1.06, 'cloth', 0.12, jacket)
     for x in (0.088, -0.088):
         me.add('pocket', cloth.patch('pocket', skin, front(x, 0.21), (0.105, 0.110)), rgb(OCHRE) * 0.96, 'cloth', 0.13, jacket)
         me.add('pocket-flap', cloth.patch('pocket-flap', skin, front(x, 0.31), (0.112, 0.038), 0.011), deep, 'cloth', 0.14, jacket)

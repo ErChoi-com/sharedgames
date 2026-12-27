@@ -15,10 +15,10 @@ The Python environment is the one that `tools3d/build.py` uses.
 |---|---|
 | `human.py` | reads the base mesh, sliders, bones and weights; closes the hands |
 | `people.py` | who each person is, as sliders and colours |
-| `cloth.py` | cuts clothes from the body, drapes them, and makes straps, pockets, bags and scarves |
+| `cloth.py` | cuts clothes from the body, drapes them, and makes straps, pockets, bags, scarves and simple solid things |
 | `hair.py` | grows locks of hair |
 | `dressing.py` | puts a person together from those parts |
-| `courier.py` | what one person wears; each person has such a file |
+| `courier.py`, `skater.py`, `mechanic.py`, `lamplighter.py`, `billposter.py` | what each person wears and holds |
 | `export.py` | straightens the body into the page's rest pose and writes the `.glb` with six expressions |
 
 **Source and licence.** The base mesh, sliders, bones and weights are MakeHuman's *assets*, which are released under CC0 1.0 (its `LICENSE.md`, section C). MakeHuman's program code is AGPL; none of it is used or copied here.

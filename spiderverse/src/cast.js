@@ -210,12 +210,13 @@ function lamplighter() {
   return {
     name: 'Orsolo Vane',
     about: 'A lamplighter who solves cases by the shadows people leave: a long bottle-green coat, a flat hat and one amber light.',
+    model: 'lamplighter',
     joints,
     strands: { locks: grey.locks, color: [0.50, 0.48, 0.50], light: [0.88, 0.87, 0.85], count: 20, thick: 0.0010, over: 0.22, splay: 0.009 },
     stand: {
       root: [0, 8, 3], spine: [-3, 2, -3], chest: [1, 4, -3], head: [4, -18, 3],
-      armL: [25.7, -21.9, -49.8], foreL: [-48.6, -72.1, -47.1], handL: [-4, 59.3, -8.6],
-      armR: [42.7, 45.3, 66], foreR: [-62.8, 59.3, 59.1], handR: [-25.5, -24.5, -33.4],
+      armL: [5.7, -7.9, -57.1], foreL: [-29.6, -46.4, -37], handL: [7.5, 27.8, -9.5],
+      armR: [2, 17.9, 78], foreR: [0.1, 3.3, 2.9], handR: [1.1, 6.9, 7.6],
       legL: [-3.3, -7.7, -6.8], shinL: [5.6, 0.1, 1.1], footL: [-3.2, 12, 2.3], legR: [-11.7, -16.7, -7.6], shinR: [12.5, -0.2, -1], footR: [-1.7, -12, 2.3],
     },
     box: [[-1.00, -1.23, -0.22], [1.11, 0.94, 0.25]],
@@ -347,12 +348,13 @@ function skater() {
   return {
     name: 'Kit Marimba',
     about: 'A roller-rink street dancer who skates on walls: a short brick-red jacket, endless legs and a ponytail to match.',
+    model: 'skater',
     joints,
     strands: { locks: curls.locks, color: [0.070, 0.085, 0.200], light: [0.20, 0.26, 0.48], count: 18, thick: 0.0010, over: 0.18, splay: 0.010, curl: { size: 0.0045, turns: 2.6 } },
     stand: {
       root: [-2, -12, 8], spine: [-4, 5, -8], chest: [4, 9, -8], head: [0, -18, 8],
-      armL: [58, -27.9, -26.5], foreL: [-110.1, -58.3, -113.3], handL: [-27.3, 41.7, 19.8],
-      armR: [64.2, 38.5, 44.3], foreR: [-93.7, 63.7, 94.2], handR: [-20.2, 20.3, 15.2],
+      armL: [65.2, -45.3, -22.3], foreL: [15.4, -76.8, 26.7], handL: [5.4, -16.8, 7.3],
+      armR: [65.2, 45.3, 22.3], foreR: [15.4, 76.8, -26.7], handR: [5.4, 16.8, -7.3],
       legL: [5.2, 11.3, -12.9], shinL: [0.2, 0, 1.1], footL: [-2.2, 10, 3], legR: [-14.7, -4.4, -13.6], shinR: [12.7, -0.2, -1], footR: [4.2, -14, 4.6],
     },
     box: [[-0.84, -1.27, -0.17], [0.90, 0.85, 0.23]],
@@ -453,7 +455,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       // Thin locks that got away, so that the tail has an outline of hair.
       ...[[0.66, 0.115, 0.5], [0.72, -0.125, -0.4], [0.58, 0.160, 0.9], [0.76, 0.010, -0.8], [0.50, -0.170, 1.3], [0.62, 0.060, 1.8]].map(([length, drift, phase]) => ({ length, width: 0.0065, belly: 0.003, drift, phase, lit: 9 })),
     ].map(({ length, width, belly, drift, phase, lit }) => ribbon({
-      made: 'hair', joint: 'head', at: [drift * 0.25, ey + 0.112 - joints.head[2], ez - 0.120 - joints.head[3]], away: [0, 0.35, -0.9], awayOf: 'head', pull: 0.20,
+      made: 'hair', joint: 'head', at: [drift * 0.25, 0.318, -0.075], away: [0, 0.35, -0.9], awayOf: 'head', pull: 0.20,
       length, width: [width, width * 1.35], depth: [width * 0.85, width * 0.50], belly, taper: 16, sides: 12, wave: 0.42, drift: drift - 0.12, phase, turns: 0.4,
       surface: /* glsl */`${PAINT}
 void surface(inout vec3 color, inout float glow, inout float id) {
@@ -509,12 +511,13 @@ function mechanic() {
   return {
     name: 'Bram Gasket',
     about: 'A repairer with shoulders like a doorway and a tool for every bolt, in grey-blue overalls worn soft at the knees.',
+    model: 'mechanic',
     joints,
     strands: { locks: beard.locks, color: [0.34, 0.30, 0.31], light: [0.72, 0.68, 0.66], count: 24, thick: 0.0011, over: 0.18, splay: 0.008, curl: { size: 0.0022, turns: 1.6 } },
     stand: {
       root: [0, -6, -4], spine: [2, 4, 4], chest: [4, 4, 4], head: [2, -14, -3],
-      armL: [19.7, -22.2, -48.6], foreL: [-134.2, -43.8, -144.6], handL: [-17.1, 6.4, -58.9],
-      armR: [28.3, 16.1, 63], foreR: [-55.9, 37.2, 41.8], handR: [-38.8, -38.1, -31.9],
+      armL: [-28.7, 40.3, -37.9], foreL: [39.2, -64.6, -66.1], handL: [25, -15.7, 3.2],
+      armR: [0, 18, 66.6], foreR: [-0.2, 3.6, 2.8], handR: [-0.1, 9.5, 13.6],
       legL: [-15.1, 16.9, 13.8], shinL: [13.3, 0.4, 1.2], footL: [1.8, 15.9, -6.7], legR: [-5.2, 5.6, 5.9], shinR: [11, -0.2, -1.2], footR: [-6.3, -14, -0.2],
     },
     box: [[-0.93, -1.09, -0.25], [0.94, 0.91, 0.28]],
@@ -644,12 +647,13 @@ function billposter() {
   return {
     name: 'Pasquin Reams',
     about: 'A lanky bill-sticker in a newspaper hat and a smock patched with old posters, spare rolls and a paste brush on the back.',
+    model: 'billposter',
     joints,
     strands: { locks: ginger.locks, color: [0.36, 0.17, 0.10], light: [0.72, 0.38, 0.20], count: 34, thick: 0.0015, over: 0.25, splay: 0.010, root: 0.45, curl: { size: 0.0075, turns: 3.2 } },
     stand: {
       root: [2, -8, -5], spine: [3, 4, 5], chest: [6, 4, 5], head: [-3, -14, 6],
-      armL: [71.2, -34.3, -25.3], foreL: [-110.4, -59.8, -113.2], handL: [-20.7, -15.5, -13.9],
-      armR: [20.7, 10.5, 59.9], foreR: [-109.2, 71.3, 110.2], handR: [-12, 20.1, 1.4],
+      armL: [43, -28.1, -52.2], foreL: [4.4, -87.6, -0.6], handL: [17.2, -14.6, -0.6],
+      armR: [88.1, 59.9, 15.1], foreR: [-18.9, 104.2, -63.2], handR: [0, 22.3, 8.2],
       legL: [-19.9, 26.3, 16.5], shinL: [17.8, 0.4, 1], footL: [-3.4, 10, -4.5], legR: [-9.1, 6.8, 10.3], shinR: [10.6, -0.2, -1.1], footR: [-4.6, -8, -3.1],
     },
     box: [[-0.95, -1.21, -0.24], [0.93, 0.92, 0.36]],

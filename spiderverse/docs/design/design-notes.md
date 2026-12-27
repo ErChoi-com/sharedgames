@@ -24,3 +24,7 @@
 - Hair is a sculpted mass with single hairs grown along its locks. The mass alone looked like plastic. The ink line is nearly off inside hair, because outlining each strand turned grey and ginger hair black.
 - The planes of a face turn softly. Hard edges looked like patches stuck on the cheeks.
 - Night scenes keep the natural colour of things: nearly grey shade, a dark road, warm windows, and small strong neon. With purple shade and purple air everything became one colour.
+
+## People come from a real body, not from sculpted formulas
+
+Checked beside the film stills, the sculpted people looked like toys however much their paint improved: hands, faces and cloth had no believable shape for light to fall on. The five people are now built in Blender from a CC0 human base mesh (`tools3d/people/`). What the stills asked for, in order of effect: a large head on narrow shoulders with long legs and big shoes; clothes that hang and fold because they were simulated, one size too big; hair as broad shaped locks; large eyes. The ink creature stays sculpted, as it has no body to imitate. The old sculpted versions remain in `src/cast.js` only as a fallback where no file was loaded.

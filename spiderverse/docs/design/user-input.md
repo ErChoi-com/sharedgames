@@ -26,4 +26,4 @@
 - 2026-12-27, open: "did you even … check the visual style" (about the models: compare every model with the film stills, not with each other)
 - 2026-12-27, done: "Yeah, fix the shaders dawg"
 - 2026-12-27, in progress: "Wide ranger of shaders through 1 core shader system" (read as: a wider range of shaders, all through one core)
-- 2026-12-27, open: "How about you create some actual decent looking models"
+- 2026-12-27, done for the five people, open for weak props: "How about you create some actual decent looking models"

@@ -8,7 +8,7 @@ def unit(v):
     return v / max(np.linalg.norm(v), 1e-9)
 
 
-def grow(skull, roots, comb, seed=1, steps=8, sides=5):
+def grow(skull, roots, comb, seed=1, sides=5):
     """roots: list of (place, way out). comb(place, random) gives a lock: {way, length, width, thick, rise, fall, curl}.
     Returns points, faces and a number 0..1 per point that is the same all over one lock."""
     pick = np.random.default_rng(seed)
@@ -17,6 +17,7 @@ def grow(skull, roots, comb, seed=1, steps=8, sides=5):
         lock = comb(root, pick)
         if not lock:
             continue
+        steps = lock.get('steps', 8)
         way, length = unit(np.array(lock['way'], float)), lock['length']
         at, step, path = root - out * 0.004, length / steps, []
         spin, turn = pick.uniform(0, 2 * np.pi), pick.choice([-1, 1])
@@ -45,7 +46,7 @@ def grow(skull, roots, comb, seed=1, steps=8, sides=5):
         ways, first, tint = np.gradient(path, axis=0), len(points), pick.uniform()
         for i, (p, w) in enumerate(zip(path, ways)):
             t = i / steps
-            _, normal = cloth.on(skull, p)
+            normal = cloth.on(skull, p)[1]
             side = unit(np.cross(w, normal))
             high = unit(np.cross(side, w))
             full = (0.55 + 0.45 * np.sin(np.pi * min(1, t * 1.5))) * (1 - t ** 2.2) + 0.02

@@ -93,6 +93,16 @@ def rim_distance(item, chosen=None):
     return near
 
 
+def spread(item, values, rounds=6):
+    """Evens out one number per point along the mesh."""
+    a, b = np.array([e.vertices for e in item.data.edges]).T
+    uses = np.maximum(np.bincount(np.r_[a, b], minlength=len(values)), 1)
+    for _ in range(rounds):
+        around = np.bincount(a, values[b], len(values)) + np.bincount(b, values[a], len(values))
+        values = values * 0.4 + around / uses * 0.6
+    return values
+
+
 def wear(item, body, pinned, grow=0.06, frames=45, stiff=8, bend=0.25, thick=0.004, pressure=0.0):
     """Lets the cloth fall on the body. pinned 0..1 per point holds it; grow is how much more cloth there is than space."""
     group = item.vertex_groups.new(name='held')
@@ -127,16 +137,17 @@ def wear(item, body, pinned, grow=0.06, frames=45, stiff=8, bend=0.25, thick=0.0
     scene.frame_set(1)
 
 
-def shell(name, points, keep, loose, cuts=()):
-    """Cuts a garment out of the loose shell round the body. keep(faces' middle, weights by bone) and loose(points) -> metres.
+def shell(name, points, keep, loose, cuts=(), group='helper-tights', open_=0.0):
+    """Cuts a garment out of the loose shell round the body. keep(a face's middle, its points) and loose(points) -> metres.
     cuts: planes (a point, the direction that is thrown away) for straight hems; a cut only takes points within reach of it."""
     weights, names = human.bone_weights()
-    faces = [corners for corners, _ in human.base()[2]['helper-tights']]
-    share = lambda *starts: weights[:, [i for i, n in enumerate(names) if n.startswith(starts)]].sum(axis=1)
-    faces = [f for f in faces if keep(points[f].mean(axis=0), {k: share(k)[f].mean() for k in ()}, f)]
+    faces = [corners for corners, _ in human.base()[2][group]]
+    faces = [f for f in faces if keep(points[f].mean(axis=0), f)]
     item = make(name, points, faces, weights, names)
     for through, away in cuts:
         cut(item, through, away)
+    if open_:
+        open_front(item, open_)
     grid = item.modifiers.new('finer', 'SUBSURF')
     grid.levels = 1
     apply(item)
@@ -157,6 +168,55 @@ def cut(item, through, away, reach=0.35):
     mesh.free()
 
 
+def keep_faces(item, wanted):
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    mesh.faces.ensure_lookup_table()
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if not wanted[f.index]], context='FACES')
+    mesh.to_mesh(item.data)
+    mesh.free()
+
+
+def open_front(item, half):
+    """Cuts a garment open down the front, `half` metres to each side of the middle."""
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    for x in (-half, half):
+        bmesh.ops.bisect_plane(mesh, geom=[*mesh.verts, *mesh.edges, *mesh.faces], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if abs(f.calc_center_median().x) < half and f.calc_center_median().y < -0.02], context='FACES')
+    mesh.to_mesh(item.data)
+    mesh.free()
+
+
+def rod(name, start, end, radius, end_radius=None, sides=16):
+    """A round bar, closed at both ends, with edges that catch the light."""
+    start, end = np.array(start, float), np.array(end, float)
+    way = (end - start) / np.linalg.norm(end - start)
+    side = np.cross(way, [0, 0, 1] if abs(way[2]) < 0.8 else [1, 0, 0])
+    side /= np.linalg.norm(side)
+    high, end_radius = np.cross(way, side), radius if end_radius is None else end_radius
+    bevel = min(radius, end_radius, np.linalg.norm(end - start) / 2) * 0.18
+    points = []
+    for at, r in ((start, radius - bevel), (start + way * bevel, radius), (end - way * bevel, end_radius), (end, end_radius - bevel)):
+        points += [at + (side * np.cos(a) + high * np.sin(a)) * r for a in np.linspace(0, 2 * np.pi, sides, endpoint=False)]
+    faces = [[j * sides + (k + 1) % sides, j * sides + k, (j + 1) * sides + k, (j + 1) * sides + (k + 1) % sides] for j in range(3) for k in range(sides)]
+    return make(name, np.array(points), [list(range(sides)), *faces, list(range(4 * sides - 1, 3 * sides - 1, -1))])
+
+
+def rings(name, rows):
+    """A surface through closed rings of points, all with the same number."""
+    n = len(rows[0])
+    faces = [[j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k] for j in range(len(rows) - 1) for k in range(n)]
+    item = make(name, np.concatenate(rows), faces)
+    mesh = bmesh.new()
+    mesh.from_mesh(item.data)
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+    mesh.to_mesh(item.data)
+    mesh.free()
+    return item
+
+
 def tree(*items):
     """The surface of some objects, for asking what is nearest."""
     from mathutils.bvhtree import BVHTree
@@ -175,7 +235,7 @@ def on(surface, point, reach=0.3):
     return down([place_])[0], down([normal])[0]
 
 
-def ribbon(name, surface, path, width, lift=0.004, thick=0.004, closed=False, across=3, steps=None, stiff=6, taper=None):
+def ribbon(name, surface, path, width, lift=0.004, thick=0.004, closed=False, across=3, steps=None, stiff=6, taper=None, plumb=False):
     """A strap, zip or seam laid on a surface along a path of points."""
     path = np.array(path, float)
     if closed:
@@ -196,6 +256,9 @@ def ribbon(name, surface, path, width, lift=0.004, thick=0.004, closed=False, ac
         near, out = np.array([a for a, _ in laid]), np.array([b for _, b in laid])
         under = np.einsum('ij,ij->i', centre - near, out) < 0
         centre[under] = near[under]
+    if plumb:                       # a front edge runs straight down, whatever the folds do
+        centre[:, 0] = np.interp(np.linspace(0, 1, len(centre)), np.linspace(0, 1, len(path)), path[:, 0])
+        out[:, 0] = 0
     for _ in range(5):
         out = (ring(out)[:-2] + out + ring(out)[2:]) / 3
         out /= np.linalg.norm(out, axis=1, keepdims=True)
@@ -244,7 +307,7 @@ def patch(name, surface, centre, size, lift=0.005, thick=0.005, turn=0.0, grid=8
     raw = height.copy()
     for _ in range(10):
         p = np.pad(height, 1, mode='edge')
-        height = np.maximum((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4, raw - 0.003)
+        height = np.maximum((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4, raw)
     points = np.array(flat) + out * (height.ravel() + lift)[:, None]
     faces = [[j * (grid + 1) + i, j * (grid + 1) + i + 1, (j + 1) * (grid + 1) + i + 1, (j + 1) * (grid + 1) + i] for j in range(grid) for i in range(grid)]
     item = make(name, np.array(points), faces)

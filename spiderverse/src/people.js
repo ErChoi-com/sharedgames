@@ -13,9 +13,12 @@ export async function loadPeople(names) {
   const loader = new GLTFLoader();
   await Promise.all([...new Set(names)].map(async name => {
     const url = FILES[`../assets/models/people/${name}.glb`];
-    if (url && !loaded.has(name)) loaded.set(name, readPerson(await loader.loadAsync(url)));
+    if (url && !loaded.has(name)) addPerson(name, await loader.loadAsync(url));
   }));
 }
+
+/** Takes in a person whose file was read some other way. */
+export const addPerson = (name, file) => loaded.set(name, readPerson(file));
 
 /** { joints, sole, parts } of a loaded person, or undefined. */
 export const builtPerson = name => loaded.get(name);
@@ -37,7 +40,7 @@ function readPerson({ scene }) {
 const SURFACE = /* glsl */`
 in vec3 vPaint;
 void surface(inout vec3 color, inout float glow, inout float id) {
-  color = vPaint; id = uNumber; head = uHead; helped = uHelped; gloss = uGloss;
+  color = vPaint; glow = uShine; id = uNumber; head = uHead; helped = uHelped; gloss = uGloss;
   brushAt = vRest; brushSize = 0.09;
   if (uIris.w > 0.0) {
     // An eye: a dark ring, the iris lighter below, the pupil and one white spark. uEyes.zw turn it.
@@ -58,6 +61,7 @@ export function partMaterial({ look, geometry }, face) {
   const material = inkMaterial(SURFACE, {
     uRagged: { value: 0.3 }, uOwnShadow: { value: look.head ? 1.3 : 0.05 }, uMade: { value: madeOf(look.made) }, uNumber: { value: look.id }, uHead: { value: look.head ?? 0 },
     uHelped: { value: look.helped ?? 0 }, uGloss: { value: look.made === 'leather' ? 0.35 : 0.04 }, uEyes: face.uEyes,
+    uShine: { value: look.glow ?? 0 },
     uEyeAt: { value: new THREE.Vector3(...(eye?.at ?? [0, 0, 0])) }, uIris: { value: new THREE.Vector4(iris.r, iris.g, iris.b, eye ? 1 : 0) },
   }, THREE.DoubleSide);
   material.vertexShader = material.vertexShader.replace('void main() {', 'in vec4 paint;\nout vec3 vPaint;\nvoid main() {\n  vPaint = paint.rgb;').replace('vCorner = corner', 'vCorner = 1.0 - paint.a');
