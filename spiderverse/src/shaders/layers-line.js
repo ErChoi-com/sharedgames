@@ -2,8 +2,8 @@
 export const LINE_LAYERS = {
   ink: { group: 'line', about: 'The drawn line: heavy in shade, thin in light, lighter far away', params: { solid: [1, 0, 1], farSolid: [0.25, 0, 1] }, tints: { near_: '#120a26', far_: '#471b7a' },
     glsl: 'color = mix(color, mix(near_, far_, m.lineFar), m.line * mix(solid, farSolid, m.lineFar));' },
-  ownLine: { group: 'line', about: 'A darker shade of the paint itself draws the line', params: { solid: [1, 0, 1], dark: [0.25, 0, 1] },
-    glsl: 'color = mix(color, m.base * dark, m.line * solid * (1.0 - m.lineFar * 0.6));' },
+  ownLine: { group: 'line', about: 'A darker shade of the paint itself draws the line', params: { solid: [1, 0, 1], dark: [0.25, 0, 1], lit: [1, 0, 1] },   // lit: how much of the line is left in full light
+    glsl: 'color = mix(color, m.base * dark, m.line * solid * (1.0 - m.lineFar * 0.6) * mix(1.0, lit, smoothstep(0.42, 0.62, m.light)));' },
   outline: { group: 'line', about: 'A heavy line around whole things only, never inside them', params: { width: [3.2, 0.5, 14], swell: [0.5, 0, 1] }, tints: { ink: '#120a26' },
     glsl: 'color = mix(color, ink, outlineAt(m.px, width * mix(1.0, 0.35 + 1.3 * noise(p / 60.0), swell)) * uLines);' },
   overshoot: { group: 'line', about: 'Straight lines run on past their corners, as on a building plan', params: { reach: [16, 4, 60], solid: [0.8, 0, 1], some: [0.55, 0, 1] }, tints: { ink: '#24365e' },

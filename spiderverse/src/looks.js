@@ -21,8 +21,9 @@ const STACKS = {
     use('hotEdge', { power: 0.8 }, {}, { where: 'scenery' }),
     use('shine', { edge: 0.74 }, {}, { where: 'near' }),   // above what cloth can reach
     use('spotBlacks', { amount: 0.4, feather: 0.2 }, {}, { strength: 0.9 }),
-    use('ownLine', { dark: 0.3, solid: 0.6 }, {}, { where: 'world' }),
-    use('ownLine', { dark: 0.12, solid: 0.9 }, {}, { where: 'figure' }),
+    // Light and colour part the shapes where the sun falls; the pen only speaks up in the shade.
+    use('ownLine', { dark: 0.3, solid: 0.55, lit: 0.12 }, {}, { where: 'world' }),
+    use('ownLine', { dark: 0.18, solid: 0.8, lit: 0.2 }, {}, { where: 'figure' }),
     use('grain'),
   ] },
   // Emotion paints the room: two mood colours, wet edges, paint that runs.
