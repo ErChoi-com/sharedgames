@@ -50,6 +50,10 @@ export const COLOUR_LAYERS = {
     glsl: `vec3 b = strokes(q, size, 2.2, 0.5, 0.8); float much = max(m.lit.r, max(m.lit.g, m.lit.b));
       if (much > 0.02) { float level = floor(clamp(much, 0.0, 1.0) * steps_ + b.x * 0.9) / steps_; vec3 tint_ = m.lit / much;
         color = mix(color, mix(tint_ * (0.30 + 0.75 * brightness(m.base)), m.base * tint_ * 1.7 + tint_ * 0.10, own), clamp(level * power * (1.0 - 0.9 * smoothstep(0.42, 0.62, m.light)), 0.0, 1.0)); }` },
+  addLight: { group: 'tone', about: 'Real coloured light: added to what is there and tinted by the thing it falls on, so white cloth takes it and dark cloth hardly does', params: { power: [0.42, 0, 3], glaze: [0.05, 0, 0.5], sunny: [0.12, 0, 1] },
+    glsl: 'color += (m.base * m.lit * 1.6 + m.lit * glaze) * power * mix(1.0, sunny, smoothstep(0.35, 0.65, m.light)) * (1.0 - m.far) * step(m.light, 1.0);' },
+  contact: { group: 'tone', about: 'Soft darkening where things meet and in hollows; keeps the colour', params: { amount: [0.55, 0, 1], reach: [1.4, 0.2, 4] }, tints: { deep: '#2a2430' },
+    glsl: 'float held = clamp(m.nook * reach, 0.0, 1.0) * amount * step(m.light, 1.0); color *= mix(vec3(1.0), deep * 1.6, held * held * (3.0 - 2.0 * held));' },
   shine: { group: 'tone', about: 'One hard, brushed highlight where light bounces to the eye', params: { edge: [0.35, 0.02, 1], rough: [0.25, 0, 1], power: [0.85, 0, 1] }, tints: { light: '#fffaf0' },
     glsl: 'color = mix(color, light, step(edge, m.shine + (strokes(q, 12.0, 2.4, -0.9, 1.0).x - 0.5) * rough * step(0.05, m.shine)) * power * (1.0 - 0.8 * m.small));' },
   core: { group: 'tone', about: 'Solid black in the deepest shade', params: { edge: [0.1, 0, 1] }, tints: { ink: '#120a26' },

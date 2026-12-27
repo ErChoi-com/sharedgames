@@ -8,24 +8,24 @@ const use = (layer, params = {}, tints = {}, more = {}) => ({ layer, params, tin
 
 const STACKS = {
   // Home: a modern printed comic. Light is dots, shade is pen strokes.
-  print: { line: 0.75, layers: [
+  print: { line: 0.6, layers: [
     use('paint'),
     // Daylight, not poster paint: light turns softly and shade keeps the thing's own colour, only darker and cooler.
     use('form', { soft: 0.30, rough: 0.07, burn: 0.14, deep: 0.5, top: 0.16, own: 0.92 }, { shade: '#4c5274' }, { where: 'scenery' }),
     // People are clean volumes: light rolls over them softly, and shade keeps the colour of the cloth.
     use('form', { turn_: 0.48, soft: 0.34, rough: 0.05, burn: 0.28, deep: 0.45, top: 0.12, own: 0.94 }, { shade: '#4c5274' }, { where: 'figure' }),
-    use('lampLight', { steps_: 12, size: 12, own: 0.75, power: 0.6 }, {}, { where: 'scenery' }),
-    use('lampLight', { steps_: 12, size: 9, own: 0.8, power: 0.6 }, {}, { where: 'figure' }),
+    use('addLight'),
+    use('contact'),
     use('daubs', { size: 34, vary: 0.07, hueVary: 0.015 }, {}, { where: 'scenery' }),
     // Print marks are fine: seen second, after the light and the form.
     use('turnDots', { size: 3.2, most: 0.34, width: 0.16 }, {}, { where: 'near' }),
     use('wrap', { gap: 3.4, from: 0.40, to: 0.02, own: 0.75 }, {}, { where: 'solid', strength: 0.6 }),
     use('hotEdge', { power: 0.22, dotted: 0.8 }, {}, { where: 'scenery' }),
     use('shine', { edge: 0.74 }, {}, { where: 'near' }),   // above what cloth can reach
-    use('spotBlacks', { amount: 0.4, feather: 0.2 }, {}, { strength: 0.9 }),
+    use('spotBlacks', { amount: 0.3, feather: 0.2 }, {}, { strength: 0.75 }),
     // Light and colour part the shapes where the sun falls; the pen only speaks up in the shade.
-    use('ownLine', { dark: 0.3, solid: 0.55, lit: 0.12 }, {}, { where: 'world' }),
-    use('ownLine', { dark: 0.18, solid: 0.8, lit: 0.2 }, {}, { where: 'figure' }),
+    use('ownLine', { dark: 0.4, solid: 0.45, lit: 0.1 }, {}, { where: 'world' }),
+    use('ownLine', { dark: 0.3, solid: 0.65, lit: 0.12 }, {}, { where: 'figure' }),
     use('grain'),
   ] },
   // Emotion paints the room: two mood colours, wet edges, paint that runs.

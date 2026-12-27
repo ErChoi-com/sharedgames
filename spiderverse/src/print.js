@@ -204,7 +204,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
           light = max(light, helped * 0.52 * smoothstep(1.6, 2.8, vDepth));
         }
         float mottle = (daub(brushAt / brushSize * 1.7 + 31.0) - 0.5) * (1.0 - plain);
-        vec3 tint = mix(vec3(0.84, 0.80, 1.16), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
+        vec3 tint = mix(vec3(0.90, 0.92, 1.06), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
         vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38 * mix(0.4, 1.0, uRagged));
         color = mix(color, painted, uPaint * (1.0 - glow));
         // Light 0..1 is shaded ink; above 1 marks a light source.

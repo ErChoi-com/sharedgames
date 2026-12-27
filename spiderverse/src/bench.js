@@ -4,6 +4,7 @@ import { CAST } from './cast.js';
 import { Figure } from './figure.js';
 import { finishedProp, loadFinished } from './kit/finished.js';
 import { PROPS } from './kit/props.js';
+import { cityBlocks } from './skyline.js';
 import { LOOKS as STACKS } from './looks.js';
 import { EXAMPLES } from './nodes/examples.js';
 import { PrintRenderer, setLean, pageRatio } from './print.js';
@@ -32,13 +33,28 @@ const turned = (object, at, turn = 0, size = 1) => {
 
 const WALL_RAGGED = 0.5;
 
-function block({ surface, size, at, turn, settings = {} }) {
+function blockMaterial(surface, settings = {}) {
   const values = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, typeof value === 'string' ? color(value) : Array.isArray(value) ? vector(value) : value]));
-  const geometry = new THREE.BoxGeometry(...size).translate(0, size[1] / 2, 0);
   const material = surfaceMaterial(surface, values);
   material.uniforms.uFlat.value = 1;
   // Walls are quieter than the road and the people in front of them.
   if (surface !== 'asphalt') material.uniforms.uRagged.value = WALL_RAGGED;
+  return material;
+}
+
+/** Hundreds of buildings in a handful of draw calls. */
+function cityMeshes(settings) {
+  const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), matrix = new THREE.Matrix4();
+  return cityBlocks(settings).map(({ surface, settings: look, boxes }) => {
+    const mesh = new THREE.InstancedMesh(unit, blockMaterial(surface, look), boxes.length);
+    boxes.forEach(({ size, at }, i) => mesh.setMatrixAt(i, matrix.makeScale(...size).setPosition(...at)));
+    mesh.frustumCulled = false;
+    return mesh;
+  });
+}
+
+function block({ surface, size, at, turn, settings }) {
+  const geometry = new THREE.BoxGeometry(...size).translate(0, size[1] / 2, 0), material = blockMaterial(surface, settings);
   return turned(new THREE.Mesh(geometry, material), at, turn);
 }
 
@@ -90,6 +106,7 @@ function stageOf(name) {
     const spec = sceneOf(name);
     const stage = new THREE.Scene();
     for (const item of spec.blocks ?? []) stage.add(block(item));
+    if (spec.city) stage.add(...cityMeshes(spec.city));
     for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(finishedProp(prop), at, turn, size));
     for (const { text, at, turn, ...style } of spec.words ?? []) stage.add(turned(solidWord(text, style), at, turn));
     for (const person of spec.cast ?? []) stage.add(standing(person, vector(spec.camera.from)));

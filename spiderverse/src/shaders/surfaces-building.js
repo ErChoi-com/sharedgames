@@ -164,7 +164,7 @@ ${SURFACE} {
 
   asphalt: {
     about: 'A road: chips of stone, tar over old cracks, worn lane paint and arrows',
-    uniforms: { uRoad: ink(0.23, 0.21, 0.36), uPaintInk: ink(1.0, 0.94, 0.78), uTar: ink(0.08, 0.06, 0.17), uWear: 0.35 },
+    uniforms: { uRoad: ink(0.27, 0.265, 0.30), uPaintInk: ink(1.0, 0.94, 0.78), uTar: ink(0.13, 0.125, 0.15), uWear: 0.35 },
     glsl: /* glsl */`${ROAD_PAINT}
 ${SURFACE} {
   Face f = findFace();
@@ -183,7 +183,7 @@ ${SURFACE} {
   if (mark < 0.0 && worn > uWear) { color = uPaintInk; if (worn < uWear + 0.05) color *= 0.72; outline(f, id, 0.22, 0.12); }
   // Tar poured over cracks: fat, glossy, lit along one side.
   float seam = ridge(f.at * 0.55 + 3.0, 0.030), side = ridge(f.at * 0.55 + vec2(3.012, 3.02), 0.030);
-  if (seam > 0.5) { color = side < 0.5 ? vec3(0.45, 0.42, 0.72) : uTar; }
+  if (seam > 0.5) { color = side < 0.5 ? uRoad * 1.35 : uTar; }
 }`,
   },
 

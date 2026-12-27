@@ -45,6 +45,7 @@ export const SCENES = {
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
     script: { key: '#ffd08a', shade: '#4a5080', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 88, sun: [0.75, 0.62, 0.55], sunSize: 44,
       fill: { from: [-0.8, 0.25, 0.5], color: '#5a78b0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
+    city: { seed: 7, near: 62, far: 300, width: 420, low: 16, high: 95, downtown: 10, keep: [-5, 4] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
       { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
@@ -52,7 +53,6 @@ export const SCENES = {
       { surface: 'glass', size: [10, 44, 14], at: [-11, 0, -36] },
       { surface: 'stone', size: [10, 26, 14], at: [16, 0, -20], settings: { uBays: 3.4, uLit: 0.03 } },
       { surface: 'glass', size: [10, 60, 14], at: [27, 0, -38] },
-      { surface: 'concrete', size: [16, 60, 14], at: [-2, 0, -95], settings: { uBays: 6, uCracks: 0 } },
     ],
     props: [['taxi', [3.2, 0, -2.6], -32], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
     cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 16, face: 'shout', look: [0.1, -0.1], floating: true }],
@@ -62,6 +62,7 @@ export const SCENES = {
     camera: { from: [-0.5, 0.42, 2.25], to: [0.85, 1.62, -0.4], fov: 62, roll: 8 },
     script: { key: '#ffb08a', shade: '#33278a', rim: '#ff4f9a', rimSide: [0.8, 0.35], airLow: '#ff7a86', airHigh: '#5a2fa8', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
       fill: { from: [-0.8, 0.2, 0.5], color: '#2a5be0' }, lamps: [{ at: [3.4, 0.6, -3.2], color: '#22d8e6', reach: 5, power: 0.9 }] },
+    city: { seed: 5, near: 50, far: 380, width: 620, ground: -46, low: 18, high: 92, downtown: 40 },
     blocks: [
       { surface: 'concrete', size: [16, 1, 12], at: [0, -1, -3], settings: { uCracks: 0.25 } },
       { surface: 'brick', size: [16, 0.62, 0.6], at: [0, 0, -0.05] },
@@ -88,11 +89,23 @@ export const SCENES = {
     cast: [{ who: 'mechanic', stance: 'stand', at: [0, 0, 0], turn: -32 }],
   },
   // Things alone, close to the camera, to judge materials and line.
+  // High above the rooftops at the end of the day: small warm houses in front, towers sinking into haze.
+  vista: {
+    world: 'print', focus: [0.7, 1.0, 0], lean: 0,
+    camera: { from: [-0.5, 2.3, 4.6], to: [0.1, 0.35, -4], fov: 56, roll: 3 },
+    script: { key: '#ffc58c', shade: '#6a6480', rim: '#ffe2b0', rimSide: [0.8, 0.4], airLow: '#e9b08e', airHigh: '#a99aa6', reach: 420, sun: [0.86, 0.36, -0.1], sunSize: 150,
+      fill: { from: [-0.5, 0.6, 0.6], color: '#7f8fb0' } },
+    city: { seed: 21, near: 26, far: 560, width: 760, ground: -62, low: 14, high: 118, downtown: 70 },
+    blocks: [{ surface: 'concrete', size: [9, 1, 3], at: [2.6, -1, 0], settings: { uConcrete: '#8d7f78', uCracks: 0.3, uBays: 0 } }],
+    props: [['rooftop-vent', [4.4, 0, -0.2], -20]],
+    cast: [{ who: 'courier', stance: 'stand', at: [0.7, 0, 0.2], turn: 150 }],
+  },
   street: {
     world: 'print', focus: [0.2, 0.8, 0], lean: 0.004,
     camera: { from: [-1.9, 0.75, 4.4], to: [0.5, 1.15, 0], fov: 50, roll: -4 },
     script: { key: '#ffc890', shade: '#454b7a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#f2b79a', airHigh: '#6f93bd', reach: 120, sun: [0.8, 0.55, 0.6], sunSize: 30,
       fill: { from: [-0.8, 0.2, 0.5], color: '#5474b4' }, lamps: [{ at: [-2.6, 2.2, -1.6], color: '#ff3f92', reach: 5, power: 0.9 }] },
+    city: { seed: 11, near: 60, far: 260, width: 420, low: 12, high: 60, downtown: 60 },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 80], at: [0, -0.1, -20] },
       { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3 } },
