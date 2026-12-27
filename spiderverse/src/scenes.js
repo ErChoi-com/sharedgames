@@ -17,9 +17,9 @@ export const STANCES = {
     legL: [-72, 0, 5], shinL: [64, 0, 0], footL: [-4, 0, 0], legR: [34, 0, -4], shinR: [52, 0, 0], footR: [24, 0, 0],
   },
   leap: {
-    root: [28, -14, -10], spine: [-10, 0, 0], chest: [-10, 12, 0], head: [-14, 0, 0],
-    armL: [0, 24, 26], foreL: [0, -22, 16], armR: [0, -30, 34], foreR: [0, 40, 0],
-    legL: [-84, 0, 12], shinL: [74, 0, 0], footL: [26, 0, 0], legR: [36, 0, -10], shinR: [40, 0, 0], footR: [34, 0, 0],
+    root: [26, -14, -16], spine: [-8, -10, 0], chest: [-6, -14, 4], head: [-6, -26, 8],
+    armL: [0, -64, 18], foreL: [0, -30, 10], armR: [0, -40, 46], foreR: [0, 62, 0],
+    legL: [-92, 0, 14], shinL: [88, 0, 0], footL: [26, 0, 0], legR: [42, 0, -12], shinR: [30, 0, 0], footR: [38, 0, 0],
   },
 };
 
@@ -38,8 +38,8 @@ export const SCENES = {
       { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
       { surface: 'concrete', size: [16, 80, 14], at: [1, 0, -95], settings: { uBays: 4 } },
     ],
-    props: [['taxi', [3.0, 0, -3.2], 28], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
-    cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 38, floating: true }],
+    props: [['taxi', [2.6, 0, -2.4], -32], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
+    cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 16, floating: true }],
   },
   rooftop: {
     world: 'print', focus: [0.5, 1.4, 0], lean: 0.002,

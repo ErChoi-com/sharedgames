@@ -57,7 +57,7 @@ export const COLOUR_LAYERS = {
   spotBlacks: { group: 'tone', about: 'Solid black pools in corners, under things and in deep shade', params: { amount: [0.55, 0, 1], shade: [0.12, 0, 1], feather: [0.35, 0, 1] }, tints: { ink: '#120a26' },
     glsl: 'float deep = m.nook * 1.6 + falling(0.0, 0.5, m.light) * shade * 2.0; float brush = noise(turn(q, -0.72) / vec2(26.0, 3.2)); color = mix(color, ink, step(1.0 - amount, deep * (1.0 - feather * brush)) * step(m.light, 1.0));' },
   hotEdge: { group: 'tone', about: 'A burning band of colour where sunlight ends', params: { power: [1, 0, 1], dotted: [0.35, 0, 1] }, tints: { heat: '#ff2f5e' },
-    glsl: 'float band = smoothstep(0.15, 0.75, m.edge); float solid = step(0.5, band); color = mix(color, heat, max(solid * (1.0 - dotted), dots(q, 4.6, 0.5, band * 0.9) * step(0.05, band)) * power);' },
+    glsl: 'float band = smoothstep(0.35, 0.9, m.edge + (noise(q / 26.0) - 0.5) * 0.5); float solid = step(0.62, band); color = mix(color, heat, max(solid * (1.0 - dotted), dots(q, 4.6, 0.5, band * 0.9) * step(0.05, band)) * power);' },
   bounce: { group: 'tone', about: 'Coloured light thrown back into the shade from below', params: { edge: [0.35, -1, 1], power: [0.45, 0, 1] }, tints: { light: '#ff5a8a' },
     glsl: 'color = mix(color, light * (0.35 + 0.65 * brightness(m.base) * 2.0), step(m.normal.y, -edge) * step(m.light, 0.45) * power);' },
   rim: { group: 'tone', about: 'A hard edge of light around round forms', params: { width: [0.75, 0, 1], side: [0.4, -3.14, 3.14] }, tints: { light: '#7df3ff' },
