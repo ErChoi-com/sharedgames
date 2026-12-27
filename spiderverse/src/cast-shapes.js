@@ -347,6 +347,7 @@ const fineGrids = (j, headBox, hand = 1.2, shoe = 1.08, held = {}, headCell = 0.
  * at: start, in the joint's space. away: which way it leaves the body, in the space of joint `awayOf`, and `pull` how far.
  * width/depth: half size at the start and at the end. taper: closes the tip, 2 like a leaf, 6 only at the very end; 0 leaves it as it is. belly: extra thickness in the middle. drift: sideways bend. wave: how far it swings. phase: sets it apart from its twin.
  * turns: how much it twists. follow: it starts square to the body instead of to the world, as a coat tail does.
+ * made: the material it is drawn as, 'cloth' when left out, 'hair' for hair.
  * surface: GLSL for inkMaterial; vRest.x is the length along it, vRest.y runs across, -1 to 1.
  */
 const ribbon = options => ({

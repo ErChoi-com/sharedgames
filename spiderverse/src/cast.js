@@ -9,6 +9,7 @@
 //   sole          how far the ground lies below the foot joints, in metres; 0.10 when left out
 //   fine          joints that deserve a finer grid of their own: [{ joint, box, cell }]. Head, hands and feet
 //   clothes       GLSL for inkMaterial, painted by rest position, so every seam is a crisp drawn line
+//                 Each region also says what it is `made` of (MADE_SKIN, MADE_LEATHER ...), and is drawn as that; cloth unless it says so
 //   ribbons       optional cloth or hair that flies in the wind; see `ribbon` in cast-shapes.js
 //
 // How they are built: long and lean, a head about a seventh of the height. Loose clothes hang from a slim body in a few
@@ -109,14 +110,14 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   vec3 p = vRest;
   float side = abs(p.x);
   vec2 arm = armAt(p), leg = legAt(p), trunk = trunkAt(p);
-  id = 0.10; gloss = 0.05;
+  id = 0.10; gloss = 0.05; made = MADE_CLOTH;
   if (p.y > 0.45 && side < 0.11 && abs(length(vec2(length(p.xz + vec2(0.0, 0.004)) - 0.062, p.y - 0.546 + (p.z + 0.004) * 0.32))) < 0.0275) {
     color = cloth(RED, 0.2); id = 0.36;                                   // ---- scarf
     foldStroke(color, vec2(trunk.y * 0.06, p.y + p.z * 0.32), vec2(-0.10, 0.540), vec2(0.06, 0.556), 0.0040);
   } else if (${bare(looks)}) {
     headPaint(color, glow, id, p, vec3(0.085, 0.065, 0.150), vec3(0.34, 0.29, 0.50));
   } else if (side > ${glsl(wrist - 0.016)} && p.y > 0.3) {                                 // ---- hands
-    helped = 0.55; id = 0.40; gloss = 0.05;
+    helped = 0.55; id = 0.40; made = MADE_SKIN; gloss = 0.05;
     color = ${glslVector(looks.skin)} * mix(0.95, 1.04, noise3(p * 20.0));
     handLines(color, p);
   } else if (side > ${glsl(S + 0.032)} && p.y > 0.3) {                                // ---- sleeves
@@ -128,7 +129,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     seam(color, abs(arm.x - ${glsl(wrist - 0.034)}));
     if (p.x > 0.0) fill(color, max(abs(arm.x - ${glsl(S + 0.130)}) - 0.026, abs(p.z) - 0.030) + step(p.y, ${glsl(y)}), NAVY);      // one plain patch
   } else if (p.x > 0.158 && p.z < 0.080 && p.y < 0.050 && p.y > -0.196 && p.x > 0.158 + 0.010 * step(0.03, p.z)) {
-    color = cloth(NAVY, 0.4); id = 0.20;                                 // ---- bag
+    color = cloth(NAVY, 0.4); id = 0.20; made = MADE_LEATHER;                               // ---- bag
     float flap = p.y + 0.085 + (p.z + 0.05) * (p.z + 0.05) * 1.5;
     seam(color, flap);
     fill(color, max(abs(p.z + 0.050) - 0.011, abs(p.y + 0.082) - 0.024), NAVY * 0.6);
@@ -151,7 +152,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
 
     }
     seam(color, abs(p.y + 0.118));
-    if (strapAt(p) < 0.0) { color = cloth(NAVY, 0.3); id = 0.20; }
+    if (strapAt(p) < 0.0) { color = cloth(NAVY, 0.3); id = 0.20; made = MADE_LEATHER; }
   } else if (p.y > ${glsl(ankle + 0.038)}) {                             // ---- trousers
     color = cloth(NAVY, 0.35); id = 0.16;
     seam(color, abs(p.z - 0.004));
@@ -224,7 +225,7 @@ function lamplighter() {
       // A standing collar, open in front.
       ['chest', hollow(collar, (px, py, pz) => Math.min(throat(px, py, pz), Math.max(0.020 - pz, Math.abs(px) - 0.020 - (py - 0.53) * 0.75))), 0.006],
       ['head', sculptFace(looks), 0.003], ...ears(looks), neck(looks, 0.51, 0.046), cut.part, ...grey.parts,
-      ['head', frustum(0, hatY - 0.004, 0.0020, 0.001, hatY + 0.012, -0.0005, 0.196, 0.190, 0.006), 0.005],
+      ['head', frustum(0, hatY - 0.004, 0.0020, 0, hatY + 0.012, -0.0005, 0.196, 0.190, 0.006), 0.005],
       ['head', loft([[hatY, 0.094, 0.112, -0.004], [hatY + 0.050, 0.090, 0.107, -0.006, 0.002], [hatY + 0.094, 0.080, 0.096, -0.012, 0.005]], { square: 0.2, edge: 0.018 }), 0.010],
       ...armLoft(joints, [
         [S - 0.058, 0.050, 0.064, -0.004, -0.004], [S + 0.030, 0.063, 0.066, 0, -0.006], [S + 0.150, 0.060, 0.063], [elbow, 0.055, 0.060], [wrist - 0.180, 0.057, 0.060], [wrist - 0.060, 0.060, 0.063], [wrist - 0.012, 0.062, 0.065],
@@ -253,9 +254,9 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   vec3 p = vRest;
   float side = abs(p.x);
   vec2 arm = armAt(p), leg = legAt(p), trunk = trunkAt(p);
-  id = 0.10; gloss = 0.05;
+  id = 0.10; gloss = 0.05; made = MADE_CLOTH;
   float around = length(p.xz), brim = p.y - ${glsl(hatY - 0.004)} - p.z * 0.156;
-  if (side < 0.25 && brim > -0.008 && (around > 0.125 || brim > 0.004)) {   // ---- hat
+  if (side < 0.25 && brim > -0.008 && (around > 0.125 || brim > 0.004 || vRestNormal.y < -0.7)) {   // ---- hat
     color = cloth(BROWN, 0.2); id = 0.70; head = 1.0;
     if (vRestNormal.y < -0.4) color = BROWN * 0.35;
     else if (around < 0.125) fill(color, abs(brim - 0.030) - 0.012, BROWN * 0.55);
@@ -271,12 +272,13 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     }
   } else if (p.x > ${glsl(hold + 0.048)} && p.y > 0.3 || p.x > ${glsl(hold - 0.010)} && p.y > 0.3 && (p.z > 0.062 || p.z < -0.049)) {
     vec3 q = p - vec3(${glsl(hold)}, ${glsl(low)}, 0.007);                // ---- lantern
-    color = BROWN * 0.6; id = 0.50; gloss = 0.4;
+    color = BROWN * 0.6; id = 0.50; gloss = 0.4; made = MADE_METAL;
     float pane = max(abs(q.x - 0.140) - 0.045, (abs(fract(atan(q.z, q.y) * 0.6366) - 0.5) - 0.38) * 0.06);
     fill(color, pane, AMBER); fill(color, max(pane, abs(q.x - 0.150) - 0.018), vec3(1.0, 0.94, 0.66));
     glow = step(pane, 0.0);
+    if (pane < 0.0) made = MADE_GLASS;
   } else if (side > ${glsl(wrist - 0.016)} && p.y > 0.3) {
-    helped = 0.55; id = 0.30; color = cloth(BROWN, 0.1);                 // ---- gloves
+    helped = 0.55; id = 0.30; made = MADE_LEATHER; color = cloth(BROWN, 0.1);                 // ---- gloves
     handLines(color, p);
   } else if (p.y > 0.262 && side < ${glsl(S + 0.212)} && (side > ${glsl(S + 0.010)} || abs(p.z) > 0.122 || p.y > 0.45)) {
     color = cloth(GREEN * 1.08, 0.2);                                    // ---- shoulder cape
@@ -295,7 +297,11 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       float flap = max(abs(side - 0.100) - 0.036, abs(p.y + 0.060 - side * 0.12) - 0.010);
       seam(color, abs(flap));
     } else if (p.y < 0.0) seam(color, abs(p.x));
-    if (abs(p.y - 0.115) < 0.019) { color = cloth(BROWN, 0.2); id = 0.14; if (p.z > 0.0) fill(color, abs(max(side - 0.022, abs(p.y - 0.115) - 0.014)) - 0.003, AMBER * 0.75); }
+    if (abs(p.y - 0.115) < 0.019) {
+      color = cloth(BROWN, 0.2); id = 0.14; made = MADE_LEATHER;
+      float buckle = abs(max(side - 0.022, abs(p.y - 0.115) - 0.014)) - 0.003;
+      if (p.z > 0.0) { fill(color, buckle, AMBER * 0.75); if (buckle < 0.0) made = MADE_METAL; }
+    }
     seam(color, abs(p.y - ${glsl(knee - 0.085)}));
   } else if (p.y > ${glsl(ankle + 0.118)}) {
     color = cloth(BROWN * 1.15, 0.2); id = 0.16;                         // ---- trousers
@@ -383,7 +389,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   vec3 p = vRest;
   float side = abs(p.x);
   vec2 arm = armAt(p), leg = legAt(p), trunk = trunkAt(p);
-  id = 0.10; gloss = 0.05;
+  id = 0.10; gloss = 0.05; made = MADE_CLOTH;
   float open_ = abs(p.x + 0.004) - 0.0175 - max(0.0, p.y - 0.20) * 0.17;
   if (p.y > 0.47 && abs(length(vec2(length(p.xz + vec2(0.0, 0.006)) - 0.068, p.y - 0.522 + (p.z + 0.006) * 0.34))) < 0.0255 && !(p.z > 0.006 && side < 0.046)) {
     color = cloth(PLUM, 0.0); knit(color, trunk.y * 6.0);                // ---- ribbed collar
@@ -392,15 +398,15 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     vec3 tie = p - vec3(0.0, ${glsl(ey + 0.106)}, ${glsl(ez - 0.109)});
     vec2 hoop_ = vec2(p.z - ${glsl(ez - 0.021)}, 0.0);
     if (side > 0.076 && length(cup.yz) < 0.036) {
-      color = PLUM * 0.8; id = 0.52; gloss = 0.3; head = 1.0;               // headphones
+      color = PLUM * 0.8; id = 0.52; gloss = 0.3; head = 1.0; made = MADE_METAL;               // headphones
       if (side > 0.100) fill(color, abs(length(cup.yz) - 0.017) - 0.004, MUSTARD);
     } else if (abs(hoop_.x) < 0.0095 && p.y > ${glsl(ey + 0.02)} && skinAt(p) > -0.002 && length((p - vec3(0.0, ${glsl(ey + 0.034)}, ${glsl(ez - 0.016)})) / vec3(0.087, 0.107, 0.108)) > 1.035) {
-      color = PLUM * 0.8; id = 0.52; gloss = 0.3; head = 1.0;
+      color = PLUM * 0.8; id = 0.52; gloss = 0.3; head = 1.0; made = MADE_METAL;
     } else if (abs(dot(tie, normalize(vec3(0.0, 0.5, -0.8)))) < 0.0125 && length(tie) < 0.045 && p.z < 0.0) {
       color = BRICK; id = 0.54; head = 1.0;
     } else headPaint(color, glow, id, p, vec3(0.070, 0.085, 0.200), vec3(0.25, 0.36, 0.66));
   } else if (side > ${glsl(wrist - 0.014)} && p.y > 0.3) {                 // ---- hands
-    helped = 0.55; id = 0.40;
+    helped = 0.55; id = 0.40; made = MADE_SKIN;
     color = SKIN * mix(0.95, 1.04, noise3(p * 20.0));
     handLines(color, p);
   } else if (side > ${glsl(S + 0.030)} && p.y > 0.3) {                                // ---- sleeves
@@ -431,8 +437,8 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     vec3 q = vec3(side - ${glsl(joints.footL[1])}, p.y - ${glsl(ankle)}, p.z);
     shoe(color, id, q, ${OFF_WHITE}, PLUM, BRICK * 0.7);
     if (q.y < -0.101) {
-      color = vec3(0.34, 0.32, 0.38); id = 0.30;
-      if (abs(q.x - 0.003) > 0.016 && q.y < -0.108) { color = MUSTARD; if (abs(q.x - 0.003) > 0.048) fill(color, length(vec2(q.y + 0.142, min(abs(p.z + 0.045), abs(p.z - 0.125)))) - 0.012, PLUM); }
+      color = vec3(0.34, 0.32, 0.38); id = 0.30; made = MADE_METAL;
+      if (abs(q.x - 0.003) > 0.016 && q.y < -0.108) { color = MUSTARD; made = MADE_RUBBER; if (abs(q.x - 0.003) > 0.048) fill(color, length(vec2(q.y + 0.142, min(abs(p.z + 0.045), abs(p.z - 0.125)))) - 0.012, PLUM); }
     }
   }
 }`,
@@ -441,7 +447,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       { length: 0.70, width: 0.046, belly: 0.026, drift: 0, phase: 0, lit: 0.30 }, { length: 0.60, width: 0.034, belly: 0.020, drift: -0.060, phase: 0.05, lit: -0.20 },
       { length: 0.54, width: 0.036, belly: 0.018, drift: 0.075, phase: -0.05, lit: 0.10 }, { length: 0.64, width: 0.030, belly: 0.018, drift: 0.030, phase: 0.20, lit: -0.35 },
     ].map(({ length, width, belly, drift, phase, lit }) => ribbon({
-      joint: 'head', at: [drift * 0.25, ey + 0.112 - joints.head[2], ez - 0.120 - joints.head[3]], away: [0, 0.35, -0.9], awayOf: 'head', pull: 0.20,
+      made: 'hair', joint: 'head', at: [drift * 0.25, ey + 0.112 - joints.head[2], ez - 0.120 - joints.head[3]], away: [0, 0.35, -0.9], awayOf: 'head', pull: 0.20,
       length, width: [width, width * 1.35], depth: [width * 0.85, width * 0.50], belly, taper: 16, sides: 12, wave: 0.42, drift: drift - 0.12, phase, turns: 0.4,
       surface: /* glsl */`${PAINT}
 void surface(inout vec3 color, inout float glow, inout float id) {
@@ -540,11 +546,11 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   vec3 p = vRest;
   float side = abs(p.x);
   vec2 arm = armAt(p), leg = legAt(p), trunk = trunkAt(p);
-  id = 0.10; gloss = 0.05;
+  id = 0.10; gloss = 0.05; made = MADE_CLOTH;
   if (p.z < -0.126 && p.y > 0.13 && p.y < 0.53 && side < 0.16 && strapAt(vec3(side, p.yz)) > 0.0) {
-    color = cloth(LEATHER, 0.3); id = 0.20;                              // ---- tool pack
+    color = cloth(LEATHER, 0.3); id = 0.20; made = MADE_LEATHER;         // ---- tool pack
     if (p.y < 0.45) { seam(color, abs(p.y - 0.330 - side * 0.05)); fill(color, max(abs(side - 0.066) - 0.010, abs(p.y - 0.300) - 0.045), LEATHER * 0.6); fill(color, max(abs(side - 0.066) - 0.011, abs(p.y - 0.300) - 0.009), STEEL); }
-    else { color = cloth(BLUE * 0.75, 0.2); fill(color, abs(side - 0.075) - 0.008, LEATHER); }
+    else { made = MADE_CLOTH; color = cloth(BLUE * 0.75, 0.2); fill(color, abs(side - 0.075) - 0.008, LEATHER); }
   } else if (${bare(looks)}) {
     vec3 f = faceAt(p);
     float cap = p.y - ${glsl(ey + 0.047)} - (p.z - ${glsl(ez)}) * 0.05;
@@ -554,18 +560,18 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       knit(color, atan(p.x, p.z - 0.02) * 7.0);
     } else headPaint(color, glow, id, p, vec3(0.40, 0.36, 0.37), vec3(0.72, 0.68, 0.66));
   } else if (p.y > 0.3 && p.x < ${glsl(-wrist)} && (p.z > 0.130 || p.z < -0.064 || length(p.xy - vec2(${glsl(hold)}, ${glsl(low)})) < 0.0128)) {
-    color = STEEL * mix(0.85, 1.1, noise3(p * 30.0)); id = 0.55; gloss = 0.5;   // ---- spanner
+    color = STEEL * mix(0.85, 1.1, noise3(p * 30.0)); id = 0.55; gloss = 0.5; made = MADE_METAL;   // ---- spanner
   } else if (side > ${glsl(elbow + 0.090)} && p.y > 0.3) {               // ---- forearms and hands
-    helped = 0.45; id = 0.40;
+    helped = 0.45; id = 0.40; made = MADE_SKIN;
     color = SKIN * mix(0.94, 1.04, noise3(p * 18.0));
     if (arm.x > ${glsl(wrist)}) { handLines(color, p); color = mix(color, color * vec3(0.72, 0.68, 0.70), 0.6 * step(0.56, noise3(p * 26.0))); }   // oil
-    else if (p.x > 0.0) fill(color, abs(arm.x - ${glsl(wrist - 0.022)}) - 0.011, LEATHER);                                                       // a watch strap
+    else if (p.x > 0.0 && abs(arm.x - ${glsl(wrist - 0.022)}) < 0.011) { color = LEATHER; made = MADE_LEATHER; }                                                      // a watch strap
   } else if (side > ${glsl(S + 0.030)} && p.y > 0.3) {                                // ---- sleeves
     color = cloth(BLUE, 0.4);
     seam(color, p.y - ${glsl(y - 0.012)});
     if (arm.x > ${glsl(elbow + 0.048)}) color = mix(color, paler(BLUE), 0.45);
   } else if (p.x < -0.146 && p.y < 0.046 && p.y > -0.156 && p.z < 0.080 && p.z > -0.060 && p.x < -0.150) {
-    color = cloth(LEATHER, 0.3); id = 0.20;                              // ---- belt pouch
+    color = cloth(LEATHER, 0.3); id = 0.20; made = MADE_LEATHER;         // ---- belt pouch
     seam(color, abs(p.y + 0.030)); fill(color, length(p.yz - vec2(-0.044, 0.010)) - 0.008, STEEL);
   } else if (p.y > ${glsl(ankle + 0.104)}) {                             // ---- overalls
     color = cloth(BLUE, 0.5);
@@ -578,8 +584,12 @@ void surface(inout vec3 color, inout float glow, inout float id) {
 
 
       }
-      if (abs(p.y - 0.062) < 0.018) { color = cloth(LEATHER, 0.2); id = 0.20; if (p.z > 0.0) fill(color, max(side - 0.024, abs(p.y - 0.062) - 0.014), STEEL); }
-      if (strapAt(vec3(side, p.yz)) < 0.0) { color = cloth(LEATHER, 0.2); id = 0.20; }
+      if (abs(p.y - 0.062) < 0.018) {
+        color = cloth(LEATHER, 0.2); id = 0.20; made = MADE_LEATHER;
+        float buckle = max(side - 0.024, abs(p.y - 0.062) - 0.014);
+        if (p.z > 0.0) { fill(color, buckle, STEEL); if (buckle < 0.0) made = MADE_METAL; }
+      }
+      if (strapAt(vec3(side, p.yz)) < 0.0) { color = cloth(LEATHER, 0.2); id = 0.20; made = MADE_LEATHER; }
     } else {
       if (p.z > 0.0) color = mix(color, paler(BLUE), 0.35 * falling(0.045, 0.085, length(vec2(side - ${glsl(joints.shinL[1])}, (p.y - ${glsl(knee)}) * 0.6))));   // worn knees
       seam(color, abs(p.z - 0.004));
@@ -677,16 +687,16 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   vec3 p = vRest;
   float side = abs(p.x);
   vec2 arm = armAt(p), leg = legAt(p);
-  id = 0.10; gloss = 0.03;
+  id = 0.10; gloss = 0.03; made = MADE_CLOTH;
   float brim = p.y - ${glsl(ey + 0.062)} - (p.z - ${glsl(ez)}) * 0.10;
   if (p.z < -0.108 && p.y > 0.04 && side < 0.20 && p.y < 0.70 && strapAt(p) > 0.0 && !(p.y > 0.56 && p.z > -0.135)) {
     if (p.y < 0.366) { color = cloth(BLUE * 0.85, 0.3); id = 0.20; seam(color, abs(p.y - 0.335)); }     // ---- sling, rolls and brush
     else {
-      color = NEWS; id = 0.64; printed(color, vec2(p.x + p.y * 0.2, p.y), 3.0);
+      color = NEWS; id = 0.64; made = MADE_PAPER; printed(color, vec2(p.x + p.y * 0.2, p.y), 3.0);
       if (p.x < -0.075 - (p.y - 0.4) * 0.22) { color = mix(NEWS, BLUE, 0.55); id = 0.66; }
     }
   } else if (side < 0.20 && brim > -0.003 && (brim > 0.042 || max(side / 0.087, abs(p.z - ${glsl(ez - 0.016)}) / 0.111) > 0.985)) {
-    color = NEWS; id = 0.70; head = 1.0;                                 // ---- newspaper hat
+    color = NEWS; id = 0.70; head = 1.0; made = MADE_PAPER;                          // ---- newspaper hat
     printed(color, abs(vRestNormal.z) > 0.6 ? p.xy : p.zy, 1.0);
     if (brim < 0.038) seam(color, abs(brim - 0.031));
     else seam(color, abs(p.z - ${glsl(ez - 0.02)} - (brim - 0.05) * 0.5));
@@ -696,9 +706,10 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     headPaint(color, glow, id, p, vec3(0.36, 0.17, 0.10), vec3(0.72, 0.40, 0.22));
   } else if (p.y > 0.3 && p.x < ${glsl(-wrist)} && (p.z > 0.125 || p.z < -0.060 || length(p.xy - vec2(${glsl(hold)}, ${glsl(low)})) < 0.0145)) {
     color = p.z > 0.238 ? vec3(0.30, 0.24, 0.22) : p.z > 0.206 ? vec3(0.55, 0.53, 0.50) : WOOD; id = 0.55;   // ---- brush
+    made = p.z > 0.238 ? MADE_HAIR : p.z > 0.206 ? MADE_METAL : MADE_WOOD;
     if (p.z > 0.238) { knit(color, p.x * 110.0); if (p.z > 0.300) color = mix(color, NEWS, 0.7); }
   } else if (side > ${glsl(wrist - 0.060)} && p.y > 0.3) {                 // ---- hands
-    helped = 0.55; id = 0.40;
+    helped = 0.55; id = 0.40; made = MADE_SKIN;
     color = SKIN * mix(0.95, 1.04, noise3(p * 20.0));
     handLines(color, p);
   } else if (p.y > -0.300 && !(p.y < -0.26 && vRestNormal.y < -0.6)) {     // ---- smock and sleeves
@@ -710,6 +721,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     float ragged = (noise3(p * 70.0) - 0.5) * 0.010;
     float first = max(abs(a.x) - 0.085, abs(a.y) - 0.085) + ragged, second = max(abs(b.x) - 0.060, abs(b.y) - 0.085) + ragged;
     if (!sleeve_ && p.z > 0.0) {
+      if (min(first, second) < 0.004) made = MADE_PAPER;
       if (first < 0.004) color = vec3(0.92, 0.88, 0.79);
       if (first < 0.0) { color = mix(NEWS, BLUE, 0.62); fill(color, length(a - vec2(0.0, 0.020)) - 0.036, NEWS); fill(color, max(abs(a.y + 0.050) - 0.010, abs(a.x) - 0.062), NEWS); }
       if (second < 0.004) color = vec3(0.92, 0.88, 0.79);
@@ -718,7 +730,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
 
 
     } else if (!sleeve_) {
-      if (abs(p.x + p.y * 0.2 - 0.01) < 0.075 && p.y < 0.02 && p.y > -0.20) { color = vec3(0.86, 0.81, 0.70); printed(color, p.xy, 8.0); }
+      if (abs(p.x + p.y * 0.2 - 0.01) < 0.075 && p.y < 0.02 && p.y > -0.20) { color = vec3(0.86, 0.81, 0.70); made = MADE_PAPER; printed(color, p.xy, 8.0); }
     } else {
       if (p.x < 0.0 && arm.x > ${glsl(S + 0.095)} && arm.x < ${glsl(S + 0.195)} && p.y > ${glsl(y - 0.01)}) { color = mix(NEWS, BLUE, 0.62); fill(color, abs(arm.x - ${glsl(S + 0.145)}) - 0.014, NEWS); }
     }

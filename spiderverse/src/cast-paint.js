@@ -77,7 +77,7 @@ vec2 legAt(vec3 p) { return vec2(p.y, atan(abs(p.x) - ${glsl(j.footL[1])}, p.z))
 vec2 trunkAt(vec3 p) { return vec2(p.y, atan(p.x, p.z)); }
 // A shoe: one colour, a rubber sole, laces and two seams. p is measured from the ankle, x across the foot.
 void shoe(inout vec3 color, inout float id, vec3 p, vec3 body, vec3 lace, vec3 rubber) {
-  color = cloth(body, 0.2); gloss = 0.2;
+  color = cloth(body, 0.2); gloss = 0.2; made = MADE_LEATHER;
   float across = abs(p.x - max(p.z, 0.0) * 0.03);
   seam(color, abs(p.z - 0.128 + p.x * p.x * 12.0));
   seam(color, max(abs(p.z + 0.030 + max(p.y, 0.0) * 0.3), p.y - 0.030));
@@ -86,7 +86,7 @@ void shoe(inout vec3 color, inout float id, vec3 p, vec3 body, vec3 lace, vec3 r
     fill(color, max(tongue, p.z - 0.112), deeper(body));
     fill(color, max(abs(fract((p.y * 0.9 - p.z * 0.7) / 0.021) - 0.5) * 0.021 - 0.0042, max(across - 0.024, p.z - 0.106)), lace);
   }
-  if (p.y < -0.0765) { color = rubber; id += 0.03; gloss = 0.1; if (p.y < -0.0960) color = deeper(rubber); }
+  if (p.y < -0.0765) { color = rubber; id += 0.03; gloss = 0.1; made = MADE_RUBBER; if (p.y < -0.0960) color = deeper(rubber); }
 }
 `;
 
@@ -174,7 +174,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   vec3 shade = SKIN * vec3(0.66, 0.50, 0.60), light = SKIN + (vec3(1.0, 0.95, 0.84) - SKIN) * 0.38;
   vec3 f = faceAt(p);
   float m = abs(f.x), away = sign(f.x);
-  gloss = 0.10; helped = 0.85; head = 1.0;
+  gloss = 0.10; helped = 0.85; head = 1.0; made = MADE_SKIN;
   color = SKIN * mix(vec3(0.97, 0.93, 1.0), vec3(1.03), noise3(p * 16.0));
   if (m > 0.0765 && f.z < 0.02 && f.y > -0.045) { fill(color, abs(oval(f.zy, vec2(-0.012, 0.000), vec2(0.010, 0.019)) - 0.85) * 0.012 - 0.002, shade); return; }
   // The jaw throws one cut shadow down the neck.
@@ -267,7 +267,9 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   float sweep = clamp((b.x + 0.027) / 0.060, 0.0, 1.0);
   float hairs = (noise3(vec3(f.xy * vec2(240.0, 60.0) + vec2(f.y * 500.0 * away, 0.0), 4.0)) - 0.5) * 0.0022;
   float middle = b.x * (${glsl(brows.tilt)} + uBrows.y) - pow(b.x / 0.030, 2.0) * ${glsl(brows.arch)} + ${glsl(brows.arch * 0.5)};
-  fill(color, max(abs(b.y - middle) - ${glsl(brows.thick)} * (1.0 - sweep * sweep * 0.85) + hairs, max(b.x - 0.034, -0.028 - b.x + hairs)), BROW);
+  float brow = max(abs(b.y - middle) - ${glsl(brows.thick)} * (1.0 - sweep * sweep * 0.85) + hairs, max(b.x - 0.034, -0.028 - b.x + hairs));
+  fill(color, brow, BROW);
+  if (brow < 0.0) made = MADE_HAIR;
 }`;
 
 /** GLSL `float name(p)`: the distance to bars bent through points, the same ones `bend` takes. */
@@ -316,8 +318,8 @@ float skinAt(vec3 p) {
 void headPaint(inout vec3 color, inout float glow, inout float id, vec3 p, vec3 body, vec3 light) {
   vec4 strand;
   float lock = hairAt(p, strand);
-  if (lock < hairEdge(strand)) { id = 0.60; hairPaint(color, strand, body, light, light, 2.0); }
-  else if (skinAt(p) > 0.0) { id = 0.60; head = 1.0; gloss = 0.0; color = body * mix(0.86, 1.05, step(0.5, noise3(vec3(p.x * 90.0, p.y * 14.0, p.z * 40.0)))); }
+  if (lock < hairEdge(strand)) { id = 0.60; made = MADE_HAIR; hairPaint(color, strand, body, light, light, 2.0); }
+  else if (skinAt(p) > 0.0) { id = 0.60; head = 1.0; made = MADE_HAIR; gloss = 0.0; color = body * mix(0.86, 1.05, step(0.5, noise3(vec3(p.x * 90.0, p.y * 14.0, p.z * 40.0)))); }
   else { id = 0.40; face(color, glow, p); }
 }`,
   };
