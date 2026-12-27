@@ -34,14 +34,14 @@ export const MADE_LAYERS = {
   glassSheen: { group: 'material', about: 'Glass: slanted sheets of sky, stronger where it is seen from the side', params: { power: [0.42, 0, 1], size: [46, 8, 200], angle: [-0.9, -1.6, 1.6], amount: [0.42, 0, 1] }, tints: { sky: '#bcd6ea' },
     glsl: `${AIR} ${FACING} vec2 g = turn(q, angle); float sheet = noise(vec2(g.y / size, 4.0)) * 0.7 + noise(vec2(g.y / size * 3.1, 9.0)) * 0.3;
       color = mix(color, above, smoothstep(1.0 - amount - 0.02, 1.0 - amount + 0.02, sheet + (1.0 - facing) * 0.35) * power * step(m.light, 1.0));` },
-  skinGlow: { group: 'material', about: 'Skin: warm blood shows where light turns to shade, and shade never goes grey or black', params: { power: [0.55, 0, 1], at: [0.46, 0, 1], width: [0.24, 0.02, 0.6], lift: [0.46, 0, 1] }, tints: { warm: '#ff5a36' },
+  skinGlow: { group: 'material', about: 'Skin: warm blood shows where light turns to shade, and shade never goes grey or black', params: { power: [0.32, 0, 1], at: [0.46, 0, 1], width: [0.24, 0.02, 0.6], lift: [0.46, 0, 1] }, tints: { warm: '#e8683c' },
     glsl: `float turn_ = 1.0 - smoothstep(0.0, width, abs(m.light - at)); color = max(color, m.base * mix(vec3(1.0), warm * 1.3 + 0.35, 0.35) * lift);
       color = mix(color, color * (0.75 + warm * 0.75) + m.base * warm * 0.14, turn_ * power);` },
   clothWeave: { group: 'material', about: 'Cloth: a twill that shows in the half light, and a soft nap along the edges', params: { gap: [4.2, 2, 20], thread: [0.16, 0, 0.6], nap: [0.16, 0, 0.6], angle: [0.7, -1.6, 1.6] },
     glsl: `${ON_THING} ${FACING} vec2 t = turn(s, angle); float half_ = 1.0 - smoothstep(0.10, 0.38, abs(m.light - 0.48));
       float row = abs(fract(t.y / gap + 0.25 * step(0.5, fract(t.x / gap * 0.5))) - 0.5) * 2.0;
       color *= 1.0 - thread * smoothstep(0.35, 0.75, row) * half_ * (1.0 - 0.8 * m.small); color += m.base * nap * pow(1.0 - facing, 2.0) * smoothstep(0.2, 0.6, m.light);` },
-  hairStrands: { group: 'material', about: 'Hair: locks of slightly different colour, and a sheen broken into strands', params: { size: [3.4, 1, 20], vary: [0.32, 0, 1], sheen: [0.5, 0, 1], at: [0.46, -1, 1] }, tints: { light: '#9fb4d8' },
+  hairStrands: { group: 'material', about: 'Hair: locks of slightly different colour, and a sheen broken into strands', params: { size: [3.4, 1, 20], vary: [0.26, 0, 1], sheen: [0.28, 0, 1], at: [0.46, -1, 1] }, tints: { light: '#9fb4d8' },
     glsl: `${ON_THING} float strand = noise(vec2(s.x / size, s.y / (size * 16.0))), lock_ = noise(vec2(s.x / (size * 6.0), s.y / (size * 40.0)) + 7.0);
       color *= 1.0 + (floor(strand * 3.0 + lock_ * 2.0) / 4.0 - 0.5) * vary; float band = 1.0 - smoothstep(0.05, 0.26, abs(m.normal.y - at + (lock_ - 0.5) * 0.3));
       color = mix(color, light * (0.35 + m.base), step(0.52, strand) * band * sheen * smoothstep(0.25, 0.6, m.light));` },
