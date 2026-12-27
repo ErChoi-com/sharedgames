@@ -9,6 +9,7 @@
 //   when:    { option: [choices] }, the socket (or option, in optionWhen) only shows for these
 //   implicit: what an unlinked socket reads from the picture instead of a number (see IMPLICIT in compile.js)
 //   glsl:    text, or ({ options, used, stage, data }) => text. It reads inputs and sets outputs by their code names.
+import { MADE_PLACES, MATERIALS } from '../shaders/layers-made.js';
 import { LAYERS, PLACES } from '../shaders/layers.js';
 
 /** Vector units on the page: 1 is this many design units, so Blender's usual scales look right. A power of two loses no digits. */
@@ -86,6 +87,11 @@ const INPUT = define('Input', {
       Paint: ['paint', 'm.base'], Light: ['light_', 'min(m.light, 1.0)'], Tone: ['tone_', 'm.tone'], Line: ['line_', 'm.line'], 'Line Distance': ['line_distance', 'm.lineFar'], Far: ['far_', 'm.far'],
       Figure: ['figure', 'm.figure'], Lamp: ['lamp', 'step(1.9, m.light)'], Nook: ['nook', 'm.nook'], Edge: ['edge', 'm.edge'], Drawing: ['drawing', 'uStep'],
     }).map(([name, [code, value]]) => `${code} = ${used.has(name) ? value : name === 'Paint' ? 'vec3(0.0)' : '0.0'};`).join(' '),
+  },
+  madeOf: {
+    title: 'Made Of', about: 'White where a thing is made of this material: draw metal one way and cloth another', only: 'page',
+    outputs: [number('Factor')], options: { material: MATERIALS },
+    glsl: ({ options }) => `factor = ${MADE_PLACES[options.material]};`,
   },
   mood: {
     title: 'Mood Colors', about: 'The two colours chosen by feeling for this scene', only: 'page',

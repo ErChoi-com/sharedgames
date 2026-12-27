@@ -60,7 +60,7 @@ export const SCENES = {
   rooftop: {
     world: 'print', focus: [0.5, 1.4, 0], lean: 0.002,
     camera: { from: [-0.5, 0.42, 2.25], to: [0.85, 1.62, -0.4], fov: 62, roll: 8 },
-    script: { key: '#ffb08a', shade: '#4d4a78', rim: '#ff4f9a', rimSide: [0.8, 0.35], airLow: '#f59a7e', airHigh: '#5d5596', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
+    script: { key: '#ffb08a', shade: '#4d4a78', rim: '#ffb184', rimSide: [0.8, 0.35], airLow: '#f59a7e', airHigh: '#5d5596', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
       fill: { from: [-0.8, 0.2, 0.5], color: '#5f78bc' }, lamps: [{ at: [3.4, 0.6, -3.2], color: '#22d8e6', reach: 5, power: 0.9 }] },
     city: { seed: 5, near: 50, far: 380, width: 620, ground: -46, low: 18, high: 92, downtown: 40 },
     blocks: [

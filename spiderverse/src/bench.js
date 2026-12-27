@@ -36,7 +36,7 @@ const WALL_RAGGED = 0.5;
 function blockMaterial(surface, settings = {}) {
   const values = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, typeof value === 'string' ? color(value) : Array.isArray(value) ? vector(value) : value]));
   const material = surfaceMaterial(surface, values);
-  material.uniforms.uFlat.value = 1;
+  material.uniforms.uPlain.value = 1;
   // Walls are quieter than the road and the people in front of them.
   if (surface !== 'asphalt') material.uniforms.uRagged.value = WALL_RAGGED;
   return material;

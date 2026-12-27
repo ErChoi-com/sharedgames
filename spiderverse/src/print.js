@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { LOOKS } from './looks.js';
 import { commonShader, fallingShader } from './shaders/common.js';
 import { checkLook, compileLooks, layerSettings } from './shaders/layers.js';
+import { madeShader } from './shaders/layers-made.js';
 import { compilePageGraph } from './nodes/compile.js';
 
 const SHADOW_SIZE = 2048;
@@ -91,12 +92,13 @@ export function setLean(amount) {
  * `head` (0 or 1) marks faces and hair: they get a simpler drawing than cloth.
  * `helped` (0..1, usually 0) is a light that follows the camera into the shade, so that a face can always be read.
  * The uniform `uRagged` (0..1, usually 1) is how much the brush tears the light's edge; people want far less than walls.
- * `uFlat` 1 marks a plain wall or floor, which gets dots only where a shadow ends, however near it is.
+ * `uPlain` 1 marks a plain wall or floor, which gets dots only where a shadow ends, however near it is.
+ * `uMade` is what the thing is made of (madeOf in layers-made.js); a surface may set `made` for a part of it.
  * `uOwnShadow` (metres, usually 0) ignores whatever is nearer than this toward the sun, so that arms do not stripe a chest.
  * color: the flat ink. glow: 0 is lit by the scene, 1 is a light source. id: 0..1, a line is drawn where it changes.
  */
 export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
-  const uniforms = { uRagged: { value: 1 }, uOwnShadow: { value: 0 }, uFlat: { value: 0 }, ...ownUniforms };
+  const uniforms = { uRagged: { value: 1 }, uOwnShadow: { value: 0 }, uPlain: { value: 0 }, uMade: { value: 0 }, ...ownUniforms };
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
@@ -149,6 +151,8 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
       float gloss = 0.35;
       float helped = 0.0;
       float head = 0.0;
+      ${madeShader}
+      float made = MADE_PAINT;
       vec3 n;
       vec3 key = normalize(vec3(0.75, 0.55, 0.45));
       // A light over the camera's shoulder: relights the subject for every shot.
@@ -182,13 +186,14 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         vec3 color = vec3(1.0);
         float glow = 0.0;
         float id = 0.0;
+        made = uMade;
         surface(color, glow, id);
         if (uSunOn > 0.5) key = uSun;
         float light = dot(n, key) * 0.5 + 0.5;
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
         // Far walls are plain: a brush mark as tall as a house looks melted.
         float plain = smoothstep(45.0, 85.0, vDepth);
-        float edge = (daub(brushAt / brushSize) - 0.5) * (1.0 - plain) * (1.0 - 0.6 * uFlat);   // big flat planes keep a calm light
+        float edge = (daub(brushAt / brushSize) - 0.5) * (1.0 - plain) * (1.0 - 0.6 * uPlain);   // big flat planes keep a calm light
         light = clamp(light + edge * 0.42 * uRagged * uPaint - vCorner * 0.45, 0.0, 1.0);
         float sunEdge = 0.0;
         if (uSunOn > 0.5) {
@@ -214,7 +219,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         // Where this spot is on the object itself, so that pen strokes can stick to it. Repeats every 4 m to stay precise.
         vec3 side = abs(vRestNormal);
         vec2 place = side.y > max(side.x, side.z) ? vRest.xz : side.x > side.z ? vRest.zy : vRest.xy;
-        outPlace = vec4(mod(place, 4.0), head > 0.5 ? -1.0 : sunEdge + 2.0 * uFlat, fract(vAlong));   // -1 marks a head, 2 and up a flat wall
+        outPlace = vec4(mod(place, 4.0), head > 0.5 ? -1.0 - 4.0 * made : sunEdge + 2.0 * uPlain + 4.0 * made, fract(vAlong));   // read again by kindMark
         // Light of other colours: a second light, and every lamp near by. The paint edge breaks it up like the sun's.
         vec3 toEye = normalize(cameraPosition - vWorld);
         float ragged = edge * 0.35 * uPaint;
@@ -285,6 +290,7 @@ struct Mark {
   float far;      // 0 at the figure, 1 in the distance
   float figure;   // 1 on the figure
   float flat_;    // 1 on plain walls and floors
+  float made;     // number of the material, see layers-made.js; -1 where there is no thing
   float head;     // 1 on faces and hair, which are drawn more simply than cloth
   float small;    // 1 where the figure is small on the page: fewer marks, or it falls apart
   float sky;      // 1 where nothing stands
@@ -437,12 +443,15 @@ void lightMark(inout Mark m, vec2 px, float depth) {
   // Seen end on, strokes around a limb would spread too far apart to mean anything.
   if (m.slope * uMetre < depth * 0.22) m.slope = 0.0;
 }
-// What kind of thing is here. The scene packs it into one number: -1 a head, 0..1 the edge of a shadow, 2..3 the same on a flat wall.
+// What kind of thing is here. The scene packs it into one number: 4 for each material, and on top of that 0..1 the edge of a shadow,
+// 2..3 the same on a flat wall. Below zero it is a head: -1, and -4 for each material.
 void kindMark(inout Mark m, vec2 px, float depth, bool seen) {
   float packed_ = seen ? texture(tPlace, px / uSize).z : 0.0;
-  m.flat_ = step(1.5, packed_);
-  m.edge = max(packed_ - 2.0 * m.flat_, 0.0);
   m.head = step(packed_, -0.5);
+  float number = m.head > 0.5 ? floor((-packed_ - 1.0) / 4.0 + 0.5) : floor(packed_ / 4.0 + 0.02), rest = m.head > 0.5 ? 0.0 : packed_ - 4.0 * number;
+  m.made = seen ? number : -1.0;
+  m.flat_ = step(1.5, rest);
+  m.edge = clamp(rest - 2.0 * m.flat_, 0.0, 1.0);
   m.figure = float(isFigure(depth));
   m.small = m.figure * falling(220.0, 520.0, uMetre / max(depth, 0.01) / uPixel);
 }

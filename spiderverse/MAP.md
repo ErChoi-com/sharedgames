@@ -36,11 +36,19 @@ graph TD
   print --> layers[shaders/layers]
   print --> compile
   compile --> layers
+  layers --> made[shaders/layers-made.js]
+  print --> made
+  surfaces --> made
+  kit --> made
+  figure --> made
+  gallery --> made
+  editor --> made
 ```
 
 - `print.js`: the renderer. Knows nothing about any scene. Drawn effects are passed in.
 - `looks.js`: the 20 worlds, as stacks of layers with settings.
 - `shaders/layers*.js`: the layer library and its compiler. Must not import the nodes: the node library reads the layers.
+- `shaders/layers-made.js`: the 13 materials a thing can be made of, their numbers, and one drawing layer for each. Imports nothing.
 - `shaders/surfaces*.js`: what things are made of. `shaders/effects*.js`: drawn effects. `shaders/common.js`: shared GLSL.
 - `nodes/`: node library, compiler, editor page and examples.
 - `cast.js`: the six characters as shapes and paint, each with a stand of their own. `cast-shapes.js`: skeleton, lofted garments, hands, shoes, ribbons. `cast-paint.js`: cloth, faces and hair. `figure.js`: turns one into a posed body.

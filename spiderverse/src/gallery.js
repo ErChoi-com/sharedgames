@@ -1,5 +1,6 @@
 // The shader lab: one picture of a chosen subject, and controls for every part of the style.
 // All choices come from the tables of the other modules, so whatever is added there appears here.
+import { madeOf } from './shaders/layers-made.js';
 import * as THREE from 'three';
 import '@fontsource/bangers';
 import '@fontsource/comic-neue/700.css';
@@ -66,7 +67,7 @@ const inkMaterials = new Map();
 /** A kit ink as a printed material, lit from over the camera's shoulder. */
 function kitMaterial(ink) {
   if (!inkMaterials.has(ink)) {
-    const { color, glow = false } = INKS[ink];
+    const { color, glow = false, made = 'paint' } = INKS[ink];
     const names = Object.keys(INKS);
     inkMaterials.set(ink, inkMaterial(/* glsl */`
       void surface(inout vec3 color, inout float glow, inout float id) {
@@ -76,7 +77,7 @@ function kitMaterial(ink) {
         key = cameraKey();
         brushSize = uBrush;
       }`, {
-      uInk: { value: new THREE.Color(color) }, uGlow: { value: glow ? 1 : 0 },
+      uInk: { value: new THREE.Color(color) }, uMade: { value: madeOf(made) }, uGlow: { value: glow ? 1 : 0 },
       uOrder: { value: (names.indexOf(ink) + 1) / (names.length + 1) }, uBrush: brush,
     }));
   }

@@ -1,7 +1,7 @@
-// The kit's palette. `glow` inks are lights: the print gives them a halo of dots.
+// The kit's palette. `made` names the material (shaders/layers-made.js); without it an ink is paint. `glow` inks are lights: the print gives them a halo of dots.
 export const INKS = {
-  black: { color: 0x120a26 },
-  paper: { color: 0xfaf0db },
+  black: { color: 0x120a26, made: 'rubber' },
+  paper: { color: 0xfaf0db, made: 'paper' },
   yellow: { color: 0xffb30a },
   pink: { color: 0xff1a6b },
   teal: { color: 0x05a8ad },
@@ -9,14 +9,14 @@ export const INKS = {
   violet: { color: 0x5c29a8 },
   plum: { color: 0x521269 },
   rust: { color: 0xc4482a },
-  wood: { color: 0x9c5a3c },
-  steel: { color: 0x7f86b8 },
-  glass: { color: 0x1b2a6b },
+  wood: { color: 0x9c5a3c, made: 'wood' },
+  steel: { color: 0x7f86b8, made: 'metal' },
+  glass: { color: 0x1b2a6b, made: 'glass' },
   orange: { color: 0xff6a1f },
   green: { color: 0x14804f },
-  brick: { color: 0x8a2a45 },
-  brass: { color: 0xd08a2c },
-  parchment: { color: 0xe6c78f },
+  brick: { color: 0x8a2a45, made: 'stone' },
+  brass: { color: 0xd08a2c, made: 'metal' },
+  parchment: { color: 0xe6c78f, made: 'paper' },
   // Pale washes, for the watercolour world.
   blush: { color: 0xffa3b5 },
   mint: { color: 0x93dcc0 },

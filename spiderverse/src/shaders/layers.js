@@ -9,14 +9,16 @@ import { COLOUR_LAYERS, WARP_LAYERS } from './layers-colour.js';
 import { MARK_LAYERS } from './layers-marks.js';
 import { LINE_LAYERS, PAGE_LAYERS } from './layers-line.js';
 import { BORROWED_LAYERS } from './layers-borrowed.js';
+import { MADE_LAYERS, MADE_PLACES } from './layers-made.js';
 
-export const LAYERS = { ...WARP_LAYERS, ...COLOUR_LAYERS, ...MARK_LAYERS, ...LINE_LAYERS, ...PAGE_LAYERS, ...BORROWED_LAYERS };
+export const LAYERS = { ...WARP_LAYERS, ...COLOUR_LAYERS, ...MARK_LAYERS, ...LINE_LAYERS, ...PAGE_LAYERS, ...BORROWED_LAYERS, ...MADE_LAYERS };
 
 /** Where a layer applies. */
 export const PLACES = {
   all: '1.0', figure: 'm.figure', world: '(1.0 - m.figure)', light: 'step(0.5, m.light)', shade: 'step(m.light, 0.5)',
   solid: '(1.0 - m.sky)', scenery: '((1.0 - m.figure) * (1.0 - m.sky))', sky: 'm.sky',
   far: 'step(0.5, m.far)', near: 'step(m.far, 0.5)', lamps: 'step(1.9, m.light)', things: 'step(m.light, 1.01)',
+  ...MADE_PLACES,   // only on metal, only on skin ...
 };
 const ROWS = 4;        // rows of settings per layer: params 1-4, params 5-8, first tint + strength, second tint
 const PARTS = 'xyzw';
@@ -76,7 +78,8 @@ export function compileLooks(looks, compileGraph) {
     for (const { layer, where } of looks[name].layers) {
       const settings = `settings(${column++})`;
       if (LAYERS[layer].group === 'warp') warps.push(`p = mix(p, layer_${layer}(p, ${settings}), ${settings}[2].a);`);
-      else draws.push(`s = ${settings}; color = mix(color, layer_${layer}(color, m, s), s[2].a * ${PLACES[where]});`);
+      // One material covers little of the page: skip its work everywhere else.
+      else draws.push(`${where in MADE_PLACES ? `if (${PLACES[where]} > 0.5) ` : ''}{ s = ${settings}; color = mix(color, layer_${layer}(color, m, s), s[2].a * ${PLACES[where]}); }`);
     }
     return { number, warps: warps.join('\n '), draws: draws.join('\n ') };
   });

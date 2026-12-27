@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { inkMaterial } from '../print.js';
 import { commonShader } from './common.js';
+import { madeOf } from './layers-made.js';
 import { SHARED_UNIFORMS, baseShader } from './surfaces-base.js';
 import { BUILDING_SURFACES } from './surfaces-building.js';
 import { NATURE_SURFACES } from './surfaces-nature.js';
@@ -11,6 +12,13 @@ import { LIGHT_SURFACES } from './surfaces-light.js';
 
 /** name: { about, uniforms: { name: default number, Color or Vector3 }, glsl: the `surface` function and its helpers } */
 export const SURFACES = { ...BUILDING_SURFACES, ...NATURE_SURFACES, ...WORN_SURFACES, ...LIGHT_SURFACES };
+
+// What each surface is made of, for the page's material layers. The others are paint.
+const MADE = {
+  cityWall: 'stone', brick: 'stone', concrete: 'stone', asphalt: 'stone', stone: 'stone', roofTiles: 'stone', marble: 'stone',
+  corrugated: 'metal', riveted: 'metal', chrome: 'metal', planks: 'wood', bark: 'wood', foliage: 'leaf', grass: 'leaf', wetStreet: 'wet', water: 'wet',
+  wool: 'cloth', denim: 'cloth', nylon: 'cloth', leather: 'leather', skin: 'skin', hair: 'hair', parchment: 'paper', posters: 'paper',
+};
 
 const time = { value: 0 };
 
@@ -47,5 +55,5 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   unfinished(color, glow, id);
   finish(color, glow, id);
 }` : entry.glsl;
-  return inkMaterial(`${LIBRARY}${paint}`, { ...uniforms, uTime: time }, side);
+  return inkMaterial(`${LIBRARY}${paint}`, { uMade: { value: madeOf(MADE[name] ?? 'paint') }, ...uniforms, uTime: time }, side);
 }

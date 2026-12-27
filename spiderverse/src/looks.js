@@ -16,6 +16,11 @@ const STACKS = {
     use('form', { turn_: 0.48, soft: 0.34, rough: 0.05, burn: 0.28, deep: 0.45, top: 0.12, own: 0.94 }, { shade: '#6b6d80' }, { where: 'figure' }),
     use('addLight'),
     use('contact'),
+    // Every material is drawn its own way.
+    use('enamel', {}, {}, { where: 'paint' }), use('chromeBands', {}, {}, { where: 'metal' }), use('glassSheen', {}, {}, { where: 'glass' }),
+    use('skinGlow', {}, {}, { where: 'skin' }), use('hairStrands', {}, {}, { where: 'hair' }), use('clothWeave', {}, {}, { where: 'cloth' }),
+    use('stoneTooth', {}, {}, { where: 'stone' }), use('woodGrain', {}, {}, { where: 'wood' }), use('leatherCrease', {}, {}, { where: 'leather' }),
+    use('rubberDust', {}, {}, { where: 'rubber' }), use('leafLight', {}, {}, { where: 'leaf' }), use('paperTooth', {}, {}, { where: 'paper' }), use('wetStreaks', {}, {}, { where: 'wet' }),
     use('daubs', { size: 34, vary: 0.07, hueVary: 0.015 }, {}, { where: 'scenery' }),
     // Print marks are fine: seen second, after the light and the form.
     use('turnDots', { size: 3.2, most: 0.34, width: 0.16 }, {}, { where: 'near' }),

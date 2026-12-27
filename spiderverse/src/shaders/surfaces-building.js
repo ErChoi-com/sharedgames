@@ -56,6 +56,7 @@ void facade(Face f, inout vec3 color, inout float glow, inout float id) {
     // The bricks end here: no relief and no lines of theirs on the frame or the glass.
     n = normalize(mix(n, f.flat_, shown));
     id = mix(id, uId, step(0.5, shown));
+    made = shown > 0.5 ? hole < 0.0 ? MADE_GLASS : MADE_PAINT : made;
     if (hole < 0.0) {
       seen = room(w / half_ * 0.5 + 0.5, vec3(half_ * 2.0, 2.4), sightInto(f), seed * 91.0, lit ? lamp : uPane * 1.2, shine);
       if (!lit) {
@@ -105,6 +106,7 @@ ${SURFACE} {
   vec3 pane = lit ? uLamp : uPane * (0.75 + 0.7 * hash(cell + 21.0));
   if (at.y < 0.10) color = mix(color, pale, 0.5 * shows(f, 0.5));
   if (max(off.x, off.y) < 0.0) {
+    if (small > 0.5) made = MADE_GLASS;
     color = at.y > 0.52 + half_.y - 0.10 ? pane * 0.45 : pane;
     if (!lit && fract(seed * 17.0) < 0.3 && at.y > 0.55) color = mix(color, pale, 0.6);   // a blind half down
   } else if (off.x < 0.03 && at.y < 0.23 && at.y > 0.17) color = pale;
