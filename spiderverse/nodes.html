@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node lab: comic shaders as graphs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/nodes/editor.css">
+</head>
+<body>
+<header id="bar">
+  <h1>Node lab</h1>
+  <select id="start" aria-label="Start from"></select>
+  <button type="button" id="add">Add</button>
+  <button type="button" id="undo">Undo</button>
+  <button type="button" id="redo">Redo</button>
+  <button type="button" id="frame-all">Show all</button>
+  <button type="button" id="open-json">JSON</button>
+  <button type="button" id="open-help">Keys</button>
+</header>
+<main>
+  <section id="graph" aria-label="Graph">
+    <nav id="path" aria-label="Open group"></nav>
+    <div id="board" tabindex="0" role="application" aria-label="Node board. Arrow keys choose a node, Enter goes into it, Shift A adds one."></div>
+    <p id="message" role="status"></p>
+  </section>
+  <aside>
+    <section id="picture" aria-label="Preview">
+      <canvas id="view" tabindex="0" role="img" aria-label="Preview. Arrow keys turn it."></canvas>
+      <p id="picture-message" role="alert" hidden></p>
+      <div id="picture-controls">
+        <select id="subject" aria-label="Subject"></select>
+        <button type="button" id="backdrop" aria-pressed="false">City</button>
+        <button type="button" id="play" aria-pressed="false">Play</button>
+      </div>
+    </section>
+    <section id="details" aria-label="Chosen node"></section>
+    <section id="whole" aria-label="Whole page"></section>
+  </aside>
+</main>
+<dialog id="json">
+  <h2>Graph as JSON</h2>
+  <p>A page graph is a whole look: put it in <code>looks.js</code> as it is. Paste another one here to open it.</p>
+  <textarea id="json-text" spellcheck="false" aria-label="Graph as JSON"></textarea>
+  <p id="json-message" role="status"></p>
+  <div class="buttons"><button type="button" id="json-copy">Copy</button><button type="button" id="json-use">Open this</button><button type="button" id="json-close">Close</button></div>
+</dialog>
+<dialog id="help">
+  <h2>Keys</h2>
+  <dl id="keys"></dl>
+  <div class="buttons"><button type="button" id="help-close">Close</button></div>
+</dialog>
+<script type="module" src="/src/nodes/editor.js"></script>
+</body>
+</html>

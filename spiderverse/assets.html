@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shader lab: a printed-comic renderer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/gallery.css">
+</head>
+<body>
+<header>
+  <h1>Shader lab</h1>
+  <p>Pick a subject, give it and the world behind it a style, then take the style apart layer by layer.</p>
+</header>
+<main>
+  <section id="stage" aria-label="Picture">
+    <div id="view">
+      <canvas id="picture" tabindex="0" role="img"></canvas>
+      <p id="no-webgl" hidden>This browser could not start WebGL 2, so there is no picture. The downloads still work.</p>
+    </div>
+    <h2 id="subject-name"></h2>
+    <div id="stage-foot">
+      <p id="subject-note"></p>
+      <select id="pose" aria-label="Pose" hidden></select>
+      <button id="backdrop" type="button"></button>
+      <button id="motion" type="button"></button>
+      <a id="subject-file" class="file"></a>
+    </div>
+  </section>
+  <div id="controls">
+    <div id="tabs" role="tablist" aria-label="Controls">
+      <button type="button" role="tab" id="tab-subject" aria-controls="panel-subject">Subject</button>
+      <button type="button" role="tab" id="tab-style" aria-controls="panel-style">Style</button>
+      <button type="button" role="tab" id="tab-effects" aria-controls="panel-effects">Effects</button>
+    </div>
+    <section id="panel-subject" role="tabpanel" aria-labelledby="tab-subject">
+      <div id="surface" hidden></div>
+    </section>
+    <section id="panel-style" role="tabpanel" aria-labelledby="tab-style" hidden>
+      <fieldset class="choice"><legend>Change the style of</legend>
+        <button type="button" data-target="figure">The figure</button>
+        <button type="button" data-target="world">The world</button>
+      </fieldset>
+      <h3>Start from</h3>
+      <div id="looks" class="choice"></div>
+      <h3>Layers</h3>
+      <p>Printed in this order; each one goes over those above it in the list.</p>
+      <ol id="layers"></ol>
+      <form id="add-layer">
+        <label>New layer <select id="new-layer"></select></label>
+        <button type="submit">Add</button>
+        <p id="new-layer-about"></p>
+      </form>
+      <h3>Whole style</h3>
+      <div id="whole"></div>
+      <button type="button" id="reset"></button>
+      <h3>Figure and world alike</h3>
+      <div id="shared"></div>
+      <details>
+        <summary>Style as JSON</summary>
+        <textarea id="json" rows="12" spellcheck="false" aria-label="Style as JSON"></textarea>
+        <button type="button" id="copy">Copy</button>
+        <button type="button" id="apply">Use this JSON</button>
+        <p id="json-message" role="status"></p>
+      </details>
+    </section>
+    <section id="panel-effects" role="tabpanel" aria-labelledby="tab-effects" hidden>
+      <h3>Drawn at the subject</h3>
+      <div id="drawn" class="choice"></div>
+      <label id="repeat-row"><input type="checkbox" id="repeat"> Keep repeating</label>
+      <h3>Over the whole page</h3>
+      <div id="page-effects"></div>
+      <button type="button" id="calm-page">All page effects off</button>
+    </section>
+  </div>
+</main>
+<script type="module" src="/src/gallery.js"></script>
+</body>
+</html>

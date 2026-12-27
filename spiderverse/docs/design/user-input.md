@@ -1,0 +1,29 @@
+# What the user said
+
+- 2026-12-27, done, waiting for the user to look: "Make a new folder. Go ahead and clone spider verse exact artstyle, copy my coding harness repo and use it for agents"
+- 2026-12-27, open: "Use swarm researcher for understanding how spidervwrse's artstyle works"
+- 2026-12-27, open: "Also research crew interviews and methodologies on YouTube and shit"
+- 2026-12-27, open: "Also researchers checking how people replicated it on YouTube, keep using that base shader system that was used for arcane, or make a new one using that shader system as the base" (no Arcane shader found in the user's searchable repos; read as: an Arcane-style hand-painted base, with the comic print on top)
+- 2026-12-27, done, waiting for the user to look: "Can u get transcripts tbh" (YouTube asks this machine to sign in)
+- 2026-12-27, done, waiting for the user to look: "Use alternative sources to get transcripts, build me out some spidervwrse assets"
+- 2026-12-27, open: "Ensure you capture a massive array and do pretty much everything spodervrse did in art, not just the most common things"
+- 2026-12-27, done, waiting for the user to look: "Spawn as many subsessions as you need"
+- 2026-12-27, done, waiting for the user to look: "Eh do away with the effects sheets, just have the shaders be incredibly and enormous complex, don't just do shade hatching and dots, EVERYTHING"
+- 2026-12-27, open: "Massively complex and versatile shader system"
+- 2026-12-27, open: "Keep verifying back and forth with research and sample scenes of spidervwrse's"
+- 2026-12-27, open: "Remember that first and foremost spiderverse is a comic book inspired"
+- 2026-12-27, done, waiting for the user to look: "Make use of and reference other online shaders out there"
+- 2026-12-27, done, waiting for the user to look: "Steal and replicate blender's nodal system as well"
+- 2026-12-27, done, waiting for the user to look: "Just go ahead and also steal or download all other free 3d software into this workspace and use their workflow, add them as dependencies"
+- 2026-12-27, done, waiting for the user to look: "Forget the big demo piece, just render individual scenes and assets to benchmark. Don't use arbitrary numbers to judge, holistically view the work"
+- 2026-12-27, open: "Against the eye AND downloaded scenes from the movies"
+- 2026-12-27, open: "Focus on fleshing out the core shader system of assets and also effects, just do that for now"
+- 2026-12-27, open: "Strengthen the FUCK outta the base system"
+- 2026-12-27, done, waiting for the user to look: "Have another agent making note of and checking core artistic sensibilities of the overall style"
+- 2026-12-27, open: "Ensure that it works as in that the rendering and technical system is insanely impressive. Focus on main world artstyle for now"
+- 2026-12-27, done, waiting for the user to look: "Feel free to add in your own custom nodes. /loop go insane"
+- 2026-12-27, open (street, buildings and gear done; people in work): "Can you create some better models"
+- 2026-12-27, open: "did you even … check the visual style" (about the models: compare every model with the film stills, not with each other)
+- 2026-12-27, done: "Yeah, fix the shaders dawg"
+- 2026-12-27, in progress: "Wide ranger of shaders through 1 core shader system" (read as: a wider range of shaders, all through one core)
+- 2026-12-27, done for the five people, open for weak props: "How about you create some actual decent looking models"

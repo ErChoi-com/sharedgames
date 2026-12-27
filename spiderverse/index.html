@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freefall: a printed-comic renderer</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas aria-label="A masked courier in a yellow hooded jacket falls through a neon city, drawn like a printed comic"></canvas>
+<div id="word" aria-hidden="true"></div>
+<p id="caption" aria-hidden="true"></p>
+<nav aria-label="Parts of the art style">
+  <label>World <select id="world"><option value="">Tour all worlds</option></select></label>
+  <button data-toggle="play" aria-pressed="true">Play</button>
+  <button data-toggle="paint" aria-pressed="true">Painted base</button>
+  <button data-toggle="lines" aria-pressed="true">Ink lines</button>
+  <button data-toggle="dots" aria-pressed="true">Dots</button>
+  <button data-toggle="hatching" aria-pressed="true">Hatching</button>
+  <button data-toggle="misprint" aria-pressed="true">Misprint</button>
+  <button data-toggle="twos" aria-pressed="true">On twos</button>
+  <button data-toggle="panels" aria-pressed="true">Panels and words</button>
+</nav>
+<p id="no-webgl">This page needs WebGL 2, and this browser could not start it.</p>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
