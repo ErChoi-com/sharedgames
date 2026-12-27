@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { CAST } from '../src/cast.js';
+import { fold } from '../src/cast-shapes.js';
 import { EXPRESSIONS, Figure, POSES } from '../src/figure.js';
 
 const JOINTS = Object.keys(CAST.courier.joints);
@@ -84,6 +85,47 @@ test('five people stand in their own way, with both soles flat on one ground', (
     return figure.turnOf('head', new THREE.Quaternion()).toArray().map(value => value.toFixed(2)).join();
   });
   assert.equal(new Set(stands).size, 5);
+});
+
+// Hands that hold something need nothing else to do.
+const HOLDS = { mechanic: 'handR', lamplighter: 'handL', billposter: 'handR' };
+
+test('at ease every hand touches the body or holds a thing', () => {
+  for (const [key, character] of PEOPLE) {
+    const figure = new Figure(character), { mesh } = figure.body, { position, skinIndex } = mesh.geometry.attributes;
+    figure.pose(POSES.stand, POSES.stand, 1, 0.4);
+    figure.group.updateMatrixWorld(true);
+    const body = character.parts.filter(([joint]) => /^(hips|spine|chest|leg)/.test(joint))
+      .map(([joint, shape]) => [figure.joints[joint].matrixWorld.clone().invert(), character.joints[joint].slice(1), shape]);
+    for (const hand of ['handL', 'handR'].filter(name => name !== HOLDS[key])) {
+      const wrist = JOINTS.indexOf(hand), rest = new THREE.Vector3(...character.joints[hand].slice(1)), point = new THREE.Vector3(), local = new THREE.Vector3();
+      let gap = Infinity;
+      for (let i = 0; i < position.count; i += 3) {
+        if (skinIndex.getX(i) !== wrist) continue;
+        point.fromBufferAttribute(position, i).sub(rest).applyMatrix4(figure.joints[hand].matrixWorld);
+        for (const [inverse, [x, y, z], shape] of body) {
+          local.copy(point).applyMatrix4(inverse);
+          gap = Math.min(gap, shape(local.x + x, local.y + y, local.z + z));
+        }
+      }
+      assert.ok(gap < 0.008, `${key}: ${hand} hovers ${gap.toFixed(3)} m away`);
+    }
+  }
+});
+
+test('people stay light enough: at most 72 thousand triangles', () => {
+  for (const [key, character] of PEOPLE) {
+    const triangles = new Figure(character).body.mesh.geometry.index.count / 3;
+    assert.ok(triangles <= 72000, `${key}: ${triangles}`);
+  }
+});
+
+test('a fold rises only where the cloth is squeezed', () => {
+  const crease = fold(0.2, 0, 0.02, { width: 0.03, reach: 1.5, slant: 0 });
+  assert.ok(Math.abs(crease(0.2, 0) - 0.02) < 0.002);
+  assert.equal(crease(0.2, 2), 0);
+  assert.equal(crease(0.5, 0), 0);
+  assert.ok(Math.abs(crease(0.2, 2 * Math.PI) - crease(0.2, 0)) < 1e-9, 'it closes around a limb');
 });
 
 test('a pose with bent legs is left as it is', () => {

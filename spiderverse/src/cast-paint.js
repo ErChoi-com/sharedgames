@@ -24,10 +24,6 @@ void seam(inout vec3 color, float d) {
   fill(color, abs(d - 0.0042) - 0.0014, mix(own, paler(own), 0.6));
   fill(color, abs(d) - 0.0024, deeper(own));
 }
-// Thread: short stitches along a seam. at runs along it, in metres.
-void stitches(inout vec3 color, float d, float at, vec3 thread) {
-  fill(color, max(abs(d) - 0.0016, (abs(fract(at / 0.014) - 0.5) - 0.30) * 0.014), thread);
-}
 // Cloth is never one colour: large soft changes of hue, and a paler bloom where it is worn.
 vec3 cloth(vec3 color, float wear) {
   float big = noise3(vRest * 7.0 + 3.0), small = noise3(vRest * 21.0);
@@ -42,13 +38,6 @@ void bump(float height) {
   vec3 slope = sign(area) * (dFdx(height) * a + dFdy(height) * b);
   slope *= min(1.0, abs(area) * 0.9 / max(length(slope), 1e-12));
   n = normalize(abs(area) * n - slope);
-}
-// Folds that run around a limb. limb is (metres along, angle around); amount 0..1 is how bunched the cloth is here.
-void folds(inout vec3 color, vec2 limb, float amount, float seed) {
-  float lean = limb.x + sin(limb.y + seed) * 0.018;
-  float h = noise3(vec3(lean * 34.0, cos(limb.y) * 0.9 + seed, sin(limb.y) * 0.9));
-  bump(smoothstep(0.25, 0.75, h) * 0.020 * amount);
-  color = mix(color, deeper(color), falling(0.30, 0.36, h) * 0.55 * amount);
 }
 // A drawn fold: one tapering stroke in the shade colour from a to b, given in the limb's own (along, angle) or any flat space.
 void foldStroke(inout vec3 color, vec2 p, vec2 a, vec2 b, float thick) {
@@ -109,23 +98,26 @@ void shoe(inout vec3 color, inout float id, vec3 p, vec3 body, vec3 lace, vec3 r
 const FACE = {
   at: [0, 0.712, 0.026], size: 1.0,
   jaw: 1, chin: 1, cheeks: 1, brow: 1,                 // strength of the big planes
+  tall: 1, gaunt: 0.5, planes: 1,                      // length of the face, how hollow the cheeks are, how hard the painted planes
   nose: { long: 1, wide: 1, out: 0 },
   skin: [0.78, 0.48, 0.33], blush: [0.95, 0.30, 0.26], freckles: 0,
-  eye: { x: 0.0330, y: 0.002, half: 0.0238, open: 0.44, low: 0.44, slant: 0.10, iris: [0.10, 0.62, 0.62], size: 0.60, gaze: [0.08, 0.08], lash: 1, shadow: null },
+  eye: { x: 0.0330, y: 0.002, half: 0.0238, open: 0.44, low: 0.44, slant: 0.10, iris: [0.10, 0.62, 0.62], size: 0.60, gaze: [0.08, 0.08], lash: 1, squint: 0, shadow: null },
   brows: { color: [0.10, 0.06, 0.16], y: 0.043, thick: 0.0062, tilt: 0.10, arch: 0.007, lift: 0 },   // lift raises one brow
-  mouth: { y: -0.0665, half: 0.027, curve: 6, tilt: 0.05, open: 0, lip: [0.66, 0.26, 0.26], full: 1 },
+  mouth: { y: -0.0665, half: 0.027, curve: 6, tilt: 0.05, open: 0, smirk: 0, lip: [0.66, 0.26, 0.26], full: 1 },
 };
 const design = changes => Object.fromEntries(Object.entries(FACE).map(([key, usual]) => [key,
   usual.constructor === Object ? { ...usual, ...changes[key] } : changes[key] ?? usual]));
 
-function sculptFace({ at, size, jaw, chin, cheeks, brow, nose, eye, mouth }) {
+function sculptFace({ at, size, tall, gaunt, jaw, chin, cheeks, brow, nose, eye, mouth }) {
   const skull = ellipsoid(0, 0.034, -0.016, 0.079, 0.098, 0.100);
   // The mask of the face is a block with cut corners: a flat front, a side plane from temple to jaw, an underside.
   const mask = loft([
     [-0.117, 0.020 * chin, 0.020, 0.060], [-0.100, 0.034 * chin, 0.040, 0.044], [-0.072, 0.054 * jaw, 0.066, 0.022], [-0.030, 0.068 * cheeks, 0.082, 0.010],
     [0.010, 0.072, 0.084, 0.008], [0.050, 0.074, 0.084, 0.004], [0.085, 0.062, 0.070, 0.000],
-  ], { square: 0.42, edge: 0.014 });
-  const cheek = ellipsoid(0.050 * cheeks, -0.018, 0.064, 0.019, 0.013, 0.020);
+  ], { square: 0.60, edge: 0.012 });
+  const cheek = ellipsoid(0.053 * cheeks, -0.015, 0.060, 0.020, 0.0125, 0.024);
+  // The edge of the jaw, from below the ear to the chin, and the hollow it leaves under the cheekbone.
+  const jawline = capsule(0.066 * jaw, -0.060, 0.004, 0.024 * chin, -0.103, 0.066, 0.0105, 0.0125), hollowed = ellipsoid(0.072 * cheeks, -0.052, 0.060, 0.015, 0.021, 0.034);
   const ridge = capsule(0.010, 0.027, 0.087, 0.060, 0.031, 0.064, 0.0095 * brow, 0.0080 * brow);
   const socket = ellipsoid(eye.x, eye.y - 0.001, 0.106, eye.half * 1.25, 0.017, 0.020), ball = ellipsoid(eye.x, eye.y - 0.001, 0.0655, eye.half * 1.10, 0.0205, 0.0205);
   const bottom = -0.034 * nose.long, front = 0.112 + nose.out;
@@ -138,10 +130,12 @@ function sculptFace({ at, size, jaw, chin, cheeks, brow, nose, eye, mouth }) {
   const gap = ellipsoid(0, mouth.y - mouth.open * 0.004, 0.102, mouth.half * 0.9, 0.0012 + mouth.open * 0.008, 0.012);
   const reach = 0.02;
   return (wx, wy, wz) => {
-    const x = Math.abs(wx - at[0]) / size, y = (wy - at[1]) / size, z = (wz - at[2]) / size;
-    let d = melt(skull(x, y, z), mask(x, y, z), 0.022);
+    const x = Math.abs(wx - at[0]) / size, y = (wy - at[1]) / size / tall, z = (wz - at[2]) / size;
+    let d = melt(skull(x, y, z), mask(x, y, z), 0.016);
     if (d > 0.09) return (d - reach) * size;            // far off the rest cannot matter
-    d = melt(d, cheek(x, y, z), 0.024);
+    if (gaunt) d = carve(d, hollowed(x, y, z) + 0.008 * (1 - gaunt), 0.018);
+    d = melt(d, cheek(x, y, z), 0.014);
+    d = melt(d, jawline(x, y, z), 0.013);
     d = melt(d, muzzle(x, y, z), 0.020);
     d = melt(d, ridge(x, y, z), 0.014);
     d = carve(d, socket(x, y, z), 0.010);
@@ -153,17 +147,18 @@ function sculptFace({ at, size, jaw, chin, cheeks, brow, nose, eye, mouth }) {
     return carve(d, gap(x, y, z), 0.004) * size;
   };
 }
-const ears = ({ at: [x, y, z], size }) => [1, -1].map(s =>
-  ['head', ellipsoid(x + s * 0.082 * size, y - 0.004 * size, z - 0.016 * size, 0.0125 * size, 0.032 * size, 0.020 * size), 0.006]);
-const neckBar = ({ at: [x, y, z], size }, low, radius) => [[x, low, z - 0.030, radius * 1.12], [x, y - 0.075 * size, z - 0.012, radius]];
+const ears = ({ at: [x, y, z], size, tall }) => [1, -1].map(s =>
+  ['head', ellipsoid(x + s * 0.082 * size, y - 0.004 * size, z - 0.016 * size, 0.0130 * size, 0.034 * size * tall, 0.021 * size), 0.006]);
+// It leans forward, and widens where it meets the shoulders.
+const neckBar = ({ at: [x, y, z], size, tall }, low, radius) => [[x, low, z - 0.060, radius * 1.32], [x, low + 0.045, z - 0.046, radius * 1.10], [x, y - 0.062 * size * tall, z - 0.022, radius]];
 const neck = (looks, low, radius = 0.046) => ['head', bend(neckBar(looks, low, radius)), 0.018];
 /** GLSL `neckAt(p)`: the distance to the same neck, to tell skin from the collar around it. */
 const neckPaint = (looks, low, radius) => barPaint('neckAt', [neckBar(looks, low, radius)]);
 
 /** GLSL `face(color, glow, p)`: paints the design on the sculpture. p is the rest position. Figure.express sets the uniforms. */
-const paintFace = ({ at, size, skin, blush, freckles, eye, brows, mouth, nose }) => /* glsl */`
+const paintFace = ({ at, size, tall, planes, skin, blush, freckles, eye, brows, mouth, nose }) => /* glsl */`
 // Set by Figure.express: uEyes (open, lower lid raised, where it looks), uBrows (raised, outer end up), uMouth (open, smile, width).
-vec3 faceAt(vec3 p) { return (p - ${glslVector(at)}) / ${glsl(size)}; }
+vec3 faceAt(vec3 p) { return (p - ${glslVector(at)}) / ${glslVector([size, size * tall, size])}; }
 // Below 1 on the front of the face, for telling it from whatever frames it.
 float faceEdge(vec3 p) { vec3 f = faceAt(p); return length(vec2(f.x / mix(0.060, 0.094, smoothstep(-0.12, 0.0, f.y)), (f.y - 0.005) / 0.128)); }
 // A pen stroke from a to b, thickest in the middle.
@@ -186,9 +181,9 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   if (f.y < -0.050) fill(color, f.y + 0.104 - (0.060 - f.z) * 0.42, mix(SKIN, shade, 0.60));
   if (f.z < 0.0 || f.y < -0.125) return;
   // The big planes, cut with a knife: temple, below the cheekbone, below the jaw.
-  fill(color, max(0.066 - m - (f.y - 0.02) * 0.12, 0.010 - f.y), mix(SKIN, shade, 0.45));
+  fill(color, max(0.066 - m - (f.y - 0.02) * 0.12, 0.010 - f.y), mix(SKIN, shade, ${glsl(0.55 * planes)}));
   float hollow_ = dot(vec2(m, f.y) - vec2(0.066, -0.026), normalize(vec2(-0.62, 0.55)));
-  fill(color, max(max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42)))), -0.200 - f.y), mix(SKIN, shade, 0.24));
+  fill(color, max(max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42)))), -0.200 - f.y), mix(SKIN, shade, ${glsl(0.40 * planes)}));
   // Warm cheeks and nose, laid on as printed dots.
   vec2 cell = mat2(0.8, 0.6, -0.6, 0.8) * f.xy / 0.0026;
   float warm = max(1.0 - oval(vec2(m, f.y), vec2(0.049, -0.026), vec2(0.026, 0.017)), 0.8 - oval(f.xy, vec2(0.0, -0.026), vec2(0.022, 0.012)));
@@ -215,7 +210,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
 
   // Mouth
   float half_ = ${glsl(mouth.half)} * uMouth.z, curve = ${glsl(mouth.curve)} + uMouth.y, wide = ${glsl(mouth.open)} + uMouth.x;
-  float w = f.x / half_, arc = ${glsl(mouth.y)} + f.x * f.x * curve + f.x * ${glsl(mouth.tilt)};
+  float w = f.x / half_, arc = ${glsl(mouth.y)} + f.x * f.x * curve * (1.0 + sign(f.x) * ${glsl(mouth.smirk)}) + f.x * ${glsl(mouth.tilt)};
   float full = 1.0 - w * w, open = 0.017 * wide * max(full, 0.0);
   float bow = 0.0082 * ${glsl(mouth.full)} * pow(max(full, 0.0), 0.7) - 0.0030 * exp(-w * w * 40.0);
   fill(color, oval(f.xy, vec2(0.0, ${glsl(mouth.y - 0.0205)} - wide * 0.014), vec2(0.016, 0.0040)) - 1.0, mix(SKIN, shade, 0.6));
@@ -232,16 +227,16 @@ void face(inout vec3 color, inout float glow, vec3 p) {
     float pen = 0.0013 * (0.6 + 0.8 * abs(w)) * falling(0.95, 1.22, abs(w));
     fill(color, abs(f.y - arc) - pen, INK);
   }
-  fill(color, max(abs(length(vec2(m - half_, f.y - ${glsl(mouth.y)} - half_ * half_ * curve)) - 0.0072) - 0.0009, half_ + 0.0045 - m), shade);
+  fill(color, max(abs(length(vec2(m - half_, f.y - ${glsl(mouth.y)} - half_ * half_ * curve * (1.0 + away * ${glsl(mouth.smirk)}))) - 0.0072) - 0.0009, half_ + 0.0045 - m), shade);
 
   // Eyes
   vec2 e = (vec2(m, f.y) - vec2(${glsl(eye.x)}, ${glsl(eye.y)})) / ${glsl(eye.half)};
   e.y -= e.x * ${glsl(eye.slant)};
   float bent = pow(min(abs(e.x), 1.0), 2.3);
   float raised = ${glsl(eye.open)} * (1.0 - bent), low = -${glsl(eye.low)} * (1.0 - bent) * (1.0 - uEyes.y);
-  float lid = mix(low + 0.04, raised, uEyes.x) + max(e.x - 1.0, 0.0) * 0.55;
+  float lid = mix(low + 0.04, raised, uEyes.x * (1.0 - step(0.0, f.x) * ${glsl(eye.squint)})) + max(e.x - 1.0, 0.0) * 0.55;
   float unit = ${glsl(eye.half)};
-  fill(color, (oval(e, vec2(0.10, 0.30), vec2(1.32, 1.02)) - 1.0) * 0.02, mix(SKIN, shade, 0.40));
+  fill(color, (oval(e, vec2(0.10, 0.30), vec2(1.32, 1.02)) - 1.0) * 0.02, mix(SKIN, shade, 0.24));
   fill(color, max(max(e.y - max(lid, raised) - 0.40, lid - e.y), abs(e.x) - 1.0) * unit, ${eye.shadow ? glslVector(eye.shadow) : 'mix(SKIN, light, 0.35)'});
   float white = max(max(e.y - lid, low - e.y), abs(e.x) - 1.0) * unit;
   fill(color, white, vec3(0.99, 0.97, 0.93));
@@ -266,7 +261,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   float lash = max(max(lid - 0.02 - e.y, e.y - lid - mix(0.14, 0.32, corner) * ${glsl(eye.lash)} * falling(${glsl(1 - 0.05 * (1 - Math.min(1, eye.lash)))}, WING + 0.02, e.x)), max(e.x - WING, -1.04 - e.x));
   fill(color, lash * unit, INK);
   fill(color, max(abs(e.y - low + 0.03) - 0.045 * corner, max(-0.2 - e.x, e.x - 1.0)) * unit, mix(shade, INK, 0.6));
-  fill(color, max(abs(e.y - max(lid, raised) - 0.42) - 0.045, abs(e.x - 0.05) - 0.92) * unit, mix(shade, INK, 0.25));
+  fill(color, max(abs(e.y - max(lid, raised) - 0.42) - 0.035, abs(e.x - 0.05) - 0.80) * unit, mix(SKIN, shade, 0.85));
   // Brows: a loaded brush, thick by the nose and lifted off at the end.
   vec2 b = vec2(m - 0.037, f.y - ${glsl(brows.y)} - step(0.0, f.x) * ${glsl(brows.lift)} - uBrows.x);
   float sweep = clamp((b.x + 0.027) / 0.060, 0.0, 1.0);
@@ -295,16 +290,16 @@ float ${name}(vec3 p) {
 }
 
 // The skull of a face as an ellipsoid [center, radii], for `comb`.
-const skullOf = ({ at: [x, y, z], size }) => [[x, y + 0.034 * size, z - 0.016 * size], [0.079 * size, 0.098 * size, 0.100 * size]];
+const skullOf = ({ at: [x, y, z], size, tall }) => [[x, y + 0.034 * size * tall, z - 0.016 * size], [0.079 * size, 0.098 * size * tall, 0.100 * size]];
 
 /**
  * Short hair that lies on the skull and stops at the hairline, `line` above the eyes. Gives the part, and GLSL
  * `skinAt(p)`: below zero where face, ears and neck are bare.
  */
 function scalp(looks, { thick = 0.009, line = 0.070 } = {}) {
-  const { at, size } = looks, head = sculptFace(looks);
+  const { at, size, tall } = looks, head = sculptFace(looks);
   const skin = (wx, wy, wz) => {
-    const x = Math.abs(wx - at[0]) / size, y = (wy - at[1]) / size, z = (wz - at[2]) / size;
+    const x = Math.abs(wx - at[0]) / size, y = (wy - at[1]) / size / tall, z = (wz - at[2]) / size;
     const front = Math.max(y - line + x * x * 4, Math.min(0.022 - z, y + 0.045 - 0.055 * Math.min(1, Math.max(0, (z + 0.046) / 0.012))));
     const ear = x > 0.055 ? (Math.sqrt(((z + 0.016) / 0.024) ** 2 + ((y + 0.004) / 0.037) ** 2) - 1) * 0.026 : 1;
     return Math.min(front, ear) * size;
@@ -422,4 +417,4 @@ void hairPaint(inout vec3 color, vec4 strand, vec3 body, vec3 light, vec3 tip, f
   };
 }
 
-export { comb, design, ears, glsl, glslVector, hair, limbPaint, neck, neckPaint, PAINT, paintFace, scalp, sculptFace, skullOf };
+export { barPaint, comb, design, ears, glsl, glslVector, hair, limbPaint, neck, neckPaint, PAINT, paintFace, scalp, sculptFace, skullOf };

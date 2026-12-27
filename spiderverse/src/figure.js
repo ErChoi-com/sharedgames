@@ -8,7 +8,7 @@ import { surfaceNet } from './surface-net.js';
 const RAD = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
 const JOINT_NAMES = Object.keys(CAST.courier.joints);   // the same 16 for everyone
-const CELL = 0.0125;
+const CELL = 0.0144;
 
 function smoothMin(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -17,7 +17,7 @@ function smoothMin(a, b, k) {
 
 // Finds the few parts that can matter at a point. Space is cut into blocks, and each block remembers its own.
 function partFinder(parts) {
-  const BLOCK = 0.1;
+  const BLOCK = 0.07;
   const REACH = BLOCK * Math.sqrt(3) / 2;   // block centre to corner
   const MARGIN = 0.16;                      // melting distance, plus the error of the stretched shapes
   const blocks = new Map();
@@ -69,19 +69,25 @@ function pieceGeometry(parts, box, cell) {
   const skinIndex = new Uint16Array(count * 4);
   const skinWeight = new Float32Array(count * 4);
   const e = 0.004;
+  // The slope from four corners of a small cube: as good as six samples, and a third cheaper.
+  const slope = (x, y, z, out) => {
+    const a = distance(x + e, y + e, z + e), b = distance(x + e, y - e, z - e), c = distance(x - e, y + e, z - e), d = distance(x - e, y - e, z + e);
+    return out.set(a + b - c - d, a - b + c - d, a - b - c + d).normalize();
+  };
+  const gradient = new THREE.Vector3(), closest = new Float64Array(JOINT_NAMES.length);
+  const owners = new Map(parts.map(part => [part, JOINT_NAMES.indexOf(part[0])]));
+  const joints = new Set(owners.values()), single = joints.size === 1 ? [...joints][0] : -1;   // a head follows only the head
   for (let i = 0; i < count; i++) {
     const [x, y, z] = positions.subarray(i * 3, i * 3 + 3);
-    const gradient = new THREE.Vector3(
-      distance(x + e, y, z) - distance(x - e, y, z),
-      distance(x, y + e, z) - distance(x, y - e, z),
-      distance(x, y, z + e) - distance(x, y, z - e)).normalize();
-    gradient.toArray(normals, i * 3);
+    slope(x, y, z, gradient).toArray(normals, i * 3);
 
     // A point follows the joints whose parts are closest to it.
-    const nearest = new Map();
-    for (const [joint, shape] of partsNear(x, y, z)) nearest.set(joint, Math.min(nearest.get(joint) ?? 1, shape(x, y, z)));
-    const top = [...nearest].map(([joint, d]) => [JOINT_NAMES.indexOf(joint), (Math.max(d, 0) + 0.02) ** -4])
-      .sort((a, b) => b[1] - a[1]).slice(0, 4);
+    if (single >= 0) { skinIndex[i * 4] = single; skinWeight[i * 4] = 1; continue; }
+    closest.fill(1);
+    for (const part of partsNear(x, y, z)) closest[owners.get(part)] = Math.min(closest[owners.get(part)], part[1](x, y, z));
+    const top = [];
+    closest.forEach((d, joint) => { if (d < 1) top.push([joint, (Math.max(d, 0) + 0.02) ** -4]); });
+    top.sort((a, b) => b[1] - a[1]).splice(4);
     const total = top.reduce((sum, [, w]) => sum + w, 0);
     top.forEach(([joint, w], k) => { skinIndex[i * 4 + k] = joint; skinWeight[i * 4 + k] = w / total; });
   }

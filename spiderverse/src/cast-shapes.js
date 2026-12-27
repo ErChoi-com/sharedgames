@@ -5,13 +5,13 @@
 const SIDES = [['L', 1], ['R', -1]];
 const bothSides = build => SIDES.flatMap(([side, s]) => build(side, s));
 
-function skeleton({ torso = 1, shoulders = 0.17, arms = 1, stance = 0.10, legs = 1 } = {}) {
+function skeleton({ torso = 1, shoulders = 0.17, arms = 1, stance = 0.10, legs = 1, neck = 0.565 } = {}) {
   const shoulderY = 0.49 * torso, kneeY = -0.04 - 0.48 * legs, ankleY = -0.04 - 0.94 * legs;
   const joints = {
     hips: [null, 0, 0, 0],
     spine: ['hips', 0, 0.16 * torso, 0],
     chest: ['spine', 0, 0.34 * torso, 0],
-    head: ['chest', 0, 0.60 * torso, 0.01],
+    head: ['chest', 0, neck * torso, 0.01],
   };
   for (const [side, s] of SIDES) Object.assign(joints, {
     [`arm${side}`]: ['chest', s * shoulders, shoulderY, 0],
@@ -89,15 +89,6 @@ function cushion([cx, cy, cz], [nx, ny, nz], radius, half) {
   };
 }
 
-// An oval hoop facing +z: hood edge, goggles, monocle. `lean` pushes its top back.
-function hoop(cx, cy, cz, rx, ry, thick, lean = 0) {
-  return (x, y, z) => {
-    const px = x - cx, py = y - cy, pz = z - cz + lean * (y - cy);
-    const k = length2(px / rx, py / ry), g = length2(px / (rx * rx), py / (ry * ry));
-    return length2(g < 1e-6 ? -Math.min(rx, ry) : k * (k - 1) / g, pz) - thick;
-  };
-}
-
 // A bent bar through points [x, y, z, radius]: a lock of hair, a strap, a finger.
 function bend(points) {
   const bars = points.slice(1).map((b, i) => capsule(...points[i].slice(0, 3), ...b.slice(0, 3), points[i][3], b[3]));
@@ -159,12 +150,6 @@ function loft(stations, { square = 0.4, edge = 0.012, crease } = {}) {
 
 // ---- Folds: for the `crease` of a loft ----
 
-/** Cloth bunched where a limb bends or a cuff stops it: slanting folds with sharp valleys, strongest at `at`. */
-const bunch = (at, reach, height, { wave = 0.055, lean = 0.030, turn = 0 } = {}) => (along, angle) => {
-  const away = (along - at) / reach;
-  if (away * away > 5) return 0;
-  return height * Math.exp(-away * away) * (Math.abs(Math.sin(Math.PI * (along + lean * Math.sin(angle + turn)) / wave)) - 0.62);
-};
 /** Cloth that hangs: a few long folds that begin at `from` and are deepest at `to`. */
 const drape = (from, to, height, count, turn = 0) => (along, angle) => {
   const grown = Math.min(1, Math.max(0, (along - from) / (to - from)));
@@ -172,11 +157,71 @@ const drape = (from, to, height, count, turn = 0) => (along, angle) => {
 };
 const creases = (...folds) => (along, angle) => folds.reduce((sum, fold) => sum + fold(along, angle), 0);
 
+/**
+ * One big fold: a ridge across the cloth at `at`, highest at `angle` and gone `reach` radians to either side (4 or more goes all
+ * the way round). It rises softly on one side and drops into a valley on the other; a negative `width` turns it over.
+ */
+const fold = (at, angle, height, { width = 0.030, reach = 1.7, slant = 0.03 } = {}) => (along, around) => {
+  let turn = around - angle;
+  if (turn > Math.PI) turn -= 2 * Math.PI; else if (turn < -Math.PI) turn += 2 * Math.PI;
+  const side = turn / reach, off = (along - at - slant * (reach < 4 ? turn : Math.sin(turn))) / width;
+  if (side * side >= 1 || off > 2.4 || off < -2.4) return 0;
+  const fade = 1 - side * side;
+  return height * fade * fade * (Math.exp(-off * off * (off < 0 ? 4 : 1.1)) - 0.45 * Math.exp(-3 * (off + 0.95) ** 2));
+};
+
 const slice = (shape, low, high) => (x, y, z) => Math.max(shape(x, y, z), low - y, y - high);
 /** One garment on hips, spine and chest: cut where the back bends, so that it follows all three. */
 const onTrunk = (shape, soft = 0.012) => [
   ['hips', slice(shape, -9, 0.10), soft], ['spine', slice(shape, 0.05, 0.27), 0.003], ['chest', slice(shape, 0.22, 9), 0.003],
 ];
+
+/** Shoulders under the cloth, for a chest: a bar out to both joints, and the slope from the neck down to them. */
+const yoke = (j, { neck = 0.050, top = 0.555, radius = 0.052, depth = 1.1, back = -0.012 }) => {
+  const [, out, y] = j.armL, bar = capsule(0, y - 0.004, back, out, y - 0.004, -0.002, radius * 1.05, radius);
+  const slope = capsule(neck * 0.7, top - 0.040, back - 0.012, out - 0.01, y + 0.010, -0.004, 0.042, radius * 0.80);
+  return (x, py, z) => { const px = Math.abs(x), pz = z / depth; return melt(bar(px, py, pz), slope(px, py, pz), 0.03); };
+};
+
+/**
+ * A flat strap that lies on `ground` (the distance function of what is under it), through guide points near it. Gives the shape,
+ * and `bars` for painting the same strap.
+ */
+function strap(ground, guides, half = 0.017, thick = 0.007) {
+  const e = 0.002;
+  const points = rounded(guides).map(([x, y, z]) => {
+    let n = [0, 0, 1];
+    for (let i = 0; i < 12; i++) {
+      const d = ground(x, y, z);
+      n = [ground(x + e, y, z) - ground(x - e, y, z), ground(x, y + e, z) - ground(x, y - e, z), ground(x, y, z + e) - ground(x, y, z - e)];
+      const size = length3(...n) || 1;
+      n = n.map(v => v / size);
+      x -= n[0] * d * 0.9; y -= n[1] * d * 0.9; z -= n[2] * d * 0.9;
+    }
+    return [x, y, z, ...n];
+  });
+  const pieces = points.slice(1).map((b, i) => {
+    const a = points[i], along = [0, 1, 2].map(k => b[k] - a[k]), n = [3, 4, 5].map(k => (a[k] + b[k]) / 2);
+    return { a, along, n, len2: along[0] ** 2 + along[1] ** 2 + along[2] ** 2 };
+  });
+  const middle = [0, 1, 2].map(k => points.reduce((sum, point) => sum + point[k], 0) / points.length);
+  const reach = Math.max(...points.map(point => length3(...middle.map((m, k) => point[k] - m)))) + half;
+  const shape = (x, y, z) => {
+    const away = length3(x - middle[0], y - middle[1], z - middle[2]) - reach;
+    if (away > 0.05) return away;
+    let best = 1;
+    for (const { a, along, n, len2 } of pieces) {
+      const px = x - a[0], py = y - a[1], pz = z - a[2];
+      const t = Math.min(1, Math.max(0, (px * along[0] + py * along[1] + pz * along[2]) / len2));
+      const ox = px - along[0] * t, oy = py - along[1] * t, oz = pz - along[2] * t;
+      const up = ox * n[0] + oy * n[1] + oz * n[2], across = Math.sqrt(Math.max(0, ox * ox + oy * oy + oz * oz - up * up));
+      const u = Math.abs(up) - thick + 0.003, v = across - half + 0.003;
+      best = Math.min(best, length2(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - 0.003);
+    }
+    return best;
+  };
+  return { shape, bars: points.map(([x, y, z]) => [x, y, z, half - 0.001]) };   // painted a little narrower, clear of the soft edge
+}
 
 // ---- Limbs ----
 
@@ -234,8 +279,10 @@ const FINGERS = [
 ];
 const SLIM = 0.88;   // how narrow a hand is for its length
 
-/** A long hand: flat palm, jointed thumb, and fingers that hang loose, the first almost straight. */
-const hands = (j, size = 1.04, { curl = 1, fingers = 1, thick = 1 } = {}) => bothSides((side, s) => {
+const FIST = [66, 92, 58];   // the same three bends in a closed hand
+/** A long hand: flat palm, jointed thumb, and fingers that hang loose, the first almost straight. `grip` closes them: 0 loose, 1 a fist. */
+const hands = (j, size = 1.04, { curl = 1, fingers = 1, thick = 1, grip = {} } = {}) => bothSides((side, s) => {
+  const closed = grip[side] ?? 0;
   const [, wrist, y] = j.handL, RAD = Math.PI / 180;
   const at = (reach, up, forward) => [s * (wrist - 0.02 + reach * size), y + up * size, forward * SLIM * size];
   const bar = (...points) => bend(points.map(([reach, up, forward, r]) => [...at(reach, up, forward), r * SLIM * thick * size]));
@@ -245,19 +292,20 @@ const hands = (j, size = 1.04, { curl = 1, fingers = 1, thick = 1 } = {}) => bot
     let bent = 0;
     bones.forEach((bone, i) => {
       const [reach, up, forward] = points[i];
-      bent += angles[i] * curl * RAD;
+      bent += (angles[i] * curl * (1 - closed) + FIST[i] * closed) * RAD;
       points.push([reach + Math.cos(bent) * bone * fingers, up - Math.sin(bent) * bone * fingers, forward + splay * bone, [0.0128, 0.0112, 0.0086][i]]);
     });
     return bar(...points);
   };
   const palm = loft([[-0.004, 0.018, 0.024], [0.030, 0.018, 0.034, 0.003], [0.070, 0.0165, 0.044], [0.096, 0.0125, 0.043]], { square: 0.45, edge: 0.008 });
   return [
-    [`hand${side}`, bar([-0.06, 0, 0, 0.0235], [0.02, 0, 0, 0.0245]), 0.01],
+    [`hand${side}`, bar([-0.032, 0, 0, 0.0215], [0.02, 0, 0, 0.0245]), 0.01],
     [`hand${side}`, (x, py, z) => palm((py - y) / size, (s * x - wrist + 0.02) / size, z / SLIM / size) * SLIM * size, 0.018],
     ...FINGERS.map(([z, splay, ...rest]) => [`hand${side}`, finger([z, splay, ...rest]), 0.003]),
+    ...(closed > 0.5 ? [[`hand${side}`, bar([0.060, -0.024, 0.040, 0.0170], [0.082, -0.034, 0.040, 0.0150]), 0.010]] : []),   // the thumb closes on the fist
     ...FINGERS.map(([z]) => [`hand${side}`, ellipsoid(...at(0.086, 0.009, z), 0.0115 * size, 0.0090 * size, 0.0090 * size), 0.007]),   // knuckles
     [`hand${side}`, bar([0.018, -0.004, 0.018, 0.0190], [0.050, -0.012, 0.054, 0.0160]), 0.014],
-    [`hand${side}`, bar([0.050, -0.012, 0.054, 0.0150], [0.084, -0.020, 0.076, 0.0135], [0.112, -0.030, 0.084, 0.0100]), 0.006],
+    [`hand${side}`, bar([0.050, -0.012, 0.054, 0.0150], [0.084 - 0.004 * closed, -0.020 - 0.020 * closed, 0.076 - 0.014 * closed, 0.0135], [0.112 - 0.014 * closed, -0.030 - 0.028 * closed, 0.084 - 0.054 * closed, 0.0100]), 0.006],
   ];
 });
 
@@ -280,14 +328,16 @@ const shoes = (j, { size = 1, high = 0.055, heavy = 1 } = {}) => {
 };
 
 // Boxes for the finer grids. Hands and feet are the same for everyone; a head brings its own hat.
-const fineGrids = (j, headBox, hand = 1.2, shoe = 1.08) => [
-  { joint: 'head', box: headBox, cell: 0.005 },
+// `held` widens the box of a hand that holds something: { L: [low, high] } added to its corners.
+const fineGrids = (j, headBox, hand = 1.2, shoe = 1.08, held = {}, headCell = 0.0070) => [
+  { joint: 'head', box: headBox, cell: headCell },
   ...bothSides((side, s) => {
     const [, wrist, y] = j.handL, near = wrist - 0.02 - 0.09 * hand, far = wrist - 0.02 + 0.21 * hand;
     const [, x, ankle] = j.footL;
+    const [low, high] = held[side] ?? [[0, 0, 0], [0, 0, 0]];
     return [
-      { joint: `hand${side}`, cell: 0.005, box: [[Math.min(s * near, s * far), y - 0.115 * hand, -0.085 * hand], [Math.max(s * near, s * far), y + 0.045 * hand, 0.115 * hand]] },
-      { joint: `foot${side}`, cell: 0.008, box: [[s * x - 0.115 * shoe, ankle - 0.215, -0.13 * shoe], [s * x + 0.115 * shoe, ankle + 0.20, 0.245 * shoe]] },
+      { joint: `hand${side}`, cell: 0.0070, box: [[Math.min(s * near, s * far), y - 0.115 * hand, -0.085 * hand].map((v, k) => v + low[k]), [Math.max(s * near, s * far), y + 0.045 * hand, 0.115 * hand].map((v, k) => v + high[k])] },
+      { joint: `foot${side}`, cell: 0.0095, box: [[s * x - 0.115 * shoe, ankle - 0.215, -0.13 * shoe], [s * x + 0.115 * shoe, ankle + 0.20, 0.245 * shoe]] },
     ];
   }),
 ];
@@ -305,5 +355,5 @@ const ribbon = options => ({
 });
 
 export {
-  skeleton, bothSides, length2, length3, melt, carve, capsule, ellipsoid, box, frustum, hoop, bend, rounded, hollow, loft, bunch, drape, creases, slice, onTrunk, sleeve, trouser, armLoft, legLoft, hands, SLIM, shoes, fineGrids, ribbon, cushion,
+  skeleton, bothSides, length2, length3, melt, carve, capsule, ellipsoid, box, frustum, bend, rounded, hollow, loft, fold, drape, creases, slice, onTrunk, yoke, strap, sleeve, trouser, armLoft, legLoft, hands, SLIM, shoes, fineGrids, ribbon, cushion,
 };
