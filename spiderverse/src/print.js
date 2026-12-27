@@ -320,6 +320,8 @@ vec4 shapeAt(vec2 px) {
   return shape;
 }
 vec4 inkAt(vec2 px) { return texture(tInk, clamp(px / uSize, 0.0, 1.0)); }
+// Whether a surface faces straight up. Only x and y of the normal are stored; the third part is negative when the camera looks up, so it must not be guessed.
+bool isGround(vec2 normal) { return distance(normal, uUp.xy) < 0.3; }
 bool isFigure(float depth) { return depth < uFocus * 1.5; }
 
 float misregister(float depth) {
@@ -467,8 +469,7 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
     vec2 local = turn(px - place.xy, -more.w) / place.z;
     if (max(abs(local.x), abs(local.y)) > 1.0) continue;
     // A drawing is flat and upright: the floor just before its feet must not cut it off in a straight line.
-    vec3 facing = vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy))));
-    bool floorBefore = dot(facing, uUp) > 0.8 && depth > place.w * 0.55;
+    bool floorBefore = isGround(shape.xy) && depth > place.w * 0.55;
     if (place.w > depth && !floorBefore) continue;
     Drawn d = drawEffect(int(more.x), local, more.y, uStep, more.z);
     if (d.cover < 0.5) continue;
@@ -604,7 +605,7 @@ vec3 impactFrame(vec2 px) {
     }
     if (kind == 1) {
       // The road at the feet is as near as the figure, but stays paper.
-      if (dot(vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy)))), uUp) > 0.985) return PAPER;
+      if (distance(shape.xy, uUp.xy) < 0.04) return PAPER;
       // Dark against the light field, with one broken edge of light on the sunny side.
       float side = dot(shape.xy, uRimSide) + (noise(turn(p, -0.8) / vec2(26.0, 4.0)) - 0.5) * 0.35;
       return mix(shade, lit_, step(0.66, side) * step(0.45, light));
@@ -618,11 +619,10 @@ vec3 impactFrame(vec2 px) {
   float ring = length(away) * (kind == 1 ? 1.15 : 1.5) + (noise(vec2(atan(away.y, away.x + 1e-6) * 5.0, uStep)) - 0.5) * 0.5;
   field = mix(second, field, max(step(ring, 0.62), 1.0 - dots(p, 13.0, 0.5, smoothstep(0.45, 1.05, ring))));
   // Masses, not wires: the shaded side of a building is one black shape, and the road and far windows are left out.
-  vec3 facing = vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy))));
-  bool ground = dot(facing, uUp) > 0.8;
+  bool ground = isGround(shape.xy);
   // Nothing stands between a dark figure and the light field behind it.
   if (kind == 1 && ring < 0.62) return field;
-  if (kind == 1 && dot(facing, uUp) > 0.8) return PAPER;
+  if (kind == 1 && ground) return PAPER;
   if (shape.z < uFocus * 14.0 && light < 0.40) return INK;
   if (ground) return field;
   if (kind == 3 && shape.z < SKY * 0.9) return second;   // on black, lit walls are one flat colour
