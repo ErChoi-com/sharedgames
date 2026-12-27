@@ -77,6 +77,7 @@ function courier() {
     name: 'Relay',
     about: 'A rooftop courier in a long yellow jacket, who knows every short cut over the city and none through it.',
     joints,
+    strands: { locks: mop.locks, color: [0.085, 0.065, 0.150], light: [0.24, 0.20, 0.38], count: 34, thick: 0.0016, over: 0.10, splay: 0.013 },
     stand: {
       root: [0, 10, -7], spine: [-3, -5, 7], chest: [4, -6, 7], head: [2, 20, -8],
       armL: [24.8, -33.1, -54.3], foreL: [-145.3, -46.5, -153.3], handL: [-11.6, 9, -45.4],
@@ -209,6 +210,7 @@ function lamplighter() {
     name: 'Orsolo Vane',
     about: 'A lamplighter who solves cases by the shadows people leave: a long bottle-green coat, a flat hat and one amber light.',
     joints,
+    strands: { locks: grey.locks, color: [0.50, 0.48, 0.50], light: [0.88, 0.87, 0.85], count: 20, thick: 0.0010, over: 0.22, splay: 0.009 },
     stand: {
       root: [0, 8, 3], spine: [-3, 2, -3], chest: [1, 4, -3], head: [4, -18, 3],
       armL: [25.7, -21.9, -49.8], foreL: [-48.6, -72.1, -47.1], handL: [-4, 59.3, -8.6],
@@ -345,6 +347,7 @@ function skater() {
     name: 'Kit Marimba',
     about: 'A roller-rink street dancer who skates on walls: a short brick-red jacket, endless legs and a ponytail to match.',
     joints,
+    strands: { locks: curls.locks, color: [0.070, 0.085, 0.200], light: [0.20, 0.26, 0.48], count: 18, thick: 0.0010, over: 0.18, splay: 0.010, curl: { size: 0.0045, turns: 2.6 } },
     stand: {
       root: [-2, -12, 8], spine: [-4, 5, -8], chest: [4, 9, -8], head: [0, -18, 8],
       armL: [58, -27.9, -26.5], foreL: [-110.1, -58.3, -113.3], handL: [-27.3, 41.7, 19.8],
@@ -446,6 +449,8 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     ribbons: [
       { length: 0.70, width: 0.046, belly: 0.026, drift: 0, phase: 0, lit: 0.30 }, { length: 0.60, width: 0.034, belly: 0.020, drift: -0.060, phase: 0.05, lit: -0.20 },
       { length: 0.54, width: 0.036, belly: 0.018, drift: 0.075, phase: -0.05, lit: 0.10 }, { length: 0.64, width: 0.030, belly: 0.018, drift: 0.030, phase: 0.20, lit: -0.35 },
+      // Thin locks that got away, so that the tail has an outline of hair.
+      ...[[0.66, 0.115, 0.5], [0.72, -0.125, -0.4], [0.58, 0.160, 0.9], [0.76, 0.010, -0.8], [0.50, -0.170, 1.3], [0.62, 0.060, 1.8]].map(([length, drift, phase]) => ({ length, width: 0.0065, belly: 0.003, drift, phase, lit: 9 })),
     ].map(({ length, width, belly, drift, phase, lit }) => ribbon({
       made: 'hair', joint: 'head', at: [drift * 0.25, ey + 0.112 - joints.head[2], ez - 0.120 - joints.head[3]], away: [0, 0.35, -0.9], awayOf: 'head', pull: 0.20,
       length, width: [width, width * 1.35], depth: [width * 0.85, width * 0.50], belly, taper: 16, sides: 12, wave: 0.42, drift: drift - 0.12, phase, turns: 0.4,
@@ -504,6 +509,7 @@ function mechanic() {
     name: 'Bram Gasket',
     about: 'A repairer with shoulders like a doorway and a tool for every bolt, in grey-blue overalls worn soft at the knees.',
     joints,
+    strands: { locks: beard.locks, color: [0.34, 0.30, 0.31], light: [0.72, 0.68, 0.66], count: 24, thick: 0.0011, over: 0.18, splay: 0.008, curl: { size: 0.0022, turns: 1.6 } },
     stand: {
       root: [0, -6, -4], spine: [2, 4, 4], chest: [4, 4, 4], head: [2, -14, -3],
       armL: [19.7, -22.2, -48.6], foreL: [-134.2, -43.8, -144.6], handL: [-17.1, 6.4, -58.9],
@@ -638,6 +644,7 @@ function billposter() {
     name: 'Pasquin Reams',
     about: 'A lanky bill-sticker in a newspaper hat and a smock patched with old posters, spare rolls and a paste brush on the back.',
     joints,
+    strands: { locks: ginger.locks, color: [0.36, 0.17, 0.10], light: [0.72, 0.38, 0.20], count: 34, thick: 0.0015, over: 0.25, splay: 0.010, root: 0.45, curl: { size: 0.0075, turns: 3.2 } },
     stand: {
       root: [2, -8, -5], spine: [3, 4, 5], chest: [6, 4, 5], head: [-3, -14, 6],
       armL: [71.2, -34.3, -25.3], foreL: [-110.4, -59.8, -113.2], handL: [-20.7, -15.5, -13.9],

@@ -281,6 +281,7 @@ uniform vec4 uDrawnMore[${DRAWN_LIMIT}];  // kind, age, seed, angle
 ${commonShader}
 ${fallingShader}
 // Everything known about one place on the page before a world draws it.
+${madeShader}
 struct Mark {
   vec2 px;        // where on the page
   vec2 at;        // the same, measured from the figure
@@ -500,6 +501,15 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
     depth = lineDepth = place.w;
   }
   kindMark(m, px, depth, depth == shape.z && depth < SKY * 0.9);
+  // A line round every single hair would turn all hair black: inside it only a trace of the line is left.
+  if (m.line > 0.0 && m.head > 0.5) {
+    float hair = 0.0;
+    for (int i = 0; i < 4; i++) {
+      vec2 o = vec2(i < 2 ? float(i * 2 - 1) : 0.0, i < 2 ? 0.0 : float(i * 2 - 5)) * 2.0 * uPixel;
+      hair += 0.25 * step(abs(texture(tPlace, (px + o) / uSize).z + 1.0 + 4.0 * MADE_HAIR), 0.5);
+    }
+    m.line *= 1.0 - 0.85 * hair;
+  }
   lightMark(m, px, depth == shape.z ? depth : SKY);
   bool figure = isFigure(depth);
   m.sky = step(SKY * 0.9, depth);

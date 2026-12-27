@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { CAST } from '../src/cast.js';
 import { fold } from '../src/cast-shapes.js';
 import { EXPRESSIONS, Figure, POSES } from '../src/figure.js';
+import { growHair } from '../src/hair.js';
 
 const JOINTS = Object.keys(CAST.courier.joints);
 const SOURCES = ['cast.js', 'cast-paint.js', 'cast-shapes.js'];
@@ -143,4 +144,14 @@ test('expressions change the face, a blink closes the eyes, and unknown names ar
     assert.equal(uEyes.value.x, 0, name);
   }
   assert.throws(() => figure.express('nobody'), /unknown expression/);
+});
+
+test('single hairs stay near their lock and are the same every time', () => {
+  const lock = [[0, 0, 0, 0.01], [0, -0.05, 0.01, 0.012], [0, -0.1, 0.01, 0.001]], style = { count: 12, curl: { size: 0.004, turns: 2 } };
+  const { positions, normals, tints, indices } = growHair([lock], style);
+  assert.deepEqual(positions, growHair([lock], style).positions);
+  assert.ok(positions.every(Number.isFinite) && normals.every(Number.isFinite));
+  assert.equal(tints.length, positions.length / 3);
+  assert.ok(indices.every(i => i < tints.length));
+  assert.ok(positions.every((value, i) => i % 3 === 1 || Math.abs(value) < 0.05));
 });

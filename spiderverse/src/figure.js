@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAST } from './cast.js';
+import { growHair } from './hair.js';
 import { inkMaterial } from './print.js';
 import { madeOf } from './shaders/layers-made.js';
 import { surfaceNet } from './surface-net.js';
@@ -281,6 +282,30 @@ class Ribbon {
   }
 }
 
+// Single hairs on the head: a mesh of their own that hangs on the head's joint.
+const HAIRS = /* glsl */`
+in float vTint;
+void surface(inout vec3 color, inout float glow, inout float id) {
+  color = mix(uHair, uLight, step(0.80, vTint) * 0.75) * mix(0.78, 1.18, fract(vTint * 7.0));
+  id = 0.60; head = 1.0; gloss = 0.0; brushSize = 0.07;
+}`;
+function hairMesh({ locks, color, light, ...style }, [, ...headAt]) {
+  const { positions, normals, tints, indices } = growHair(locks, style), geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 1));
+  geometry.setIndex(indices);
+  const material = inkMaterial(HAIRS, {
+    uHair: { value: new THREE.Color(...color) }, uLight: { value: new THREE.Color(...light) },
+    uRagged: { value: SMOOTH }, uOwnShadow: { value: 1.3 }, uMade: { value: madeOf('hair') },
+  }, THREE.DoubleSide);
+  material.vertexShader = material.vertexShader.replace('void main() {', 'in float tint;\nout float vTint;\nvoid main() {\n  vTint = tint;');
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...headAt.map(x => -x));   // hairs are measured on the standing body, like its skin
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
 export class Figure {
   /** `character` is an entry of CAST. Building the body takes up to a second, so keep a figure you will show again. */
   constructor(character = CAST.courier) {
@@ -291,6 +316,8 @@ export class Figure {
     this.body = new Body(character, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;
     this.echoes = ECHO_COLORS.map(color => new Body(character, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
+    this.hairs = character.strands ? hairMesh(character.strands, character.joints.head) : null;
+    if (this.hairs) { this.hairs.renderOrder = 2; this.joints.head.add(this.hairs); }
     this.ribbons = (character.ribbons ?? []).map(spec => new Ribbon(spec));
     // Echoes go over the city and under the body and its ribbons, whatever is nearer.
     for (const { mesh } of [this.body, ...this.ribbons]) mesh.renderOrder = 2;

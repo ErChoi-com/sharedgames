@@ -180,10 +180,10 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   // The jaw throws one cut shadow down the neck.
   if (f.y < -0.050) fill(color, f.y + 0.104 - (0.060 - f.z) * 0.42, mix(SKIN, shade, 0.60));
   if (f.z < 0.0 || f.y < -0.125) return;
-  // The big planes, cut with a knife: temple, below the cheekbone, below the jaw.
-  fill(color, max(0.066 - m - (f.y - 0.02) * 0.12, 0.010 - f.y), mix(SKIN, shade, ${glsl(0.55 * planes)}));
+  // The big planes turn softly: temple, below the cheekbone, below the jaw. With hard edges they looked like patches stuck on.
+  color = mix(color, shade, falling(-0.006, 0.010, max(0.066 - m - (f.y - 0.02) * 0.12, 0.010 - f.y)) * ${glsl(0.34 * planes)});
   float hollow_ = dot(vec2(m, f.y) - vec2(0.066, -0.026), normalize(vec2(-0.62, 0.55)));
-  fill(color, max(max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42)))), -0.200 - f.y), mix(SKIN, shade, ${glsl(0.40 * planes)}));
+  color = mix(color, shade, falling(-0.014, 0.010, max(hollow_, dot(vec2(m, f.y) - vec2(0.040, -0.070), normalize(vec2(-0.75, -0.42))))) * ${glsl(0.26 * planes)});
   // Warm cheeks and nose, laid on as printed dots.
   vec2 cell = mat2(0.8, 0.6, -0.6, 0.8) * f.xy / 0.0026;
   float warm = max(1.0 - oval(vec2(m, f.y), vec2(0.049, -0.026), vec2(0.026, 0.017)), 0.8 - oval(f.xy, vec2(0.0, -0.026), vec2(0.022, 0.012)));
@@ -338,7 +338,7 @@ const comb = ([center, radii]) => (a0, a1, p0, p1, thick, { lift = 0.06, flick =
 /**
  * Hair as one sculpted mass that ends in points. Each lock is a list of points [x, y, z, radius]; the last is its tip.
  * `merge` is how far locks melt into each other: large for a smooth mass, small for a shaggy beard.
- * Gives the part, and GLSL `hairAt(p, strand)`: the distance to the mass. strand.xyz points out of the lock
+ * Gives the locks as smooth curves, the part, and GLSL `hairAt(p, strand)`: the distance to the mass. strand.xyz points out of the lock
  * (constant along a hair); strand.w is the lock's number plus the way along it, 0 at the root to 1 at the tip.
  */
 function hair(locks, merge = 0.014, lit = []) {
@@ -367,6 +367,7 @@ function hair(locks, merge = 0.014, lit = []) {
   const strandList = k => (fine.length ? fine : [[[9, 9, 9, 0], [9, 10, 9, 0]]]).map(bar => glslVector(bar[k])).join(', ');
   const count = Math.max(1, fine.length);
   return {
+    locks: curves,
     parts: [['head', (x, y, z) => masses.reduce((d, mass) => melt(d, mass(x, y, z), merge), 1), 0.002]],
     paint: /* glsl */`
 const vec4 HAIR_A[${bars.length}] = vec4[](${list(({ a }) => a)});

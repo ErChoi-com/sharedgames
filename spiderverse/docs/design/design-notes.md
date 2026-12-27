@@ -21,3 +21,6 @@
 - Stone grain stays faint. Strong pits read as noise from every distance.
 - Coloured lamps are added to the shade (`addLight`), never put in its place: replacing it turned every shadow blue.
 - Shadows and long lines on walls: no ruled pen strokes on flat walls. They stay on people and things near them.
+- Hair is a sculpted mass with single hairs grown along its locks. The mass alone looked like plastic. The ink line is nearly off inside hair, because outlining each strand turned grey and ginger hair black.
+- The planes of a face turn softly. Hard edges looked like patches stuck on the cheeks.
+- Night scenes keep the natural colour of things: nearly grey shade, a dark road, warm windows, and small strong neon. With purple shade and purple air everything became one colour.
