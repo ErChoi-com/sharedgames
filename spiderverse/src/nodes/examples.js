@@ -117,7 +117,7 @@ const glitch = {
   },
 };
 
-const cosmic = {
+const cosmicEnergy = {
   title: 'Cosmic energy', about: 'Boiling black dots over a hot field, built from two Voronoi textures and one ramp', kind: 'page',
   graph: {
     nodes: [
@@ -162,5 +162,5 @@ const rust = {
   },
 };
 
-export const EXAMPLES = Object.fromEntries(Object.entries({ windHatching, twoWorlds, distantDots, lightInk, glitch, cosmic, graffiti, rust })
+export const EXAMPLES = Object.fromEntries(Object.entries({ windHatching, twoWorlds, distantDots, lightInk, glitch, cosmicEnergy, graffiti, rust })
   .map(([name, example]) => [name, { scene: { subject: 'cast:courier' }, ...example, graph: arrangeGraph(checkGraph(example.graph, example.kind)) }]));

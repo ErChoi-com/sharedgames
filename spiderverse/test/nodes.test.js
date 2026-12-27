@@ -219,3 +219,7 @@ test('a node dropped on a wire joins it', () => {
   assert.ok(doc.part.links.some(({ from, to }) => from[0] === 'm' && to[0] === id && to[1] === 'Value'));
   assert.ok(doc.part.links.some(({ from, to }) => from[0] === id && to[0] === 'c'));
 });
+
+test('no example hides a style of the same name on the bench', () => {
+  assert.deepEqual(Object.keys(EXAMPLES).filter(name => name in LOOKS), []);
+});

@@ -160,7 +160,7 @@ const STACKS = {
     use('hue', { vivid: 1.6, bright: 1.2 }),
     use('posterize', { levels: 3 }),
     use('steps', { edge: 0.42, own: 0.2 }, { shadow: '#4a20c0' }),
-    use('splotches', { size: 80, amount: 0.3, halo: 0.2 }, { ink: '#0d0720', ring: '#ff3d9a' }, { where: 'far' }),
+    use('splotches', { size: 80, amount: 0.3, halo: 0.2 }, { ink: '#0d0720', ring: '#ff3d9a' }, { where: 'sky' }),
     use('contour', { gap: 11, bend: 60, from: 0.5, to: 0.1 }, { ink: '#0d0720' }, { where: 'figure' }),
     use('sparkle', { edge: 0.86 }),
     use('ink', { farSolid: 0.8 }, { near_: '#0d0720', far_: '#2a1070' }),

@@ -603,7 +603,8 @@ vec3 impactFrame(vec2 px) {
   bool ground = dot(facing, uUp) > 0.8;
   if (shape.z < uFocus * 14.0 && light < 0.40) return INK;
   if (ground) return field;
-  return mix(field, pen, step(0.30, line * falling(uFocus * 2.5, uFocus * 7.0, lineDepth)));
+  if (kind == 3 && shape.z < SKY * 0.9) return second;   // on black, lit walls are one flat colour
+  return mix(field, pen, step(0.30, line * falling(uFocus * 1.8, uFocus * 4.0, lineDepth)));
 }
 
 void main() {
