@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { LOOKS } from '../src/looks.js';
 import { momentAt, BEAT } from '../src/story.js';
 
 const drawingsBetween = (from, to) => {
@@ -32,9 +33,21 @@ test('a pose starts where the last one ended', () => {
   }
 });
 
+test('the tour visits known worlds, tears before each change, and one world can be held', () => {
+  const visited = new Set();
+  for (let beat = 0; beat < 12; beat++) {
+    const late = momentAt((beat + 0.97) * BEAT), next = momentAt((beat + 1.5) * BEAT);
+    visited.add(next.world);
+    assert.ok(LOOKS[next.world] && LOOKS[next.figure]);
+    if (next.world !== late.world) assert.ok(late.effects.glitch > 0.5);
+    assert.equal(momentAt((beat + 0.97) * BEAT, { world: 'noir' }).world, 'noir');
+  }
+  assert.ok(visited.size >= 10);
+});
+
 test('calm mode has no flashes, words or panels', () => {
   for (let t = 0; t < BEAT * 8; t += 0.05) {
     const moment = momentAt(t, { calm: true });
-    assert.deepEqual([moment.burst, moment.word, moment.panels], [0, '', false]);
+    assert.deepEqual([moment.effects, moment.word, moment.caption, moment.panels], [{}, '', '', false]);
   }
 });

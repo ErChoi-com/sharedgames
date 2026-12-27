@@ -13,6 +13,24 @@ const SHOTS = [
   { pose: 'tuck', azimuth: 14, elevation: 24, distance: 2.15, roll: -9, fov: 56, drift: -20, word: 'HUP!', panels: true },
 ];
 
+// The tour: every beat tears into another world. The figure often keeps the drawing style of home, as a visitor would.
+const TOUR = [
+  { world: 'print', caption: 'Forty floors up. No plan.' },
+  { world: 'print', caption: 'Rent is due at nine.' },
+  { world: 'watercolour', figure: 'print', caption: 'Then the city changed its mind.' },
+  { world: 'bazaar', figure: 'print', caption: 'Louder. Brighter. Busier.' },
+  { world: 'noir', figure: 'noir', caption: 'It always rains here.' },
+  { world: 'marker', figure: 'print', caption: 'A city still on the drawing board.' },
+  { world: 'collage', figure: 'collage', caption: 'Nobody here reads the rules.' },
+  { world: 'manga', figure: 'manga', caption: 'Right to left, straight down.' },
+  { world: 'print', split: 1, caption: 'Every street at once.' },
+  { world: 'parchment', figure: 'parchment', caption: 'Drafted five hundred years ago.' },
+  { world: 'cosmic', figure: 'print', energy: 1, caption: 'Do not touch the dots.' },
+  { world: 'inkblot', figure: 'inkblot', caption: 'Somebody forgot to finish this one.' },
+];
+const TEAR = 0.42;                       // seconds of glitch before the next world
+const MOODS = [[0x1c3a78, 0xff9fae], [0x2a5a6a, 0xffd9a0], [0x4a2a7a, 0x9fe0ff]];   // [deep, light] of a painted room
+
 // The film frame whose drawing is shown. Fast moves are drawn on ones, normal action on twos, settled poses on threes.
 export function drawingAt(time) {
   const beat = Math.floor(time / BEAT);
@@ -31,8 +49,11 @@ function snap(t) {
   return 1 + (back + 1) * u ** 3 + back * u ** 2;
 }
 
-/** Everything the page shows at `time`. `calm` leaves out flashes, words and panels. */
-export function momentAt(time, { calm = false, onTwos = true } = {}) {
+/**
+ * Everything the page shows at `time`. `calm` leaves out flashes, words and panels.
+ * `world` holds one drawing style instead of touring.
+ */
+export function momentAt(time, { calm = false, onTwos = true, world = '' } = {}) {
   const beat = Math.floor(time / BEAT);
   const into = time - beat * BEAT;
   const shot = SHOTS[beat % SHOTS.length];
@@ -41,6 +62,10 @@ export function momentAt(time, { calm = false, onTwos = true } = {}) {
   const figureTime = onTwos ? drawing / FILM_RATE : time;
   const snapped = Math.max(0, figureTime - beat * BEAT) / SNAP;
   const loud = !calm && beat > 0;
+  const stop = world ? { world, caption: '' } : TOUR[beat % TOUR.length];
+  const next = TOUR[(beat + 1) % TOUR.length];
+  const leaving = !world && (next.world !== stop.world || next.split) ? Math.max(0, 1 - (BEAT - into) / TEAR) : 0;
+  const hit = Math.floor((into + 1e-6) * FILM_RATE);   // film frames since the cut
   const moving = beat > 0 && snapped > 0.05 && snapped < 1;
   return {
     drawing, figureTime, beat,
@@ -48,7 +73,18 @@ export function momentAt(time, { calm = false, onTwos = true } = {}) {
     echoes: moving ? [0.25, 0.5].map(lag => snap(Math.max(0, snapped - lag))) : [],
     fallen: time * FALL_SPEED,
     camera: { ...shot, azimuth: shot.azimuth + shot.drift * (into / BEAT - 0.5), distance: shot.distance * (1 + 0.10 * into / BEAT) },
-    burst: loud && into < BURST ? 1 : 0,
+    world: stop.world, figure: stop.figure ?? stop.world,
+    mood: MOODS[Math.floor(beat / TOUR.length) % MOODS.length],
+    effects: calm ? {} : {
+      // One two-ink drawing on the cut, then streaks, then the new world.
+      impact: loud && hit < 1 ? 1 + beat % 2 : 0,
+      burst: loud && into < BURST ? 1 : 0,
+      glitch: leaving > 0 ? 0.35 + 0.6 * leaving : 0,
+      energy: (stop.energy ?? 0) * Math.min(1, into * 1.5),
+      split: stop.split ?? 0,
+      smear: loud && hit >= 1 && hit < 4 ? [0.30 / hit, 0.05 / hit] : [0, 0],
+    },
+    caption: loud && into > 0.5 && into < BEAT - TEAR ? stop.caption : '',
     word: loud && into > 0.08 && into < 1.25 ? shot.word : '',
     panels: loud && Boolean(shot.panels) && into > 0.75 && into < 2.9,
   };

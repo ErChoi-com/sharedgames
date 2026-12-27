@@ -1,11 +1,9 @@
-// Writes the kit to assets/: props as .glb, artwork as .svg. Run with: npm run assets
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// Writes the props to assets/props/ as .glb, and removes files no prop names any more. Run with: npm run assets
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import opentype from 'opentype.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { INKS } from '../src/kit/inks.js';
 import { PROPS, buildProp } from '../src/kit/props.js';
-import { STICKERS, WORDS, wordSticker } from '../src/kit/stickers.js';
 
 // GLTFExporter only uses the browser's FileReader to turn a Blob into bytes.
 globalThis.FileReader = class {
@@ -17,15 +15,11 @@ globalThis.FileReader = class {
   }
 };
 
-const out = new URL('../assets/', import.meta.url);
-const folder = async name => {
-  const url = new URL(`${name}/`, out);
-  await mkdir(url, { recursive: true });
-  return url;
-};
+const folder = new URL('../assets/props/', import.meta.url);
+await mkdir(folder, { recursive: true });
 
-const props = await folder('props');
-for (const name of Object.keys(PROPS)) {
+const names = Object.keys(PROPS);
+for (const name of names) {
   const group = new THREE.Group();
   group.name = name;
   for (const { ink, geometry } of buildProp(name)) {
@@ -35,23 +29,10 @@ for (const name of Object.keys(PROPS)) {
     mesh.name = `${name}-${ink}`;
     group.add(mesh);
   }
-  await writeFile(new URL(`${name}.glb`, props), Buffer.from(await new GLTFExporter().parseAsync(group, { binary: true })));
+  await writeFile(new URL(`${name}.glb`, folder), Buffer.from(await new GLTFExporter().parseAsync(group, { binary: true })));
 }
 
-const effects = await folder('effects');
-for (const [name, draw] of Object.entries(STICKERS)) await writeFile(new URL(`${name}.svg`, effects), draw(), 'utf8');
-
-const words = await folder('words');
-const fontFile = await readFile(new URL('./fonts/Bangers-Regular.ttf', import.meta.url));
-const font = opentype.parse(fontFile.buffer.slice(fontFile.byteOffset, fontFile.byteOffset + fontFile.byteLength));
-const SIZE = 210;
-for (const [name, [text, color, tilt]] of Object.entries(WORDS)) {
-  let x = 0;
-  const letters = [...text].map(character => {
-    const letter = { d: font.getPath(character, 0, 0, SIZE).toPathData(1), x };
-    x += font.getAdvanceWidth(character, SIZE) + 8;
-    return letter;
-  });
-  await writeFile(new URL(`${name}.svg`, words), wordSticker(letters, x, color, tilt), 'utf8');
-}
-console.log(`${Object.keys(PROPS).length} props, ${Object.keys(STICKERS).length} effects, ${Object.keys(WORDS).length} words`);
+const wanted = new Set(names.map(name => `${name}.glb`));
+const stale = (await readdir(folder)).filter(file => !wanted.has(file));
+for (const file of stale) await rm(new URL(file, folder));
+console.log(`${names.length} props written, ${stale.length} old files removed`);

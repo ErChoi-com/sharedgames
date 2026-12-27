@@ -1,14 +1,28 @@
 // The art style itself: draws any three.js scene as a printed comic page.
 // Step 1 draws the scene into two data images (flat colour + light, and shape). Step 2 "prints" them.
 import * as THREE from 'three';
+import { LOOKS } from './looks.js';
+import { commonShader } from './shaders/common.js';
+import { checkLook, compileLooks, layerSettings } from './shaders/layers.js';
+
+const SHADOW_SIZE = 2048;
+const DRAWN_LIMIT = 8;       // effects drawn at once
+// Without an effect library the shader still needs something to call.
+const NO_EFFECTS = {
+  effectNames: [],
+  effectShader: 'Drawn drawEffect(int kind, vec2 p, float age, float drawing, float seed) { return Drawn(vec3(0.0), 0.0, 0.0, 0.0); }',
+};
 
 const vertexShader = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
 out vec3 vWorld;
 out vec3 vRest;
+out vec3 vRestNormal;
 out vec3 vNormalWorld;
 out float vDepth;
+out vec3 vPlaced;
+uniform float uLean;
 void main() {
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
@@ -20,9 +34,13 @@ void main() {
     model = modelMatrix * instanceMatrix;
   #endif
   vec4 world = model * vec4(transformed, 1.0);
-  vec4 view = viewMatrix * world;
   vWorld = world.xyz;
+  // The world leans away from the figure above and closes in below: height is exaggerated for drama.
+  world.xz *= max(0.15, 1.0 + uLean * world.y);
+  vPlaced = world.xyz;
+  vec4 view = viewMatrix * world;
   vRest = position;
+  vRestNormal = normal;
   // Box instances are scaled unevenly; dividing by the squared scale keeps their normals right.
   vec3 scale2 = vec3(dot(model[0], model[0]), dot(model[1], model[1]), dot(model[2], model[2]));
   vNormalWorld = mat3(model) * (objectNormal / scale2);
@@ -30,14 +48,28 @@ void main() {
   gl_Position = projectionMatrix * view;
 }`;
 
-// Shared by every ink material, so one switch turns the painted base on or off everywhere.
+// Shared by every ink material, so one switch changes the whole scene.
 const paintAmount = { value: 1 };
+const lean = { value: 0 };
+const sun = {
+  uSunOn: { value: 0 },                                  // 0 none, 1 a sun with cast shadows
+  uSun: { value: new THREE.Vector3(0, 1, 0) },           // direction to the sun
+  uSunView: { value: new THREE.Matrix4() },              // world to shadow picture
+  uSunDepth: { value: 1 },
+  uSunWidth: { value: 1 },
+  tSun: { value: null },
+};
+
+/** Makes everything lean outward with height: 0 is upright, 0.003 is strong. Patterns stay in place. */
+export function setLean(amount) {
+  lean.value = amount;
+}
 
 /**
  * A material for scenes drawn by PrintRenderer.
  * `surface` is GLSL that defines:
  *   void surface(inout vec3 color, inout float glow, inout float id)
- * It may read vWorld, vRest (position before animation), n (world normal), vDepth and cameraPosition.
+ * It may read vWorld, vRest and vRestNormal (position and normal before animation), n (world normal), vDepth and cameraPosition.
  * It may also set `key`, the direction to the light; cameraKey() gives one that follows the camera.
  * Under the print lies a painted base: brush daubs that stick to the surface. `brushAt` is where on the surface
  * the paint is looked up (metres) and `brushSize` how large a daub is.
@@ -47,16 +79,23 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
-    uniforms: { ...uniforms, uPaint: paintAmount },
+    uniforms: { ...uniforms, uPaint: paintAmount, uLean: lean, ...sun },
     vertexShader,
     fragmentShader: /* glsl */`
       precision highp float;
       in vec3 vWorld;
       in vec3 vRest;
+      in vec3 vRestNormal;
       in vec3 vNormalWorld;
       in float vDepth;
+      in vec3 vPlaced;
+      uniform float uSunOn, uSunDepth, uSunWidth;
+      uniform vec3 uSun;
+      uniform mat4 uSunView;
+      uniform sampler2D tSun;
       layout(location = 0) out vec4 outInk;
       layout(location = 1) out vec4 outShape;
+      layout(location = 2) out vec4 outPlace;
       ${Object.entries(uniforms).map(([name, u]) => `uniform ${glslType(u.value)} ${name};`).join('\n')}
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       uniform float uPaint;
@@ -82,6 +121,27 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       vec3 key = normalize(vec3(0.75, 0.55, 0.45));
       // A light over the camera's shoulder: relights the subject for every shot.
       vec3 cameraKey() { return normalize((vec4(0.62, 0.62, 0.50, 0.0) * viewMatrix).xyz); }
+      // 1 in the sun, 0 where something stands in the way. A hard edge, a little ragged from the brush.
+      float sunAt(vec3 at, vec3 normal, float rough) {
+        // Step off the surface by a few cells of the shadow picture, or it would shade itself.
+        float cell = uSunWidth / float(textureSize(tSun, 0).x);
+        vec4 p = uSunView * vec4(at + normal * (0.02 + cell * 3.0), 1.0);
+        vec2 uv = p.xy * 0.5 + 0.5;
+        if (max(abs(p.x), abs(p.y)) > 1.0) return 1.0;
+        float mine = (p.z * 0.5 + 0.5) * uSunDepth, lit = 0.0;
+        vec2 texel = 1.0 / vec2(textureSize(tSun, 0));
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          float other = texture(tSun, uv + (vec2(x, y) + rough * 2.0) * texel).z;
+          lit += step(mine - 0.03 - cell * 4.0 / max(dot(normal, uSun), 0.2), other < 1e-4 ? 1e6 : other);
+        }
+        return step(4.5, lit);
+      }
+      // 1 where sunlight ends on a surface, 0 deep in light or shade.
+      float edgeAt(vec3 at, vec3 normal, float width) {
+        vec3 a = normalize(abs(normal.y) < 0.9 ? cross(normal, vec3(0.0, 1.0, 0.0)) : vec3(1.0, 0.0, 0.0)), b = cross(normal, a);
+        float lit = sunAt(at + a * width, normal, 0.0) + sunAt(at - a * width, normal, 0.0) + sunAt(at + b * width, normal, 0.0) + sunAt(at - b * width, normal, 0.0);
+        return 1.0 - abs(lit - 2.0) / 2.0;
+      }
       ${surface}
       void main() {
         n = normalize(vNormalWorld);
@@ -91,10 +151,19 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
         float glow = 0.0;
         float id = 0.0;
         surface(color, glow, id);
+        if (uSunOn > 0.5) key = uSun;
         float light = dot(n, key) * 0.5 + 0.5;
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
         float edge = daub(brushAt / brushSize) - 0.5;
         light = clamp(light + edge * 0.42 * uPaint, 0.0, 1.0);
+        float sunEdge = 0.0;
+        if (uSunOn > 0.5) {
+          vec3 facing = normalize(vNormalWorld);
+          if (!gl_FrontFacing) facing = -facing;
+          light = min(light, mix(0.26 + edge * 0.12 * uPaint, 1.0, sunAt(vPlaced, facing, edge)));
+          float width = clamp(vDepth * 0.006, 0.015, 0.25);
+          if (dot(facing, uSun) > 0.12) sunEdge = edgeAt(vPlaced, facing, width);
+        }
         float mottle = daub(brushAt / brushSize * 1.7 + 31.0) - 0.5;
         vec3 tint = mix(vec3(0.84, 0.80, 1.16), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
         vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38);
@@ -103,6 +172,10 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
         outInk = vec4(color, mix(light, 2.0, glow));
         vec3 view = normalize((viewMatrix * vec4(n, 0.0)).xyz);
         outShape = vec4(view.xy, vDepth, id);
+        // Where this spot is on the object itself, so that pen strokes can stick to it. Repeats every 4 m to stay precise.
+        vec3 side = abs(vRestNormal);
+        vec2 place = side.y > max(side.x, side.z) ? vRest.xz : side.x > side.z ? vRest.zy : vRest.xy;
+        outPlace = vec4(mod(place, 4.0), sunEdge, 1.0);
       }`,
   });
 }
@@ -110,58 +183,98 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
 function glslType(value) {
   if (typeof value === 'number') return 'float';
   if (value.isColor || value.isVector3) return 'vec3';
-  throw new Error('inkMaterial: only number, Color and Vector3 uniforms are supported');
+  if (value.isTexture) return 'sampler2D';
+  throw new Error('inkMaterial: only number, Color, Vector3 and Texture uniforms are supported');
 }
 
-const printShader = /* glsl */`
+const printShader = (looks, effects) => /* glsl */`
 precision highp float;
+precision highp int;
 in vec2 vUv;
 out vec4 outColor;
 uniform sampler2D tInk;
 uniform sampler2D tShape;
+uniform sampler2D tPlace;     // the same spot measured on the object, metres
+uniform float uMetre;         // pixels that one metre covers at one metre away
 uniform vec2 uSize;        // pixels
 uniform float uPixel;      // pixels per design unit, so the print looks the same at any resolution
-uniform float uStep;       // the drawing number: changes 12 times a second
+uniform float uStep;       // the drawing number: changes with every new drawing
 uniform float uFocus;      // distance that is printed in register
 uniform float uFocusRange;
-uniform vec2 uCenter;      // where speed lines point
-uniform float uBurst;      // 0..1 impact frame
+uniform vec2 uCenter;      // the figure on the page, 0..1
 uniform float uDots, uHatch, uLines, uMisprint;
 uniform vec3 uLineNear, uLineFar;
+uniform vec3 uMoodDeep, uMoodLight;
+uniform int uWorldLook, uFigureLook;
+uniform float uBurst, uImpact, uGlitch, uEnergy, uSplit;
+uniform float uAirReach;     // distance at which things take the colour of the air; 0 for none
+uniform vec3 uKeyInk, uShadeInk, uAirLow, uAirHigh, uRimInk;
+uniform float uScript;       // how far the scene's light colours replace plain white light
+uniform vec2 uRimSide;       // the side the edge light comes from; zero for none
+uniform vec2 uSmear;       // direction and length of a camera whip, in page heights
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+uniform sampler2D tLayers;   // settings of every layer of every look
+uniform int uDrawnCount;
+uniform vec4 uDrawn[${DRAWN_LIMIT}];      // page place, size on the page, depth
+uniform vec4 uDrawnMore[${DRAWN_LIMIT}];  // kind, age, seed, angle
+${commonShader}
+// Everything known about one place on the page before a world draws it.
+struct Mark {
+  vec2 px;        // where on the page
+  vec2 at;        // the same, measured from the figure
+  vec3 base;      // painted colour
+  float light;    // 0 shade .. 1 lit, 2 a light source
+  float tone;     // how bright the finished drawing should feel, 0..1
+  float far;      // 0 at the figure, 1 in the distance
+  float figure;   // 1 on the figure
+  vec2 normal;    // where the surface faces, seen from the camera
+  float edge;     // 1 where sunlight ends
+  float nook;     // 1 deep in a corner or under something, 0 in the open
+  float line;     // how much of a drawn line is here
+  float lineFar;
+};
+struct Drawn { vec3 base; float light; float line; float cover; };
 
 // 1 inside the dot. cover 0..1 is how much of the paper the dots fill.
-float dots(vec2 px, float size, float angle, float cover) {
-  vec2 cell = turn(px, angle) / size;
+float dots(vec2 at, float size, float angle, float cover) {
+  vec2 cell = turn(at, angle) / size;
   float d = length(fract(cell) - 0.5);
   float r = sqrt(clamp(cover, 0.0, 1.0)) * 0.72;
-  float soft = 0.7 / size;
-  return smoothstep(r + soft, r - soft, d) * step(0.004, cover);
+  float soft = 0.7 / (size * uPixel);
+  return falling(r - soft, r + soft, d) * step(0.004, cover) * uDots;
 }
+// Pen strokes that swell from nothing to solid as dark goes 0..1.
+float hatching(vec2 at, float angle, float gap, float dark) {
+  vec2 h = turn(at, angle);
+  float row = floor(h.y / gap);
+  float stroke = abs(fract(h.y / gap) - 0.5) * 2.0;
+  float width = dark * 1.15 + (noise(vec2(h.x / 38.0, row * 9.1 + uStep)) - 0.5) * 0.45 * step(0.01, dark);
+  return smoothstep(1.0 - width - 0.14, 1.0 - width + 0.14, stroke) * step(0.03, width) * uHatch;
+}
+
+const float SKY = 5000.0;    // depth where nothing was drawn
+vec4 shapeAt(vec2 px) {
+  vec4 shape = texture(tShape, clamp(px / uSize, 0.0, 1.0));
+  if (shape.z < 1e-4) shape = vec4(0.0, 0.0, SKY, 0.0);
+  return shape;
+}
+vec4 inkAt(vec2 px) { return texture(tInk, clamp(px / uSize, 0.0, 1.0)); }
+bool isFigure(float depth) { return depth < uFocus * 1.5; }
 
 float misregister(float depth) {
-  return smoothstep(uFocusRange, uFocusRange * 9.0, abs(depth - uFocus));
+  return smoothstep(uFocusRange, max(uFocusRange * 9.0, uAirReach * uScript * 1.4), abs(depth - uFocus));
 }
 
-vec4 shapeAt(vec2 px) { return texture(tShape, clamp(px / uSize, 0.0, 1.0)); }
-
 // How strongly a drawn line passes through this pixel.
-float lineAt(vec2 px, out float lineDepth) {
+float lineAt(vec2 px, float scale, out float lineDepth) {
   // Drawn by hand: the line wanders a little and is redrawn on every step.
   vec2 wander = vec2(noise(px / (26.0 * uPixel) + uStep * 7.3), noise(px / (26.0 * uPixel) - uStep * 3.1)) - 0.5;
   px += wander * 1.6 * uPixel;
   vec4 c = shapeAt(px);
-  float near = 1.0 - smoothstep(uFocus * 1.2, uFocus * 5.0, c.z);
+  float near = falling(uFocus * 1.2, uFocus * 5.0, c.z);
   // Heavy on the shaded side, thin toward the light.
-  float toLight = smoothstep(0.25, 0.85, texture(tInk, clamp(px / uSize, 0.0, 1.0)).a);
-  float weight = mix(0.65, (1.0 + 1.3 * noise(px / (70.0 * uPixel))) * mix(1.5, 0.75, toLight), near) * uPixel;
+  float toLight = smoothstep(0.25, 0.85, inkAt(px).a);
+  float weight = mix(0.65, (1.0 + 1.3 * noise(px / (70.0 * uPixel))) * mix(1.5, 0.75, toLight), near) * uPixel * scale;
   // Lines inside a shape come and go between drawings, as if redrawn.
   float drawn = step(0.24, noise(px / (48.0 * uPixel) + uStep * 1.7));
   float edge = 0.0;
@@ -182,48 +295,124 @@ float lineAt(vec2 px, out float lineDepth) {
   return edge;
 }
 
-vec3 printAt(vec2 px, float ownBlur) {
-  vec4 shape = shapeAt(px);
-  // A blurred background must not pick up ghosts of the sharp figure in front of it.
-  if (misregister(shape.z) < ownBlur * 0.35) { px = vUv * uSize; shape = shapeAt(px); }
-  vec4 ink = texture(tInk, clamp(px / uSize, 0.0, 1.0));
-  vec3 base = ink.rgb;
-  float light = ink.a;
-  float far = smoothstep(uFocus * 1.5, uFocus * 7.0, shape.z);
-  vec3 color = base;
-  // The figure carries its dots along; otherwise it seems to swim behind a screen.
-  vec2 dotPx = shape.z < uFocus * 1.5 ? px - uCenter * uSize : px;
-
-  if (light <= 1.0) {
-    vec3 shade = base * vec3(0.36, 0.22, 0.62) + vec3(0.03, 0.0, 0.07);
-    vec3 bright = mix(base, vec3(1.0, 0.97, 0.86), 0.62);
-    // Light is dots: they swell toward the light. Never a smooth gradient.
-    float lit = smoothstep(0.60, 1.0, light) * 0.75 * (1.0 - far) * smoothstep(0.15, 0.5, max(base.r, max(base.g, base.b)));
-    float size = mix(6.5, 7.0, far) * uPixel;
-    color = mix(color, bright, mix(step(0.42, lit), dots(dotPx, size, 0.5, lit), uDots));
-    // Shadow is pen strokes that swell from thin to thick, over one flat step of tone.
-    float dark = smoothstep(0.56, 0.16, light);
-    vec2 h = turn(dotPx / uPixel, -0.72);
-    float row = floor(h.y / 6.0);
-    float stroke = abs(fract(h.y / 6.0) - 0.5) * 2.0;
-    float width = dark * 1.15 + (noise(vec2(h.x / 38.0, row * 9.1 + uStep)) - 0.5) * 0.45 * step(0.01, dark);
-    float hatch = smoothstep(1.0 - width - 0.14, 1.0 - width + 0.14, stroke) * step(0.03, width);
-    color = mix(color, mix(base, shade, 0.45), step(light, 0.40));
-    color = mix(color, shade, mix(step(light, 0.40), max(hatch, step(light, 0.10)), uHatch));
-  } else {
-    // Lights get dots of their own colour, one tone up.
-    color = mix(color, min(color * 1.35 + 0.08, 1.0), dots(px, 5.0 * uPixel, 0.5, 0.35) * uDots);
+// How boxed in this place is by nearer things around it: comics pool their blacks there.
+float nookAt(vec2 px, vec4 c) {
+  float reach = clamp(0.32 * uMetre / c.z, 5.0 * uPixel, 60.0 * uPixel), sum = 0.0;
+  // Opposite pairs: on any flat surface, however slanted, the middle of 1/depth is exactly 1/depth here.
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 2.399963 + 0.5;
+    vec2 o = vec2(cos(a), sin(a)) * reach * sqrt((float(i) + 0.8) / 6.0);
+    float around = 0.5 / shapeAt(px + o).z + 0.5 / shapeAt(px - o).z;
+    float d = c.z - 1.0 / around;
+    float coarse = c.z * 0.004;   // stored depth is rounded; far away that looks like a step
+    sum += smoothstep(0.02 + coarse, 0.10 + coarse * 2.0, d) * falling(0.6, 1.4, d);
   }
+  return sum / 6.0;
+}
 
-  float lineDepth;
-  float line = lineAt(px, lineDepth) * uLines;
-  float lineFar = smoothstep(uFocus * 1.5, uFocus * 14.0, lineDepth);
-  return mix(color, mix(uLineNear, uLineFar, lineFar), line * mix(1.0, 0.25, lineFar));
+// The outer edge only: where something nearer ends. No folds, no seams.
+float outlineAt(vec2 px, float width) {
+  float mine = shapeAt(px).z, edge = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398;
+    edge = max(edge, step(1.12, shapeAt(px + vec2(cos(a), sin(a)) * width * uPixel).z / mine));
+  }
+  return edge;
+}
+
+// Straight edges run on past their corners, as in an architect's drawing.
+float overshootAt(vec2 px, float reach) {
+  float found = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 0.523599 + 0.05;
+    vec2 along = vec2(cos(a), sin(a)), across = vec2(-along.y, along.x) * 1.3 * uPixel;
+    for (int s = -1; s <= 1; s += 2) {
+      float run = 1.0;
+      for (int k = 0; k < 2; k++) {
+        vec2 at = px + along * float(s) * reach * (1.0 + float(k) * 0.7) * uPixel;
+        vec4 c = shapeAt(at), p = shapeAt(at + across), q = shapeAt(at - across);
+        run *= step(0.06, abs(1.0 / p.z + 1.0 / q.z - 2.0 / c.z) * c.z + step(0.65, distance(p.xy, q.xy)) + step(0.01, abs(p.w - q.w)));
+      }
+      found = max(found, run);
+    }
+  }
+  return found;
+}
+
+// Page place that stays on the object as it moves, scaled so that marks keep their size on the page.
+vec2 stuckAt(vec2 px, float depth) {
+  float scale = uMetre / depth;
+  // Doubling steps: marks never stretch, they split or merge as the object comes and goes.
+  return texture(tPlace, px / uSize).xy * exp2(floor(log2(scale) + 0.5));
+}
+
+${looks}
+${effects}
+
+vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
+  px = warpLook(isFigure(shapeAt(px).z) ? figureLook : worldLook, px);
+  vec4 shape = shapeAt(px);
+  // A misprinted background must not pick up ghosts of the sharp figure in front of it.
+  if (ownBlur > 0.0 && misregister(shape.z) < ownBlur * 0.35) { px = vUv * uSize; shape = shapeAt(px); }
+  vec4 ink = inkAt(px);
+  Mark m;
+  m.px = px;
+  m.base = ink.rgb;
+  m.light = ink.a;
+  m.normal = shape.xy;
+  float depth = shape.z, lineDepth;
+  m.line = lineAt(px, lineScale(isFigure(depth) ? figureLook : worldLook), lineDepth) * uLines;
+  // Drawn effects stand in the scene as flat drawings, and each world inks them its own way.
+  for (int i = 0; i < uDrawnCount; i++) {
+    vec4 place = uDrawn[i], more = uDrawnMore[i];
+    vec2 local = turn(px - place.xy, -more.w) / place.z;
+    if (max(abs(local.x), abs(local.y)) > 1.0 || place.w > depth) continue;
+    Drawn d = drawEffect(int(more.x), local, more.y, uStep, more.z);
+    if (d.cover < 0.5) continue;
+    m.base = d.base; m.light = d.light; m.line = d.line * uLines; m.normal = vec2(0.0);
+    depth = lineDepth = place.w;
+  }
+  m.edge = depth == shape.z && depth < SKY * 0.9 ? texture(tPlace, px / uSize).z : 0.0;
+  bool figure = isFigure(depth);
+  m.figure = float(figure);
+  int look = figure ? figureLook : worldLook;
+  // Seen at a steep angle, stuck marks would crowd together, so those surfaces are drawn on the page.
+  m.at = stickOf(look) > 0.5 && depth == shape.z && length(shape.xy) < 0.72 ? stuckAt(px, depth) : figure ? px - uCenter * uSize : px;
+  m.nook = nookOf(look) > 0.5 && depth == shape.z ? nookAt(px, shape) : 0.0;
+  // The scene's colour script: one colour of light, one of shade, one of air, laid on in broad dry strokes.
+  if (uScript > 0.0) {
+    vec2 p = px / uPixel;
+    float stroke = (noise(vec2(p.x / 24.0 + p.y / 60.0, p.y / 150.0)) - 0.5) * 0.7 + (noise(p / vec2(9.0, 40.0)) - 0.5) * 0.3;
+    if (depth > SKY * 0.9) {
+      // Open sky: a few broad bands of paint, clean paper for the figure to stand against.
+      float up = px.y / uSize.y + stroke * 0.22 + (clouds(p / vec2(260.0, 70.0)) - 0.5) * 0.35;
+      m.base = mix(uAirLow, uAirHigh, clamp(floor(up * 9.0 + 0.5) / 9.0, 0.0, 1.0));
+      m.light = 0.58;
+    } else if (m.light <= 1.0) {
+      vec3 tinge = mix(uShadeInk, uKeyInk, step(0.44, m.light));
+      m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, 0.30), uScript);
+      float rim = step(0.70, dot(m.normal, uRimSide)) * m.figure;
+      m.base = mix(m.base, uRimInk, rim);
+      m.light = max(m.light, rim);
+    }
+    if (uAirReach > 0.0 && m.figure < 0.5) {
+      float air = clamp(1.0 - exp(-depth * 1.6 / uAirReach), 0.0, 1.0);
+      air = clamp(air + stroke * 0.35 * air, 0.0, 1.0);
+      air = mix(air, floor(air * 7.0 + 0.5) / 7.0, 0.7) * (m.light > 1.0 ? 0.35 : 1.0);
+      m.base = mix(m.base, mix(uAirLow, uAirHigh, clamp(px.y / uSize.y + stroke * 0.4, 0.0, 1.0)), air);
+      m.light = mix(m.light, max(m.light, 0.5), step(0.6, air) * step(m.light, 1.0));
+    }
+  }
+  m.tone = clamp(min(m.light, 1.0) * 0.6 + brightness(m.base) * 0.45 + step(1.9, m.light) * 0.3, 0.0, 1.0);
+  m.far = smoothstep(uFocus * 1.5, max(uFocus * 7.0, uAirReach * uScript), depth);
+  m.lineFar = smoothstep(uFocus * 1.5, uFocus * 14.0, lineDepth);
+  return drawLook(look, m);
 }
 
 // Light spills as a field of dots around a lamp, never as a soft glow.
 vec3 addHalo(vec3 color, vec2 px) {
-  if (shapeAt(px).z < uFocus * 1.6 || texture(tInk, px / uSize).a > 1.0) return color;
+  float here = shapeAt(px).z;
+  if (isFigure(here) || inkAt(px).a > 1.0) return color;
   const float ANGLE = 0.5;
   float size = 7.0 * uPixel;
   vec2 center = turn((floor(turn(px, ANGLE) / size) + 0.5) * size, -ANGLE);
@@ -231,59 +420,172 @@ vec3 addHalo(vec3 color, vec2 px) {
   float found = 0.0;
   for (int i = 0; i < 12; i++) {
     float a = float(i) * 2.399963;
-    vec2 at = center + vec2(cos(a), sin(a)) * (6.0 + 2.6 * float(i)) * uPixel;
-    vec4 ink = texture(tInk, clamp(at / uSize, 0.0, 1.0));
-    float lamp = step(1.9, ink.a) * (1.0 - float(i) / 14.0);
+    vec4 ink = inkAt(center + vec2(cos(a), sin(a)) * (5.0 + 1.6 * float(i)) * uPixel);
+    // Only a lamp near this depth throws light here.
+    float there = shapeAt(center + vec2(cos(a), sin(a)) * (5.0 + 1.6 * float(i)) * uPixel).z;
+    float lamp = step(1.9, ink.a) * step(abs(there - here), here * 0.35 + 1.0) * step(uFocus * 1.2, there) * (1.0 - float(i) / 14.0);
     sum += ink.rgb * lamp;
     found += lamp;
   }
   if (found < 0.01) return color;
-  return mix(color, sum / found, dots(px, size, ANGLE, found * 0.11));
+  return mix(color, sum / found, dots(px / uPixel, size / uPixel, ANGLE, found * 0.11));
+}
+
+// Cosmic energy: a hot field that boils over into black dots of every size.
+vec3 addEnergy(vec3 color, vec2 px) {
+  if (isFigure(shapeAt(px).z)) return color;
+  vec2 p = (px - uCenter * uSize) / uSize.y;
+  float t = uStep * 0.045;
+  float angle = atan(p.y, p.x);
+  float flare = noise(vec2(angle * 2.6 + 9.0, t)) * 0.34 + noise(p * 7.0 - normalize(p + 1e-4) * t * 3.0) * 0.30;
+  float heat = (flare + 0.30 * uEnergy - length(p) * 0.92) * 3.2;
+  if (heat < 0.0) return color;
+  vec3 field = heat < 0.10 ? uLineNear : heat < 0.34 ? vec3(1.0, 0.10, 0.42) : heat < 0.62 ? vec3(1.0, 0.82, 0.12) : vec3(1.0, 0.98, 0.86);
+  float black = 0.0;
+  for (int layer = 0; layer < 3; layer++) {
+    float size = (layer == 0 ? 54.0 : layer == 1 ? 27.0 : 14.0) * uPixel;
+    vec2 q = turn(px, float(layer) * 0.9) / size - vec2(0.0, t * (1.0 + float(layer)));
+    vec2 cell = floor(q);
+    vec2 middle = cell + 0.5 + (vec2(hash(cell), hash(cell + 7.0)) - 0.5) * 0.45;
+    float swell = 0.5 + 0.5 * sin(uStep * 0.5 + hash(cell + 3.0) * 6.28);
+    float r = hash(cell + float(layer) * 13.0) * 0.38 * (0.55 + 0.45 * swell) * falling(0.45, 1.05, heat);
+    black = max(black, step(distance(q, middle), r) * step(0.08, r));
+  }
+  return mix(field, uLineNear, black);
+}
+
+// Ink streaks rush to the centre and leave the figure clear.
+vec3 addBurst(vec3 color, vec2 px, vec3 dark, vec3 pale) {
+  vec2 d = (px - uCenter * uSize) / uSize.y;
+  float ray = atan(d.y, d.x) * 28.0;
+  float choice = hash(vec2(floor(ray), uStep));
+  float wedge = 1.0 - abs(fract(ray) - 0.5) * 2.0;
+  float start = 0.42 + 0.35 * hash(vec2(floor(ray), uStep + 9.0));
+  float streak = step(0.55, choice) * smoothstep(0.0, 0.06, wedge * (length(d) - start)) * uBurst;
+  return mix(color, choice > 0.8 ? pale : dark, step(0.5, streak));
+}
+
+// The whole frame in two inks for a single drawing.
+vec3 impactFrame(vec2 px) {
+  vec4 shape = shapeAt(px);
+  float lineDepth;
+  float line = lineAt(px, 1.6, lineDepth);
+  float lit = step(0.5, inkAt(px).a);
+  if (isFigure(shape.z)) return mix(mix(uLineNear, vec3(1.0, 0.98, 0.90), lit), uLineNear, line * lit);
+  vec3 field = uImpact > 1.5 ? vec3(1.0, 0.82, 0.05) : vec3(1.0, 0.08, 0.36);
+  return mix(field, uLineNear, step(0.30, line * falling(uFocus * 6.0, uFocus * 30.0, lineDepth)));
 }
 
 void main() {
   vec2 px = vUv * uSize;
-  float blur = misregister(shapeAt(px).z) * uMisprint;
+  int worldLook = uWorldLook, figureLook = uFigureLook;
+
+  // All worlds at once, in slanted strips.
+  if (uSplit > 0.5) {
+    float strips = clamp(floor(uSize.x / uSize.y * 3.4), 3.0, 6.0);
+    float x = (px.x + (px.y - uSize.y * 0.5) * 0.16) / uSize.x * strips;
+    float gutter = 5.0 * uPixel / uSize.x * strips;
+    if (fract(x) < gutter || fract(x) > 1.0 - gutter) { outColor = vec4(0.98, 0.96, 0.90, 1.0); return; }
+    worldLook = figureLook = int(mod(floor(x) + 1.0 + floor(uSplit - 1.0) * strips, float(LOOK_COUNT)));
+  }
+
+  // A glitch cuts the page into cells; each shows another camera, drawn by another world.
+  float tear = 0.0;
+  if (uGlitch > 0.0) {
+    float beat = floor(uStep / 2.0);
+    vec2 cells = vec2(7.0, 9.0);
+    float row = floor(vUv.y * cells.y);
+    vec2 cell = vec2(floor(vUv.x * cells.x + hash(vec2(row, beat)) * 2.0), row);
+    float chance = hash(cell + beat * 1.7);
+    float reach = falling(0.20, 0.62, distance(vUv, uCenter));
+    if (chance < uGlitch * reach) {
+      vec2 middle = uCenter * uSize, d = px - middle;
+      float trick = hash(cell + beat + 4.0);
+      d = trick < 0.3 ? d.yx * vec2(1.0, -1.0) : trick < 0.6 ? d * 0.55 : d + vec2(trick - 0.8, 0.0) * uSize.y * 0.5;
+      px = middle + d;
+      worldLook = figureLook = int(floor(hash(cell + beat * 2.0 + 8.0) * float(LOOK_COUNT)));
+      tear = 1.0;
+    }
+  }
+
+  // A camera whip drags the background into hard blocks, never into blur.
+  float whip = length(uSmear);
+  if (whip > 0.0 && !isFigure(shapeAt(px).z)) {
+    vec2 along = uSmear / whip, over = vec2(-along.y, along.x);
+    float lane = floor(dot(px, over) / (7.0 * uPixel)) ;
+    lane = floor(lane / (1.0 + floor(hash(vec2(floor(lane / 4.0), 1.0)) * 3.0)));
+    float block = uSize.y * whip * (0.25 + hash(vec2(lane, uStep)));
+    float slide = hash(vec2(lane, uStep + 3.0)) * block;
+    vec2 dragged = over * dot(px, over) + along * ((floor((dot(px, along) + slide) / block) + 0.5) * block - slide);
+    if (!isFigure(shapeAt(dragged).z)) px = dragged;
+  }
+
+  if (uImpact > 0.5) {
+    outColor = vec4(addBurst(impactFrame(px), px, uLineNear, vec3(1.0, 0.98, 0.90)), 1.0);
+    return;
+  }
+
+  float depth = shapeAt(px).z;
   // Out of focus means the colour plates slip apart, never a lens blur.
-  vec2 slip = vec2(5.2, 1.7) * uPixel * blur;
+  float blur = max(misregister(depth) * (isFigure(depth) ? 1.0 : slipFarOf(worldLook)), slipOf(isFigure(depth) ? figureLook : worldLook)) * uMisprint;
+  vec2 slip = vec2(5.2, 1.7) * uPixel * (blur + tear * 1.6);
   vec3 color;
-  if (blur > 0.01) {
-    color.r = printAt(px + slip, blur).r;
-    color.g = printAt(px, blur).g;
-    color.b = printAt(px - slip, blur).b;
+  if (blur + tear > 0.01) {
+    float own = isFigure(depth) ? 0.0 : blur;
+    for (int i = 0; i < 3; i++) color[i] = printAt(px + slip * float(1 - i), own, worldLook, figureLook)[i];
   } else {
-    color = printAt(px, 0.0);
+    color = printAt(px, 0.0, worldLook, figureLook);
   }
-  if (uDots > 0.5) color = addHalo(color, px);
+  if (uDots > 0.5 && worldLook == 0) color = addHalo(color, px);
+  if (uEnergy > 0.0) color = addEnergy(color, px);
 
-  // Impact frame: ink streaks rush to the centre and leave the figure clear.
-  if (uBurst > 0.0) {
-    vec2 d = (px - uCenter * uSize) / uSize.y;
-    float ray = atan(d.y, d.x) * 28.0;
-    float r = length(d);
-    float pick = hash(vec2(floor(ray), uStep));
-    float wedge = 1.0 - abs(fract(ray) - 0.5) * 2.0;
-    float start = 0.42 + 0.35 * hash(vec2(floor(ray), uStep + 9.0));
-    float streak = step(0.55, pick) * smoothstep(0.0, 0.06, wedge * (r - start)) * uBurst;
-    color = mix(color, pick > 0.8 ? vec3(1.0, 0.96, 0.82) : uLineNear, step(0.5, streak));
+  // A cut-out has a white paper edge and a hard shadow on the page behind it.
+  if (cutoutOf(figureLook) > 0.5 && !isFigure(depth)) {
+    float edge = 0.0, shadow = 0.0;
+    for (int i = 0; i < 10; i++) {
+      float a = float(i) * 0.6283;
+      float rough = 5.5 + 3.0 * noise(px / (9.0 * uPixel) + uStep);
+      vec2 o = vec2(cos(a), sin(a)) * rough * uPixel;
+      edge = max(edge, float(isFigure(shapeAt(px + o).z)));
+      shadow = max(shadow, float(isFigure(shapeAt(px + o + vec2(-9.0, 9.0) * uPixel).z)));
+    }
+    color = mix(color, vec3(0.05), shadow * 0.75);
+    color = mix(color, vec3(0.98, 0.97, 0.93), edge);
   }
+  if (uBurst > 0.0) color = addBurst(color, px, uLineNear, vec3(1.0, 0.96, 0.82));
 
-  // Cheap paper: ink soaks in unevenly.
-  float paper = noise(px / (1.4 * uPixel)) * 0.6 + noise(px / (90.0 * uPixel)) * 0.4;
-  color *= 0.95 + 0.09 * paper;
-  color = max(color, vec3(0.035, 0.02, 0.07));
-  outColor = vec4(color, 1.0);
+  outColor = vec4(clamp(color, vec3(0.03, 0.02, 0.05), vec3(1.0)), 1.0);
 }`;
 
+/**
+ * Draws a scene of ink materials as a printed page.
+ * looks: { name: look } this renderer can draw with (see shaders/layers.js); fewer looks compile faster.
+ * effects: { effectNames, effectShader } from shaders/effects.js, or nothing.
+ */
 export class PrintRenderer {
-  constructor(renderer) {
+  #looks;
+  #effects;
+
+  constructor(renderer, { looks = LOOKS, effects = NO_EFFECTS } = {}) {
     this.renderer = renderer;
     this.targets = new Map();
+    this.#looks = Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, checkLook(look)]));
+    this.#effects = effects;
     this.uniforms = {
-      tInk: { value: null }, tShape: { value: null },
+      tInk: { value: null }, tShape: { value: null }, tPlace: { value: null }, uMetre: { value: 1 }, tLayers: { value: null },
+      uDrawnCount: { value: 0 },
+      uDrawn: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
+      uDrawnMore: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
       uSize: { value: new THREE.Vector2() }, uPixel: { value: 1 },
       uStep: { value: 0 }, uFocus: { value: 3 }, uFocusRange: { value: 1.5 },
-      uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uBurst: { value: 0 },
+      uCenter: { value: new THREE.Vector2(0.5, 0.5) },
+      uWorldLook: { value: 0 }, uFigureLook: { value: 0 },
+      uMoodDeep: { value: new THREE.Color(0.10, 0.20, 0.42) }, uMoodLight: { value: new THREE.Color(0.98, 0.55, 0.62) },
+      uScript: { value: 0 }, uAirReach: { value: 0 }, uRimSide: { value: new THREE.Vector2() },
+      uKeyInk: { value: new THREE.Color(1, 1, 1) }, uShadeInk: { value: new THREE.Color(1, 1, 1) }, uRimInk: { value: new THREE.Color(1, 1, 1) },
+      uAirLow: { value: new THREE.Color(1, 1, 1) }, uAirHigh: { value: new THREE.Color(1, 1, 1) },
+      uBurst: { value: 0 }, uImpact: { value: 0 }, uGlitch: { value: 0 }, uEnergy: { value: 0 }, uSplit: { value: 0 },
+      uSmear: { value: new THREE.Vector2() },
       uDots: { value: 1 }, uHatch: { value: 1 }, uLines: { value: 1 }, uMisprint: { value: 1 },
       uLineNear: { value: new THREE.Vector3(0.05, 0.02, 0.10) },
       uLineFar: { value: new THREE.Vector3(0.20, 0.05, 0.42) },
@@ -291,10 +593,71 @@ export class PrintRenderer {
     this.page = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: this.uniforms,
       vertexShader: 'out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: printShader,
     }));
     this.page.frustumCulled = false;
     this.pageCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.#compile();
+  }
+
+  /** The names of the looks, in shader order. */
+  get lookNames() {
+    return Object.keys(this.#looks);
+  }
+
+  /** Adds or replaces a look. Compiles the shader again, which takes a moment. */
+  setLook(name, look) {
+    this.#looks[name] = checkLook(look);
+    this.#compile();
+  }
+
+  /** Changes settings of one layer without compiling. */
+  tune(name, layerIndex, { params = {}, tints = {}, strength } = {}) {
+    this.#lookNumber(name);
+    const look = this.#looks[name], old = look.layers[layerIndex];
+    if (!old) throw new Error(`${name} has no layer ${layerIndex}`);
+    const layers = look.layers.with(layerIndex, {
+      ...old, params: { ...old.params, ...params }, tints: { ...old.tints, ...tints }, strength: strength ?? old.strength,
+    });
+    this.#looks[name] = checkLook({ ...look, layers });
+    this.#writeSettings();
+  }
+
+  #compile() {
+    this.page.material.fragmentShader = printShader(compileLooks(this.#looks), this.#effects.effectShader);
+    this.page.material.needsUpdate = true;
+    this.#writeSettings();
+  }
+
+  #writeSettings() {
+    this.uniforms.tLayers.value?.dispose();
+    const { data, width, height } = layerSettings(this.#looks);
+    const settings = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType);
+    settings.needsUpdate = true;
+    this.uniforms.tLayers.value = settings;
+  }
+
+  #lookNumber(name) {
+    const number = this.lookNames.indexOf(name);
+    if (number < 0) throw new Error(`unknown look: ${name}`);
+    return number;
+  }
+
+  // Drawn effects are placed in the scene but drawn on the page.
+  #placeDrawn(drawn, camera, width, height) {
+    const at = new THREE.Vector3();
+    const scale = height / 2 / Math.tan(camera.fov * Math.PI / 360);
+    let count = 0;
+    for (const { kind, at: place, size, age, seed = 0, angle = 0 } of drawn) {
+      const number = this.#effects.effectNames.indexOf(kind);
+      if (number < 0) throw new Error(`unknown effect: ${kind}`);
+      const depth = -at.copy(place).applyMatrix4(camera.matrixWorldInverse).z;
+      if (depth < camera.near || count === DRAWN_LIMIT) continue;
+      at.applyMatrix4(camera.projectionMatrix);
+      this.uniforms.uDrawn.value[count].set((at.x + 1) / 2 * width, (at.y + 1) / 2 * height, size / 2 * scale / depth, depth);
+      this.uniforms.uDrawnMore.value[count].set(number, age, seed, angle);
+      count++;
+    }
+    this.uniforms.uDrawnCount.value = count;
   }
 
   /** Switch one part of the style: 'Paint', 'Dots', 'Hatch', 'Lines' or 'Misprint'. */
@@ -304,33 +667,84 @@ export class PrintRenderer {
   }
 
   /**
-   * Draws the scene. options: output (render target, or null for the screen), width, height, pixel,
-   * step (drawing number), focus (distance in register), center (0..1 on screen), burst (0..1).
+   * Draws the scene. Options:
+   * output (render target, or null for the screen), width, height, pixel (page pixels per design unit),
+   * step (drawing number), focus (distance in register), center (the figure on the page, 0..1);
+   * world and figure: names of looks; mood: [deep, light] colours for the mood layer;
+   * drawn: up to 8 of { kind, at (Vector3), size (metres), age 0..1, seed 0..1, angle } from the effect library;
+   * script: the scene's light, { strength, key, shade, rim, rimSide [x, y], airLow, airHigh, reach (metres),
+   *   sun (direction to it), sunSize (metres of scene that cast shadows) }, colours as THREE.Color;
+   * effects, all off when left out: burst 0..1, impact 0 | 1 | 2, glitch 0..1, energy 0..1,
+   * split 0, or 1, 2.. for strips of different looks, smear [x, y] in page heights.
    */
-  render(scene, camera, { output = null, width, height, pixel, step, focus, center, burst = 0 }) {
-    const data = this.#target(width, height);
+  render(scene, camera, { output = null, width, height, pixel, step, focus, center, world = 'print', figure = 'print', mood, script, drawn = [], effects = {} }) {
+    if (width < 1 || height < 1) return;
     const u = this.uniforms;
+    this.#useScript(script, scene);
+    const data = this.#target(width, height);
     this.renderer.setRenderTarget(data);
     this.renderer.render(scene, camera);
-    [u.tInk.value, u.tShape.value] = data.textures;
+    this.#placeDrawn(drawn, camera, width, height);
+    [u.tInk.value, u.tShape.value, u.tPlace.value] = data.textures;
+    u.uMetre.value = height / 2 / Math.tan(camera.fov * Math.PI / 360);
     u.uSize.value.set(width, height);
     u.uPixel.value = pixel;
     u.uStep.value = step % 997;
     u.uFocus.value = focus;
     u.uFocusRange.value = focus * 0.6;
     u.uCenter.value.copy(center);
-    u.uBurst.value = burst;
+    u.uWorldLook.value = this.#lookNumber(world);
+    u.uFigureLook.value = this.#lookNumber(figure);
+    if (mood) {
+      u.uMoodDeep.value.copy(mood[0]);
+      u.uMoodLight.value.copy(mood[1]);
+    }
+    const { burst = 0, impact = 0, glitch = 0, energy = 0, split = 0, smear = [0, 0] } = effects;
+    Object.entries({ uBurst: burst, uImpact: impact, uGlitch: glitch, uEnergy: energy, uSplit: split }).forEach(([name, value]) => { u[name].value = value; });
+    u.uSmear.value.set(...smear);
     this.renderer.setRenderTarget(output);
     this.renderer.render(this.page, this.pageCamera);
     this.renderer.setRenderTarget(null);
   }
 
+  #useScript(script, scene) {
+    const u = this.uniforms;
+    u.uScript.value = script?.strength ?? 0;
+    sun.uSunOn.value = 0;
+    if (!script) return;
+    for (const [uniform, name] of [['uKeyInk', 'key'], ['uShadeInk', 'shade'], ['uRimInk', 'rim'], ['uAirLow', 'airLow'], ['uAirHigh', 'airHigh']]) u[uniform].value.copy(script[name]);
+    u.uAirReach.value = script.reach;
+    u.uRimSide.value.set(...script.rimSide);
+    if (script.sun) this.#castShadows(scene, script.sun, script.sunSize);
+  }
+
+  // The scene seen from the sun; its depth tells what lies in shadow.
+  #castShadows(scene, direction, size) {
+    const depth = size * 6;   // tall things outside the lit square still throw their shadow into it
+    this.sunCamera ??= new THREE.OrthographicCamera();
+    Object.assign(this.sunCamera, { left: -size / 2, right: size / 2, top: size / 2, bottom: -size / 2, near: 0, far: depth });
+    this.sunCamera.position.copy(direction).normalize().multiplyScalar(depth / 2);
+    this.sunCamera.lookAt(0, 0, 0);
+    this.sunCamera.updateProjectionMatrix();
+    this.sunCamera.updateMatrixWorld();
+    const target = this.#target(SHADOW_SIZE, SHADOW_SIZE, THREE.FloatType);
+    sun.tSun.value = null;
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(scene, this.sunCamera);
+    sun.uSunOn.value = 1;
+    sun.uSun.value.copy(direction).normalize();
+    sun.uSunView.value.multiplyMatrices(this.sunCamera.projectionMatrix, this.sunCamera.matrixWorldInverse);
+    sun.uSunDepth.value = depth;
+    sun.uSunWidth.value = size;
+    sun.tSun.value = target.textures[1];
+  }
+
   // One data target per size in use; a resize drops the old ones.
-  #target(width, height) {
+  #target(width, height, type = THREE.HalfFloatType) {
     const key = `${width}x${height}`;
     if (!this.targets.has(key)) {
       this.targets.set(key, new THREE.WebGLRenderTarget(width, height, {
-        count: 2, type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+        count: 3, type, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
       }));
     }
     return this.targets.get(key);

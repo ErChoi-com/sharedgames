@@ -35,6 +35,7 @@ export class Panels {
         const corners = view.corners.map(([x, y]) => [
           x + Math.sign(x - center[0]) * grow * pixel / width,
           y + Math.sign(y - center[1]) * grow * pixel / height]);
+        mesh.geometry.dispose();   // three.js does not free replaced attributes by itself
         mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [x, y, 0]), 3));
         mesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [(x - left) / w, (y - bottom) / h]), 2));
         mesh.geometry.setIndex([0, 1, 2, 0, 2, 3]);
@@ -45,14 +46,15 @@ export class Panels {
     }
   }
 
-  draw(renderer, scene, mainCamera, { pixel, step }) {
+  draw(renderer, scene, mainCamera, { pixel, step, world, figure, mood }) {
     const aim = new THREE.Vector3();
     const offset = new THREE.Vector3();
+    const turn = new THREE.Quaternion();
     for (const view of this.views) {
       const { width, height } = view.target;
       this.figure.locate(view.joint, aim);
-      if (view.joint === 'head') aim.add(offset.set(0, 0.12, 0.02).applyQuaternion(this.#turnOf('head')));
-      this.camera.position.copy(aim).add(offset.set(...view.offset).applyQuaternion(this.#turnOf(view.joint)));
+      if (view.joint === 'head') aim.add(offset.set(0, 0.12, 0.02).applyQuaternion(this.figure.turnOf('head', turn)));
+      this.camera.position.copy(aim).add(offset.set(...view.offset).applyQuaternion(this.figure.turnOf(view.joint, turn)));
       this.camera.up.copy(mainCamera.up).applyQuaternion(mainCamera.quaternion);
       this.camera.fov = view.fov;
       this.camera.aspect = width / height;
@@ -60,15 +62,11 @@ export class Panels {
       this.camera.lookAt(aim);
       this.print.render(scene, this.camera, {
         output: view.target, width, height, pixel, step,
-        focus: this.camera.position.distanceTo(aim), center: { x: 0.5, y: 0.5 },
+        focus: this.camera.position.distanceTo(aim), center: { x: 0.5, y: 0.5 }, world, figure, mood,
       });
       renderer.autoClear = false;
       renderer.render(view.scene, this.page);
       renderer.autoClear = true;
     }
-  }
-
-  #turnOf(joint) {
-    return this.figure.joints[joint].getWorldQuaternion(new THREE.Quaternion());
   }
 }

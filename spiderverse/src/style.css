@@ -15,13 +15,22 @@ canvas:active { cursor: grabbing; }
 #word[data-place="1"] { right: 5%; top: 12%; rotate: -8deg; }
 #word[data-place="2"] { left: 5%; bottom: 20%; rotate: -11deg; }
 
+#caption {
+  position: fixed; left: 3%; top: 4%; margin: 0; max-width: min(15em, 60vw); padding: .45em .8em .5em; pointer-events: none; rotate: -1.2deg;
+  background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--pink), -3px -2px 0 var(--cyan);
+  font: 700 clamp(15px, 2.6vmin, 26px)/1.25 "Comic Neue", "Comic Sans MS", sans-serif; text-transform: uppercase;
+}
+#caption:empty { display: none; }
+
 nav { position: fixed; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 nav button {
   pointer-events: auto; padding: 7px 12px; border: 2.5px solid var(--ink); background: var(--ink); color: var(--paper);
   font: 700 14px/1.2 "Comic Neue", "Comic Sans MS", sans-serif; cursor: pointer; opacity: .8;
 }
 nav button[aria-pressed="true"] { background: var(--paper); color: var(--ink); opacity: 1; box-shadow: 3px 3px 0 var(--ink); }
-nav button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+nav label { pointer-events: auto; padding: 5px 10px; border: 2.5px solid var(--ink); background: var(--yellow); color: var(--ink); font: 700 14px/1.2 "Comic Neue", "Comic Sans MS", sans-serif; box-shadow: 3px 3px 0 var(--ink); }
+nav select { font: inherit; color: inherit; background: var(--paper); border: 2px solid var(--ink); }
+nav :is(button, select):focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
 #no-webgl { display: none; }
 .no-webgl #no-webgl { display: grid; place-items: center; position: fixed; inset: 0; padding: 24px; text-align: center; color: var(--paper); font: 700 20px "Comic Neue", sans-serif; }

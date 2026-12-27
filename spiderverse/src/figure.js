@@ -1,94 +1,46 @@
-// The courier: an original character. A smooth body grown from simple shapes, posed drawing by drawing.
+// Turns a character from the cast into a body: smooth, grown from simple shapes, posed drawing by drawing.
 import * as THREE from 'three';
+import { CAST } from './cast.js';
 import { inkMaterial } from './print.js';
 import { surfaceNet } from './surface-net.js';
 
 const RAD = Math.PI / 180;
-
-// Joints in the rest pose (arms out, facing +z), in metres. [parent, x, y, z]
-const JOINTS = {
-  hips: [null, 0, 0, 0],
-  spine: ['hips', 0, 0.16, 0],
-  chest: ['spine', 0, 0.34, 0],
-  head: ['chest', 0, 0.60, 0.01],
-  armL: ['chest', 0.17, 0.49, 0], foreL: ['armL', 0.46, 0.49, 0], handL: ['foreL', 0.74, 0.49, 0],
-  armR: ['chest', -0.17, 0.49, 0], foreR: ['armR', -0.46, 0.49, 0], handR: ['foreR', -0.74, 0.49, 0],
-  legL: ['hips', 0.10, -0.04, 0], shinL: ['legL', 0.11, -0.52, 0.01], footL: ['shinL', 0.11, -0.98, -0.01],
-  legR: ['hips', -0.10, -0.04, 0], shinR: ['legR', -0.11, -0.52, 0.01], footR: ['shinR', -0.11, -0.98, -0.01],
-};
-const JOINT_NAMES = Object.keys(JOINTS);
-
-function capsule(ax, ay, az, bx, by, bz, ra, rb) {
-  const dx = bx - ax, dy = by - ay, dz = bz - az;
-  const len2 = dx * dx + dy * dy + dz * dz;
-  return (x, y, z) => {
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / len2));
-    return Math.hypot(x - ax - t * dx, y - ay - t * dy, z - az - t * dz) - (ra + t * (rb - ra));
-  };
-}
-
-function ellipsoid(cx, cy, cz, rx, ry, rz) {
-  return (x, y, z) => {
-    const px = x - cx, py = y - cy, pz = z - cz;
-    const k = Math.hypot(px / rx, py / ry, pz / rz);
-    const g = Math.hypot(px / (rx * rx), py / (ry * ry), pz / (rz * rz));
-    return g < 1e-6 ? -Math.min(rx, ry, rz) : k * (k - 1) / g;
-  };
-}
-
-function box(cx, cy, cz, hx, hy, hz, round) {
-  return (x, y, z) => {
-    const qx = Math.abs(x - cx) - hx + round, qy = Math.abs(y - cy) - hy + round, qz = Math.abs(z - cz) - hz + round;
-    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - round;
-  };
-}
-
-const hoodOpening = ellipsoid(0, 0.725, 0.17, 0.098, 0.122, 0.13);
-const hoodShell = ellipsoid(0, 0.73, -0.015, 0.155, 0.185, 0.175);
-const hoodPeak = capsule(0, 0.80, -0.08, 0, 0.74, -0.20, 0.09, 0.035);
-
-// Every part: [joint that moves it, shape, how softly it melts into the rest]
-function bodyParts() {
-  const parts = [
-    ['hips', ellipsoid(0, -0.03, 0, 0.165, 0.12, 0.125), 0.04],
-    ['spine', capsule(0, 0.03, 0, 0, 0.24, 0, 0.165, 0.150), 0.05],
-    ['chest', ellipsoid(0, 0.37, 0, 0.205, 0.18, 0.145), 0.06],
-    ['chest', capsule(-0.12, 0.49, -0.01, 0.12, 0.49, -0.01, 0.085, 0.085), 0.05],
-    ['chest', box(0, 0.32, -0.185, 0.125, 0.165, 0.065, 0.035), 0.008],
-    ['head', (x, y, z) => Math.max(Math.min(hoodShell(x, y, z), hoodPeak(x, y, z)), -hoodOpening(x, y, z)), 0.035],
-    ['head', ellipsoid(0, 0.722, 0.035, 0.098, 0.125, 0.112), 0.005],
-  ];
-  for (const [side, s] of [['L', 1], ['R', -1]]) {
-    parts.push(
-      [`arm${side}`, capsule(s * 0.17, 0.49, 0, s * 0.45, 0.49, 0, 0.088, 0.072), 0.05],
-      [`fore${side}`, capsule(s * 0.46, 0.49, 0, s * 0.665, 0.49, 0, 0.072, 0.082), 0.03],
-      [`hand${side}`, ellipsoid(s * 0.79, 0.49, 0, 0.065, 0.026, 0.048), 0.02],
-      [`hand${side}`, capsule(s * 0.76, 0.487, 0.035, s * 0.81, 0.48, 0.088, 0.018, 0.013), 0.012],
-      [`leg${side}`, capsule(s * 0.10, -0.05, 0, s * 0.11, -0.50, 0.01, 0.108, 0.070), 0.03],
-      [`shin${side}`, capsule(s * 0.11, -0.52, 0.01, s * 0.11, -0.86, -0.01, 0.070, 0.052), 0.03],
-      [`foot${side}`, capsule(s * 0.11, -0.90, -0.02, s * 0.11, -0.97, -0.02, 0.062, 0.070), 0.01],
-      [`foot${side}`, capsule(s * 0.11, -1.0, -0.03, s * 0.12, -1.01, 0.15, 0.066, 0.058), 0.03],
-      [`foot${side}`, box(s * 0.115, -1.055, 0.055, 0.074, 0.026, 0.165, 0.022), 0.004],
-    );
-    for (const finger of [-0.030, -0.010, 0.010, 0.030]) parts.push(
-      [`hand${side}`, capsule(s * 0.83, 0.49, finger, s * (0.915 - Math.abs(finger) * 0.6), 0.482, finger * 1.35, 0.0145, 0.011), 0.008]);
-  }
-  return parts;
-}
+const UP = new THREE.Vector3(0, 1, 0);
+const JOINT_NAMES = Object.keys(CAST.courier.joints);   // the same 16 for everyone
+const CELL = 0.0125;
 
 function smoothMin(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - h * h * k * 0.25;
 }
 
-function bodyGeometry() {
-  const parts = bodyParts();
+// Finds the few parts that can matter at a point. Space is cut into blocks, and each block remembers its own.
+function partFinder(parts) {
+  const BLOCK = 0.1;
+  const REACH = BLOCK * Math.sqrt(3) / 2;   // block centre to corner
+  const MARGIN = 0.16;                      // melting distance, plus the error of the stretched shapes
+  const blocks = new Map();
+  const near = (bx, by, bz) => {
+    const all = parts.map(([, shape]) => shape((bx + 0.5) * BLOCK, (by + 0.5) * BLOCK, (bz + 0.5) * BLOCK));
+    const closest = Math.min(...all);
+    return closest > REACH + MARGIN ? [] : parts.filter((_, i) => all[i] < closest + 2 * REACH + MARGIN);
+  };
+  return (x, y, z) => {
+    const bx = Math.floor(x / BLOCK), by = Math.floor(y / BLOCK), bz = Math.floor(z / BLOCK);
+    const at = (bx + 64) * 16384 + (by + 64) * 128 + bz + 64;
+    if (!blocks.has(at)) blocks.set(at, near(bx, by, bz));
+    return blocks.get(at);
+  };
+}
+
+function bodyGeometry({ parts, box }) {
+  const partsNear = partFinder(parts);
   const distance = (x, y, z) => {
     let d = 1;
-    for (const [, shape, soft] of parts) d = smoothMin(d, shape(x, y, z), soft);
+    for (const [, shape, soft] of partsNear(x, y, z)) d = smoothMin(d, shape(x, y, z), soft);
     return d;
   };
-  const { positions, indices } = surfaceNet(distance, [-1.0, -1.12, -0.32], [1.0, 0.98, 0.28], 0.0125);
+  const { positions, indices } = surfaceNet(distance, ...box, CELL);
   const count = positions.length / 3;
   const normals = new Float32Array(count * 3);
   const skinIndex = new Uint16Array(count * 4);
@@ -104,7 +56,7 @@ function bodyGeometry() {
 
     // A point follows the joints whose parts are closest to it.
     const nearest = new Map();
-    for (const [joint, shape] of parts) nearest.set(joint, Math.min(nearest.get(joint) ?? 1, shape(x, y, z)));
+    for (const [joint, shape] of partsNear(x, y, z)) nearest.set(joint, Math.min(nearest.get(joint) ?? 1, shape(x, y, z)));
     const top = [...nearest].map(([joint, d]) => [JOINT_NAMES.indexOf(joint), (Math.max(d, 0) + 0.02) ** -4])
       .sort((a, b) => b[1] - a[1]).slice(0, 4);
     const total = top.reduce((sum, [, w]) => sum + w, 0);
@@ -119,74 +71,13 @@ function bodyGeometry() {
   return geometry;
 }
 
-// Clothes are painted by rest position, so every seam is a crisp drawn line.
-const CLOTHES = /* glsl */`
-void surface(inout vec3 color, inout float glow, inout float id) {
-  const vec3 YELLOW = vec3(1.0, 0.70, 0.04), PINK = vec3(1.0, 0.10, 0.42), NAVY = vec3(0.10, 0.10, 0.34);
-  const vec3 TEAL = vec3(0.02, 0.66, 0.68), PAPER = vec3(0.98, 0.94, 0.86), DARK = vec3(0.07, 0.04, 0.15);
-  key = cameraKey();
-  brushAt = vRest;
-  brushSize = 0.075;
-  vec3 p = vRest;
-  float side = abs(p.x);
-  color = YELLOW; id = 0.10;
-  if (p.y < -0.09) {
-    color = NAVY; id = 0.20;
-    if (side > 0.165 - (-p.y) * 0.03 && p.y > -0.84) { color = PINK; id = 0.25; }
-    if (p.y > -0.60 && p.y < -0.44 && p.z > 0.045) { color = vec3(0.17, 0.18, 0.52); id = 0.28; }
-    if (p.y < -0.86) { color = PAPER; id = 0.30; }
-    if (p.y < -0.93 && p.z < 0.02 && p.y > -1.03) { color = TEAL; id = 0.33; }
-    if (p.y < -0.93 && p.z > 0.145) { color = TEAL; id = 0.34; }
-    if (p.y < -1.035) { color = PINK; id = 0.36; }
-  } else if (p.y < -0.045 && side < 0.3) {
-    color = DARK; id = 0.40;
-  } else if (side > 0.72) {
-    color = PINK; id = 0.45;
-  } else if (side > 0.665) {
-    color = DARK; id = 0.50;
-  } else if (side > 0.30 && side < 0.37) {
-    color = PAPER; id = 0.55;
-  } else if (side < 0.3 && p.y < 0.56) {
-    if (p.y > 0.30 && p.y < 0.36) { color = PAPER; id = 0.56; }
-    if (p.z > 0.0 && side < 0.007 && p.y < 0.5) { color = DARK; id = 0.58; }
-  }
-  if (p.z < -0.128 && p.y > 0.13 && p.y < 0.52 && side < 0.14) {
-    color = TEAL; id = 0.60;
-    if (p.y > 0.36) { color = vec3(0.01, 0.42, 0.52); id = 0.63; }
-    if (abs(p.y - 0.36) < 0.03 && side < 0.03) { color = YELLOW; id = 0.66; }
-  }
-  // Inside the hood: a dark mask with one bright slanted visor.
-  float opening = length((p - vec3(0.0, 0.725, 0.17)) / vec3(0.106, 0.130, 0.140));
-  if (opening < 1.0 && p.y > 0.58) {
-    color = DARK; id = 0.80;
-    float brow = p.y - 0.745 - side * 0.26;
-    if (abs(brow) < 0.030 - side * 0.08 && p.z > 0.05) { color = vec3(0.25, 1.0, 0.95); glow = 1.0; id = 0.90; }
-  }
-  // Neon from the street: a cyan edge on one side, a pink one on the other.
-  vec3 toEye = normalize(cameraPosition - vWorld);
-  float rim = 1.0 - max(dot(n, toEye), 0.0);
-  // It is made of dots that sit on the clothes, and closes to a solid edge.
-  vec3 facing = abs(n);
-  vec2 cloth = facing.x > facing.y && facing.x > facing.z ? p.yz : facing.y > facing.z ? p.xz : p.xy;
-  float dotted = 0.62 - length(fract(cloth / 0.013) - 0.5);
-  float cool = smoothstep(0.42, 0.72, rim) * smoothstep(0.1, 0.5, -n.x);
-  float warm = smoothstep(0.48, 0.78, rim) * smoothstep(0.2, 0.6, -n.y);
-  if (glow < 0.5 && dotted > 0.62 - cool * 0.75) { color = vec3(0.10, 0.85, 1.0); glow = 1.0; }
-  else if (glow < 0.5 && dotted > 0.62 - warm * 0.75) { color = vec3(1.0, 0.16, 0.55); glow = 1.0; }
-}`;
-
-const SCARF = /* glsl */`
-void surface(inout vec3 color, inout float glow, inout float id) {
-  key = cameraKey();
-  brushAt = vRest;
-  brushSize = 0.09;
-  bool stripe = fract(vRest.x * 5.0) > 0.78;
-  color = stripe ? vec3(0.98, 0.94, 0.86) : vec3(1.0, 0.08, 0.36);
-  id = stripe ? 0.97 : 0.94;
-}`;
-
 // Poses in degrees per joint [x, y, z]. `root` turns the whole body.
 export const POSES = {
+  stand: {
+    root: [0, 0, 0], spine: [-3, 0, 0], chest: [2, 0, 0], head: [2, 0, 0],
+    armL: [0, -10, -58], foreL: [0, -26, 0], armR: [0, 10, 58], foreR: [0, 26, 0],
+    legL: [-4, 0, 7], shinL: [6, 0, 0], footL: [-2, 0, 0], legR: [2, 0, -7], shinR: [4, 0, 0], footR: [-6, 0, 0],
+  },
   spread: {
     root: [62, 0, 8], spine: [-14, 0, 0], chest: [-14, 6, 0], head: [-34, 8, 0],
     armL: [0, 18, 22], foreL: [0, -28, 18], armR: [0, -10, -30], foreR: [0, 34, -8],
@@ -219,16 +110,13 @@ void surface(inout vec3 color, inout float glow, inout float id) {
 }`;
 const ECHO_COLORS = [new THREE.Color(1.0, 0.10, 0.42), new THREE.Color(0.05, 0.80, 0.95)];
 
-const SCARF_POINTS = 16;
-const SCARF_LENGTH = 1.5;
-
 // One body: a skeleton of its own around the shared mesh.
 class Body {
-  constructor(geometry, material) {
+  constructor(rest, geometry, material) {
     this.joints = {};
-    for (const [name, [parent, x, y, z]] of Object.entries(JOINTS)) {
+    for (const [name, [parent, x, y, z]] of Object.entries(rest)) {
       const joint = this.joints[name] = new THREE.Bone();
-      const from = parent ? JOINTS[parent].slice(1) : [0, 0, 0];
+      const from = parent ? rest[parent].slice(1) : [0, 0, 0];
       joint.position.set(x - from[0], y - from[1], z - from[2]);
       if (parent) this.joints[parent].add(joint);
     }
@@ -255,21 +143,98 @@ class Body {
   }
 }
 
+const RINGS = 16;
+
+// Cloth or hair in the wind. It is a formula of time, so any moment can be drawn on its own.
+class Ribbon {
+  constructor(spec) {
+    this.spec = spec;
+    const { sides, length } = spec;
+    const geometry = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal']) {
+      geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(RINGS * sides * 3), 3));
+    }
+    // A ribbon has no rest pose, so its length and width coordinates stand in for vRest.
+    const rest = new Float32Array(RINGS * sides * 3);
+    const indices = [];
+    const quads = sides === 2 ? 1 : sides;   // a flat band, or a tube all the way round
+    for (let i = 0; i < RINGS; i++) for (let k = 0; k < sides; k++) {
+      rest[(i * sides + k) * 3] = i / (RINGS - 1) * length;
+      rest[(i * sides + k) * 3 + 1] = this.#around(k)[0];
+      if (!i || k >= quads) continue;
+      const a = (i - 1) * sides + k, b = (i - 1) * sides + (k + 1) % sides;
+      indices.push(a, b, a + sides, b, b + sides, a + sides);
+    }
+    geometry.setAttribute('rest', new THREE.BufferAttribute(rest, 3));
+    geometry.setIndex(indices);
+    const material = inkMaterial(spec.surface, {}, THREE.DoubleSide);
+    material.vertexShader = material.vertexShader
+      .replace('void main() {', 'in vec3 rest;\nvoid main() {')
+      .replace('vRest = position', 'vRest = rest');
+    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+  }
+
+  // Where point k of a ring lies: [across, out of the band], -1..1.
+  #around(k) {
+    const { sides } = this.spec;
+    if (sides === 2) return [k * 2 - 1, 0];
+    return [-Math.cos(k / sides * 2 * Math.PI), Math.sin(k / sides * 2 * Math.PI)];
+  }
+
+  draw(joints, time, wind) {
+    const { joint, at, away, awayOf, pull, length, width, depth, belly, sides, drift, wave, phase, turns, follow } = this.spec;
+    const start = joints[joint].localToWorld(new THREE.Vector3(...at));
+    const off = new THREE.Vector3(...away).transformDirection(joints[awayOf].matrixWorld);
+    const toWind = new THREE.Quaternion().setFromUnitVectors(UP, wind);
+    const bodySide = new THREE.Vector3(1, 0, 0).transformDirection(joints[joint].matrixWorld);
+    const { position, normal } = this.mesh.geometry.attributes;
+    const point = i => {
+      const t = i / (RINGS - 1);
+      const swing = t * 9 - time * 9 + phase;
+      return new THREE.Vector3(Math.sin(swing) * 0.16 * wave * t + drift * t * t, t * length * 0.9, Math.cos(swing * 0.8) * 0.13 * wave * t)
+        .applyQuaternion(toWind).add(start).addScaledVector(off, pull * (1 - Math.exp(-5 * t)));
+    };
+    const vertex = new THREE.Vector3();
+    for (let i = 0; i < RINGS; i++) {
+      const t = i / (RINGS - 1);
+      const center = point(i);
+      const along = point(i + 0.5).sub(point(i - 0.5)).normalize();
+      const twist = t * turns + Math.sin(time * 5 - t * 5 + phase) * 0.5 * Math.min(1, turns);
+      const across = new THREE.Vector3(Math.cos(twist), 0, Math.sin(twist)).applyQuaternion(toWind);
+      if (follow) across.copy(bodySide).addScaledVector(along, -bodySide.dot(along)).normalize().applyAxisAngle(along, twist);
+      const face = new THREE.Vector3().crossVectors(across, along).normalize();
+      const grow = belly * Math.sin(Math.PI * Math.sqrt(t));
+      const halfWidth = width[0] + (width[1] - width[0]) * t + grow, halfDepth = depth[0] + (depth[1] - depth[0]) * t + grow;
+      for (let k = 0; k < sides; k++) {
+        const [a, b] = this.#around(k);
+        vertex.copy(center).addScaledVector(across, a * halfWidth).addScaledVector(face, b * halfDepth);
+        position.setXYZ(i * sides + k, vertex.x, vertex.y, vertex.z);
+        if (sides === 2) vertex.copy(face);
+        else vertex.copy(across).multiplyScalar(a * halfDepth).addScaledVector(face, b * halfWidth).normalize();
+        normal.setXYZ(i * sides + k, vertex.x, vertex.y, vertex.z);
+      }
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+  }
+}
+
 export class Figure {
-  constructor() {
+  /** `character` is an entry of CAST. Building the body takes up to a second, so keep a figure you will show again. */
+  constructor(character = CAST.courier) {
     this.group = new THREE.Group();
-    const geometry = bodyGeometry();
-    this.body = new Body(geometry, inkMaterial(CLOTHES));
+    const geometry = bodyGeometry(character);
+    this.body = new Body(character.joints, geometry, inkMaterial(character.clothes));
     this.joints = this.body.joints;
-    this.echoes = ECHO_COLORS.map(color => new Body(geometry, inkMaterial(ECHO, { uColor: { value: color } })));
-    // Echoes go over the city and under the body, whatever is nearer.
-    this.body.mesh.renderOrder = 2;
+    this.echoes = ECHO_COLORS.map(color => new Body(character.joints, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
+    this.ribbons = (character.ribbons ?? []).map(spec => new Ribbon(spec));
+    // Echoes go over the city and under the body and its ribbons, whatever is nearer.
+    for (const { mesh } of [this.body, ...this.ribbons]) mesh.renderOrder = 2;
     for (const { mesh } of this.echoes) {
       mesh.renderOrder = 1;
       mesh.material.depthWrite = false;
     }
-    this.group.add(this.body.mesh, ...this.echoes.map(echo => echo.mesh));
-    this.#makeScarf();
+    this.group.add(...[this.body, ...this.echoes, ...this.ribbons].map(({ mesh }) => mesh));
   }
 
   /**
@@ -291,57 +256,13 @@ export class Figure {
     return this.joints[joint].getWorldPosition(out);
   }
 
-  /** Lays the scarf along the wind. It is a formula of time, so any moment can be drawn on its own. */
-  drawScarf(time) {
-    const neck = this.joints.head.localToWorld(new THREE.Vector3(0, -0.04, -0.09));
-    const back = new THREE.Vector3(0, 0, -1).transformDirection(this.joints.chest.matrixWorld);
-    const position = this.scarf.geometry.attributes.position;
-    const normal = this.scarf.geometry.attributes.normal;
-    const point = i => {
-      const t = i / (SCARF_POINTS - 1);
-      const wave = t * 9 - time * 9;
-      const lift = t * SCARF_LENGTH;
-      const pull = 0.28 * (1 - Math.exp(-5 * t));
-      return new THREE.Vector3(
-        neck.x + back.x * pull + Math.sin(wave) * 0.16 * t - 0.35 * t * t,
-        neck.y + back.y * pull + lift * 0.9,
-        neck.z + back.z * pull + Math.cos(wave * 0.8) * 0.13 * t);
-    };
-    for (let i = 0; i < SCARF_POINTS; i++) {
-      const t = i / (SCARF_POINTS - 1);
-      const center = point(i);
-      const along = point(i + 0.5).sub(point(i - 0.5)).normalize();
-      const twist = t * 2.2 + Math.sin(time * 5 - t * 5) * 0.5;
-      const across = new THREE.Vector3(Math.cos(twist), 0, Math.sin(twist));
-      const face = new THREE.Vector3().crossVectors(across, along).normalize();
-      const half = 0.055 + 0.055 * t;
-      for (const [k, s] of [[0, -1], [1, 1]]) {
-        position.setXYZ(i * 2 + k, center.x + across.x * half * s, center.y + across.y * half * s, center.z + across.z * half * s);
-        normal.setXYZ(i * 2 + k, face.x, face.y, face.z);
-      }
-    }
-    position.needsUpdate = normal.needsUpdate = true;
+  /** World rotation of a joint, for a camera that turns along with it. */
+  turnOf(joint, out) {
+    return this.joints[joint].getWorldQuaternion(out);
   }
 
-  #makeScarf() {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SCARF_POINTS * 6), 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(SCARF_POINTS * 6), 3));
-    // The ribbon has no rest pose, so its own length coordinate stands in for vRest.
-    const rest = new Float32Array(SCARF_POINTS * 6);
-    const indices = [];
-    for (let i = 0; i < SCARF_POINTS; i++) {
-      rest[i * 6] = rest[i * 6 + 3] = i / (SCARF_POINTS - 1) * SCARF_LENGTH;
-      if (i) indices.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
-    }
-    geometry.setAttribute('rest', new THREE.BufferAttribute(rest, 3));
-    geometry.setIndex(indices);
-    const material = inkMaterial(SCARF, {}, THREE.DoubleSide);
-    material.vertexShader = material.vertexShader
-      .replace('void main() {', 'in vec3 rest;\nvoid main() {')
-      .replace('vRest = position', 'vRest = rest');
-    this.scarf = new THREE.Mesh(geometry, material);
-    this.scarf.frustumCulled = false;
-    this.group.add(this.scarf);
+  /** Lays the scarf, coat tails or hair along the wind (a unit vector; up, because the figure falls). Call after `pose`. */
+  drawScarf(time, wind = UP) {
+    for (const ribbon of this.ribbons) ribbon.draw(this.joints, time, wind);
   }
 }
