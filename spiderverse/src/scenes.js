@@ -43,8 +43,8 @@ export const SCENES = {
   corner: {
     world: 'print', focus: [0.05, 1.45, 0.1], lean: 0.008,
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
-    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 88, sun: [0.75, 0.62, 0.55], sunSize: 44,
-      fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
+    script: { key: '#ffd08a', shade: '#4a5080', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 88, sun: [0.75, 0.62, 0.55], sunSize: 44,
+      fill: { from: [-0.8, 0.25, 0.5], color: '#5a78b0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
       { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
@@ -91,8 +91,8 @@ export const SCENES = {
   street: {
     world: 'print', focus: [0.2, 0.8, 0], lean: 0.004,
     camera: { from: [-1.9, 0.75, 4.4], to: [0.5, 1.15, 0], fov: 50, roll: -4 },
-    script: { key: '#ffc890', shade: '#43309a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ff9d86', airHigh: '#3a62b8', reach: 120, sun: [0.8, 0.55, 0.6], sunSize: 30,
-      fill: { from: [-0.8, 0.2, 0.5], color: '#2f52d8' }, lamps: [{ at: [-2.6, 2.2, -1.6], color: '#ff3f92', reach: 5, power: 0.9 }] },
+    script: { key: '#ffc890', shade: '#454b7a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#f2b79a', airHigh: '#6f93bd', reach: 120, sun: [0.8, 0.55, 0.6], sunSize: 30,
+      fill: { from: [-0.8, 0.2, 0.5], color: '#5474b4' }, lamps: [{ at: [-2.6, 2.2, -1.6], color: '#ff3f92', reach: 5, power: 0.9 }] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 80], at: [0, -0.1, -20] },
       { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3 } },

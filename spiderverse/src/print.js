@@ -511,9 +511,9 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       m.light = 0.58;
     } else if (m.light <= 1.0) {
       // People keep more of their own colour in the shade, and turn into it softly; a yellow coat must stay yellow.
-      vec3 shaded = mix(uShadeInk, vec3(brightness(uShadeInk) + 0.30), 0.55 * m.figure);
-      vec3 tinge = mix(shaded, uKeyInk, mix(step(0.44, m.light), smoothstep(0.26, 0.60, m.light), m.figure));
-      m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, mix(0.30, 0.12, m.figure)), uScript);
+      vec3 shaded = mix(uShadeInk, vec3(brightness(uShadeInk) + 0.30), mix(0.35, 0.55, m.figure));
+      vec3 tinge = mix(shaded, uKeyInk, smoothstep(0.26, 0.60, m.light));
+      m.base = mix(m.base, mix(m.base * tinge * 1.25, tinge * brightness(m.base) * 1.15, 0.10), uScript);
       float rim = smoothstep(0.70, 0.84, dot(m.normal, uRimSide)) * m.figure;
       m.base = mix(m.base, uRimInk, rim);
       m.light = max(m.light, rim);
