@@ -24,6 +24,9 @@ graph TD
   main --> figure
   main --> print
   figure --> cast[cast.js]
+  cast --> shapes[cast-shapes.js]
+  cast --> clothes[cast-paint.js]
+  clothes --> shapes
   figure --> net[surface-net.js]
   figure --> print
   kit --> print
@@ -40,7 +43,7 @@ graph TD
 - `shaders/layers*.js`: the layer library and its compiler. Must not import the nodes: the node library reads the layers.
 - `shaders/surfaces*.js`: what things are made of. `shaders/effects*.js`: drawn effects. `shaders/common.js`: shared GLSL.
 - `nodes/`: node library, compiler, editor page and examples.
-- `cast.js`: the six characters as shapes and paint. `figure.js`: turns one into a posed body.
+- `cast.js`: the six characters as shapes and paint, each with a stand of their own. `cast-shapes.js`: skeleton, lofted garments, hands, shoes, ribbons. `cast-paint.js`: cloth, faces and hair. `figure.js`: turns one into a posed body.
 - `kit/`: props. `builder.js` has the basic shapes. Each kind of thing gathers its own files: `props-street.js` from `props-street-*.js`, `props-buildings.js` from `props-buildings-*.js`, `props-gear.js` and `props-vehicles.js` from `props-<thing>.js`. What several share is in `street-parts.js`, `building-parts.js`, `gear-parts.js` and `vehicle-parts.js`. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
 - `words.js`: sound words as solid lettering. `outline.js`: picture of a letter to its outline, plain numbers.
 - `skyline.js`: the hundreds of small buildings behind a bench scene, plain data (`city.js` is the towers of the moving story).

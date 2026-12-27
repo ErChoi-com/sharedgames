@@ -145,9 +145,14 @@ void surface(inout vec3 color, inout float glow, inout float id) {
 }`;
 const ECHO_COLORS = [new THREE.Color(1.0, 0.10, 0.42), new THREE.Color(0.05, 0.80, 0.95)];
 
+// Everybody stands in their own way: a pose with nearly straight legs is only a cue to do so.
+const QUIET = 25;   // degrees
+const isQuiet = pose => ['root', 'legL', 'legR', 'shinL', 'shinR'].every(name => (pose[name] ?? []).every(angle => Math.abs(angle) <= QUIET));
+
 // One body: a skeleton of its own around the shared mesh.
 class Body {
-  constructor(rest, geometry, material) {
+  constructor({ joints: rest, stand }, geometry, material) {
+    this.stand = stand;
     this.joints = {};
     for (const [name, [parent, x, y, z]] of Object.entries(rest)) {
       const joint = this.joints[name] = new THREE.Bone();
@@ -163,6 +168,10 @@ class Body {
   }
 
   pose(from, to, amount, sway) {
+    const fromStand = this.stand && isQuiet(from), toStand = this.stand && isQuiet(to);
+    if (fromStand) from = this.stand;
+    if (toStand) to = this.stand;
+    const still = (fromStand ? 1 - amount : 0) + (toStand ? amount : 0);   // feet that carry weight do not swing
     const a = new THREE.Quaternion(), b = new THREE.Quaternion(), euler = new THREE.Euler();
     const turn = (out, angles = [0, 0, 0]) => out.setFromEuler(euler.set(angles[0] * RAD, angles[1] * RAD, angles[2] * RAD));
     for (const name of ['root', ...JOINT_NAMES.slice(1)]) {
@@ -170,7 +179,8 @@ class Body {
       turn(a, from[name]);
       turn(b, to[name]);
       target.quaternion.slerpQuaternions(a, b, amount);
-      const swing = /^(arm|leg|shin)/.test(name) ? 6 : 2;
+      const planted = /^(root|leg|shin|foot)/.test(name) ? still : still * 0.8;
+      const swing = (/^(arm|leg|shin)/.test(name) ? 6 : 2) * (1 - planted);
       const phase = sway + JOINT_NAMES.indexOf(name) * 1.7;
       target.quaternion.multiply(turn(a, [Math.sin(phase) * swing, 0, Math.cos(phase * 0.8) * swing * 0.6]));
     }
@@ -223,7 +233,7 @@ class Ribbon {
   }
 
   draw(joints, time, wind, eye) {
-    const { joint, at, away, awayOf, pull, length, width, depth, belly, sides, drift, wave, phase, turns, follow } = this.spec;
+    const { joint, at, away, awayOf, pull, length, width, depth, belly, taper, sides, drift, wave, phase, turns, follow } = this.spec;
     const start = joints[joint].localToWorld(new THREE.Vector3(...at));
     const off = new THREE.Vector3(...away).transformDirection(joints[awayOf].matrixWorld);
     const toWind = new THREE.Quaternion().setFromUnitVectors(UP, wind);
@@ -249,7 +259,8 @@ class Ribbon {
       }
       const face = new THREE.Vector3().crossVectors(across, along).normalize();
       const grow = belly * Math.sin(Math.PI * Math.sqrt(t));
-      const halfWidth = width[0] + (width[1] - width[0]) * t + grow, halfDepth = depth[0] + (depth[1] - depth[0]) * t + grow;
+      const close = taper ? Math.sqrt(1 - t ** taper) : 1;
+      const halfWidth = (width[0] + (width[1] - width[0]) * t + grow) * close, halfDepth = (depth[0] + (depth[1] - depth[0]) * t + grow) * close;
       for (let k = 0; k < sides; k++) {
         const [a, b] = this.#around(k);
         vertex.copy(center).addScaledVector(across, a * halfWidth).addScaledVector(face, b * halfDepth);
@@ -270,9 +281,9 @@ export class Figure {
     const geometry = bodyGeometry(character);
     this.face = { uRagged: { value: SMOOTH }, uOwnShadow: { value: 1.3 }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
     this.express('calm');
-    this.body = new Body(character.joints, geometry, inkMaterial(character.clothes, this.face));
+    this.body = new Body(character, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;
-    this.echoes = ECHO_COLORS.map(color => new Body(character.joints, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
+    this.echoes = ECHO_COLORS.map(color => new Body(character, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
     this.ribbons = (character.ribbons ?? []).map(spec => new Ribbon(spec));
     // Echoes go over the city and under the body and its ribbons, whatever is nearer.
     for (const { mesh } of [this.body, ...this.ribbons]) mesh.renderOrder = 2;

@@ -6,8 +6,7 @@ import { CAST } from '../src/cast.js';
 import { EXPRESSIONS, Figure, POSES } from '../src/figure.js';
 
 const JOINTS = Object.keys(CAST.courier.joints);
-// The mechanic's glass bubble has an inner wall, which is a surface of its own.
-const SURFACES = { mechanic: 2 };
+const SOURCES = ['cast.js', 'cast-paint.js', 'cast-shapes.js'];
 
 function countSurfaces(index, vertexCount) {
   const root = Int32Array.from({ length: vertexCount }, (_, i) => i);
@@ -20,7 +19,7 @@ function countSurfaces(index, vertexCount) {
 }
 
 test('no smoothstep in the cast has swapped edges: GLSL leaves the result undefined', () => {
-  const source = readFileSync(new URL('../src/cast.js', import.meta.url), 'utf8');
+  const source = SOURCES.map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n');
   const calls = [...source.matchAll(/(?:smoothstep|falling)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,/g)];
   assert.ok(calls.length > 0);
   for (const [call, low, high] of calls) assert.ok(Number(low) < Number(high), call);
@@ -39,8 +38,7 @@ for (const [key, character] of Object.entries(CAST)) test(`${key}: a whole body 
   const { geometry } = figure.body.mesh;
   const position = geometry.attributes.position;
   // Head, hands and feet may be pieces of their own, on a finer grid.
-  const surfaces = SURFACES[key] ?? 1;
-  assert.ok([surfaces, surfaces + character.fine.length].includes(countSurfaces(geometry.index.array, position.count)), 'no part floats');
+  assert.ok([1, 1 + character.fine.length].includes(countSurfaces(geometry.index.array, position.count)), 'no part floats');
 
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
@@ -67,6 +65,31 @@ for (const [key, character] of Object.entries(CAST)) test(`${key}: a whole body 
   }
   assert.ok(figure.locate('head', new THREE.Vector3()).length() > 0.1);
   assert.ok(Math.abs(figure.turnOf('head', new THREE.Quaternion()).length() - 1) < 1e-6);
+});
+
+const PEOPLE = Object.entries(CAST).filter(([, { stand }]) => stand);
+
+test('five people stand in their own way, with both soles flat on one ground', () => {
+  assert.equal(PEOPLE.length, 5);
+  const stands = PEOPLE.map(([key, character]) => {
+    const figure = new Figure(character), feet = ['footL', 'footR'];
+    figure.pose(POSES.stand, POSES.stand, 1, 0.4);
+    figure.group.updateMatrixWorld(true);
+    const [left, right] = feet.map(foot => figure.locate(foot, new THREE.Vector3()).y);
+    assert.ok(Math.abs(left - right) < 0.015, `${key}: one foot floats ${left - right}`);
+    for (const foot of feet) {
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(figure.turnOf(foot, new THREE.Quaternion()));
+      assert.ok(up.y > 0.995, `${key}: ${foot} is not flat`);
+    }
+    return figure.turnOf('head', new THREE.Quaternion()).toArray().map(value => value.toFixed(2)).join();
+  });
+  assert.equal(new Set(stands).size, 5);
+});
+
+test('a pose with bent legs is left as it is', () => {
+  const plain = new Figure({ ...CAST.courier, stand: undefined }), own = new Figure();
+  for (const figure of [plain, own]) figure.pose(POSES.tuck, POSES.tuck, 1, 0);
+  assert.deepEqual(own.joints.legL.quaternion.toArray(), plain.joints.legL.quaternion.toArray());
 });
 
 test('expressions change the face, a blink closes the eyes, and unknown names are refused', () => {

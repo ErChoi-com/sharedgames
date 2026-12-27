@@ -217,7 +217,7 @@ ${SURFACE} {
   if (cut < 0.0) { color = uRoad * 0.66; outline(f, id, 0.10, 0.06); }
   float mark = roadPaint(f.at);
   float worn = noise(f.at * 9.0) * 0.6 + noise(f.at * 31.0) * 0.4;
-  if (mark < 0.0 && worn > uWear) { color = uPaintInk; if (worn < uWear + 0.05) color *= 0.72; outline(f, id, 0.22, 0.12); }
+  if (mark < 0.0 && worn > uWear) { color = mix(color, worn < uWear + 0.05 ? uPaintInk * 0.72 : uPaintInk, shows(f, 0.35)); outline(f, id, 0.22, 0.12); }
   // Tar poured over cracks: fat, glossy, lit along one side.
   float seam = ridge(f.at * 0.55 + 3.0, 0.030), side = ridge(f.at * 0.55 + vec2(3.012, 3.02), 0.030);
   if (seam > 0.5) { color = side < 0.5 ? uRoad * 1.35 : uTar; }
