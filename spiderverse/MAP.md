@@ -42,6 +42,7 @@ graph TD
 - `nodes/`: node library, compiler, editor page and examples.
 - `cast.js`: the six characters as shapes and paint. `figure.js`: turns one into a posed body.
 - `kit/`: props. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
+  `props-street.js` gathers the street things from `props-street-*.js` (kerb, poles, trade, low, trash); `street-parts.js` is what they share, `vehicle-parts.js` what they share with the vehicles.
 - `words.js`: sound words as solid lettering. `outline.js`: picture of a letter to its outline, plain numbers.
 - `scenes.js`: staging and light of the bench scenes, plain data. `bench.js` draws them.
 - `gallery.js`: the shader lab.
