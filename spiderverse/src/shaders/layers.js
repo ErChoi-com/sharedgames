@@ -8,8 +8,9 @@
 import { COLOUR_LAYERS, WARP_LAYERS } from './layers-colour.js';
 import { MARK_LAYERS } from './layers-marks.js';
 import { LINE_LAYERS, PAGE_LAYERS } from './layers-line.js';
+import { BORROWED_LAYERS } from './layers-borrowed.js';
 
-export const LAYERS = { ...WARP_LAYERS, ...COLOUR_LAYERS, ...MARK_LAYERS, ...LINE_LAYERS, ...PAGE_LAYERS };
+export const LAYERS = { ...WARP_LAYERS, ...COLOUR_LAYERS, ...MARK_LAYERS, ...LINE_LAYERS, ...PAGE_LAYERS, ...BORROWED_LAYERS };
 
 /** Where a layer applies. */
 export const PLACES = {
@@ -23,7 +24,7 @@ const PARTS = 'xyzw';
 /** Checks a look from a person or a file. Returns a complete copy, or throws with the reason. */
 export function checkLook(look) {
   if (look?.graph) look = { ...look, layers: [] };   // the graph itself is checked when it is compiled
-  else  if (!look || !Array.isArray(look.layers) || !look.layers.length) throw new Error('a look needs a list of layers');
+  else if (!look || !Array.isArray(look.layers) || !look.layers.length) throw new Error('a look needs a list of layers');
   const number = (value, fallback, name) => {
     const result = value ?? fallback;
     if (!Number.isFinite(result)) throw new Error(`${name} must be a number`);

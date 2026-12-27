@@ -23,7 +23,7 @@ const START_VIEW = { azimuth: 32, elevation: 14 };
 
 /** The page effects of PrintRenderer.render: [lowest, highest, step]. */
 const PAGE_EFFECTS = {
-  burst: [0, 1, 0.01], impact: [0, 2, 1], glitch: [0, 1, 0.01], energy: [0, 1, 0.01], split: [0, 6, 1],
+  burst: [0, 1, 0.01], impact: [0, 5, 1], glitch: [0, 1, 0.01], energy: [0, 1, 0.01], split: [0, 6, 1],
   'smear across': [-0.3, 0.3, 0.01], 'smear up': [-0.3, 0.3, 0.01], lean: [0, 1, 0.01],
 };
 const WHOLE_LOOK = { line: ['Line weight', 0, 3], slip: ['Misprint', 0, 1], slipFar: ['Far misprint', 0, 2] };

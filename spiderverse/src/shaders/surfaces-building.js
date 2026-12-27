@@ -138,8 +138,8 @@ ${SURFACE} {
   vec3 coat = shows(f, 0.3) > 0.0 ? strokes(f.at + 9.0, 0.42, 3.2, 1.45, 0.25) : vec3(0.5);
   color *= mix(1.0, coat.x > 0.72 ? 0.86 : coat.x < 0.25 ? 1.08 : 1.0, shows(f, 0.3));
   if (coat.x > 0.4 && coat.z > 0.68) color = mix(color, uStain, 0.18 * shows(f, 0.1));
-  // Tie holes near the corners.
-  vec2 h = abs(b.xy) - vec2(0.72, 0.28);
+  // Tie holes near the corners. Only walls are cast between boards; floors have none.
+  vec2 h = abs(f.flat_.y) > 0.5 ? vec2(1.0) : abs(b.xy) - vec2(0.72, 0.28);
   if (length(h) < 0.045) { color = uStain * 0.35; outline(f, id, 0.2, 0.09); }
   else if (length(h) < 0.075) bend(f, -normalize(h + 1e-4) * sign(b.xy) * 0.9 * shown);
   // Joints between the panels.

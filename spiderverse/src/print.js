@@ -469,7 +469,7 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       m.base = mix(m.base, uRimInk, rim);
       m.light = max(m.light, rim);
     }
-    if (uAirReach > 0.0 && m.figure < 0.5) {
+    if (uAirReach > 0.0 && m.figure < 0.5 && m.sky < 0.5) {
       float air = clamp(1.0 - exp(-depth * 1.6 / uAirReach), 0.0, 1.0);
       air = clamp(air + stroke * 0.35 * air, 0.0, 1.0);
       air = mix(air, floor(air * 7.0 + 0.5) / 7.0, 0.7) * (m.light > 1.0 ? 0.35 : 1.0);
@@ -488,7 +488,7 @@ vec3 addHalo(vec3 color, vec2 px) {
   float here = shapeAt(px).z;
   if (isFigure(here) || inkAt(px).a > 1.0) return color;
   const float ANGLE = 0.5;
-  float size = 7.0 * uPixel;
+  float size = 5.4 * uPixel;
   vec2 center = turn((floor(turn(px, ANGLE) / size) + 0.5) * size, -ANGLE);
   vec3 sum = vec3(0.0);
   float found = 0.0;
@@ -502,7 +502,7 @@ vec3 addHalo(vec3 color, vec2 px) {
     found += lamp;
   }
   if (found < 0.01) return color;
-  return mix(color, sum / found, dots(px / uPixel, size / uPixel, ANGLE, found * 0.11));
+  return mix(color, sum / found, dots(px / uPixel, size / uPixel, ANGLE, min(found * 0.085, 0.42)));
 }
 
 // Cosmic energy: a hot field that boils over into black dots of every size.
@@ -541,13 +541,30 @@ vec3 addBurst(vec3 color, vec2 px, vec3 dark, vec3 pale) {
 
 // The whole frame in two inks for a single drawing.
 vec3 impactFrame(vec2 px) {
+  // field, second field, body in light, body in shade, line
+  const vec3 INK = vec3(0.05, 0.02, 0.10), PAPER = vec3(1.0, 0.98, 0.90), PINK = vec3(1.0, 0.08, 0.36), SUN = vec3(1.0, 0.82, 0.05), CYAN = vec3(0.10, 0.86, 0.95), VIOLET = vec3(0.30, 0.10, 0.72);
+  int kind = int(uImpact + 0.5);
+  vec3 field = PINK, second = VIOLET, lit_ = PAPER, shade = INK, pen = INK;
+  if (kind == 2) { field = SUN; second = PINK; }
+  else if (kind == 3) { field = INK; second = VIOLET; lit_ = PINK; shade = INK; pen = PAPER; }
+  else if (kind == 4) { field = PAPER; second = CYAN; lit_ = INK; shade = INK; pen = PINK; }
+  else if (kind == 5) { field = CYAN; second = PAPER; lit_ = SUN; shade = PINK; }
   vec4 shape = shapeAt(px);
-  float lineDepth;
-  float line = lineAt(px, 1.6, lineDepth);
-  float lit = step(0.5, inkAt(px).a);
-  if (isFigure(shape.z)) return mix(mix(uLineNear, vec3(1.0, 0.98, 0.90), lit), uLineNear, line * lit);
-  vec3 field = uImpact > 1.5 ? vec3(1.0, 0.82, 0.05) : vec3(1.0, 0.08, 0.36);
-  return mix(field, uLineNear, step(0.30, line * falling(uFocus * 6.0, uFocus * 30.0, lineDepth)));
+  float lineDepth, line = lineAt(px, 1.6, lineDepth), light = min(inkAt(px).a, 1.0);
+  vec2 p = px / uPixel, away = (px - uCenter * uSize) / uSize.y;
+  Mark m; m.px = px;
+  lightMark(m, px, shape.z);
+  if (isFigure(shape.z)) {
+    vec3 body = mix(shade, lit_, step(0.52, light + (noise(turn(p, -0.8) / vec2(30.0, 4.0)) - 0.5) * 0.25));
+    body = mix(body, shade, wrapLines(m, 9.0, falling(0.5, 0.9, light) * 0.8));
+    body = mix(body, field, step(0.4, max(m.shine, step(0.9, light) * 0.0)));
+    return mix(body, pen, step(0.4, line));
+  }
+  // The blow pushes a ragged ring of the second colour outward, broken into dots at its rim.
+  float ring = length(away) * 1.5 + (noise(vec2(atan(away.y, away.x) * 5.0, uStep)) - 0.5) * 0.5;
+  field = mix(second, field, max(step(ring, 0.62), 1.0 - dots(p, 13.0, 0.5, smoothstep(0.45, 1.05, ring))));
+  if (shape.z < SKY * 0.9) field = mix(field, pen, wrapLines(m, 12.0, falling(0.2, 0.6, light) * 0.7));
+  return mix(field, pen, step(0.30, line * falling(uFocus * 6.0, uFocus * 30.0, lineDepth)));
 }
 
 void main() {
@@ -600,6 +617,7 @@ void main() {
   }
 
   float depth = shapeAt(px).z;
+  for (int i = 0; i < uDrawnCount; i++) if (distance(px, uDrawn[i].xy) < uDrawn[i].z) depth = min(depth, uDrawn[i].w);
   // Out of focus means the colour plates slip apart, never a lens blur.
   float blur = max(misregister(depth) * (isFigure(depth) ? 1.0 : slipFarOf(worldLook)), slipOf(isFigure(depth) ? figureLook : worldLook)) * uMisprint;
   vec2 slip = vec2(5.2, 1.7) * uPixel * (blur + tear * 1.6);
@@ -753,7 +771,7 @@ export class PrintRenderer {
    * script: the scene's light, { strength, key, shade, rim, rimSide [x, y], airLow, airHigh, reach (metres),
    *   sun (direction to it), sunSize (metres of scene that cast shadows),
    *   fill: { from (direction), color }, lamps: up to 8 of { at (Vector3), color, reach (metres), power } }, colours as THREE.Color;
-   * effects, all off when left out: burst 0..1, impact 0 | 1 | 2, glitch 0..1, energy 0..1,
+   * effects, all off when left out: burst 0..1, impact 0 or 1..5 (five palettes; run through two to five of them, one drawing each), glitch 0..1, energy 0..1,
    * split 0, or 1, 2.. for strips of different looks, smear [x, y] in page heights.
    */
   render(scene, camera, { output = null, width, height, pixel, step, focus, center, world = 'print', figure = 'print', mood, script, drawn = [], effects = {} }) {

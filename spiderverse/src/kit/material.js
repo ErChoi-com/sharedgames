@@ -5,6 +5,8 @@ import { INKS } from './inks.js';
 import { buildProp } from './props.js';
 
 const materials = new Map();
+// How strongly each ink shines. Car paint, metal and glass; the rest is dull.
+const GLOSS = { yellow: 0.55, pink: 0.5, teal: 0.45, navy: 0.45, orange: 0.4, steel: 0.8, brass: 0.85, glass: 1, black: 0.3 };
 
 /** A kit ink as an ink material. Neighbouring inks get a drawn line between them. */
 export function kitMaterial(ink) {
@@ -18,8 +20,9 @@ export function kitMaterial(ink) {
         id = uOrder;
         key = cameraKey();
         brushSize = 0.8;
+        gloss = uGloss;
       }`, {
-      uInk: { value: new THREE.Color(color) }, uGlow: { value: glow ? 1 : 0 }, uOrder: { value: (Object.keys(INKS).indexOf(ink) + 1) * 0.03 },
+      uInk: { value: new THREE.Color(color) }, uGlow: { value: glow ? 1 : 0 }, uGloss: { value: GLOSS[ink] ?? 0.12 }, uOrder: { value: (Object.keys(INKS).indexOf(ink) + 1) * 0.03 },
     }));
   }
   return materials.get(ink);

@@ -76,13 +76,14 @@ export function momentAt(time, { calm = false, onTwos = true, world = '' } = {})
     world: stop.world, figure: stop.figure ?? stop.world,
     mood: MOODS[Math.floor(beat / TOUR.length) % MOODS.length],
     effects: calm ? {} : {
-      // One two-ink drawing on the cut, then streaks, then the new world.
-      impact: loud && hit < 1 ? 1 + beat % 2 : 0,
+      // A run of three drawings on the cut, each in its own inks, then streaks, then the new world.
+      // Never more than one run per beat: faster flashing can harm people with photosensitive epilepsy.
+      impact: loud && hit < 3 ? 1 + (beat + hit * 2) % 5 : 0,
       burst: loud && into < BURST ? 1 : 0,
       glitch: leaving > 0 ? 0.35 + 0.6 * leaving : 0,
       energy: (stop.energy ?? 0) * Math.min(1, into * 1.5),
       split: stop.split ?? 0,
-      smear: loud && hit >= 1 && hit < 4 ? [0.30 / hit, 0.05 / hit] : [0, 0],
+      smear: loud && hit >= 3 && hit < 6 ? [0.30 / (hit - 2), 0.05 / (hit - 2)] : [0, 0],
     },
     caption: loud && into > 0.5 && into < BEAT - TEAR ? stop.caption : '',
     word: loud && into > 0.08 && into < 1.25 ? shot.word : '',

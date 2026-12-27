@@ -32,6 +32,7 @@ const ON_SURFACE = `
   float area = abs(determinant(per)), sum2 = dot(per[0], per[0]) + dot(per[1], per[1]);
   float most_ = sqrt(max(0.5 * (sum2 + sqrt(max(sum2 * sum2 - 4.0 * area * area, 0.0))), 1e-12)), least = max(area / most_, most_ * 0.35);
   const float UNIT = 2.8284271;   // 4 m / sqrt(2)
+  float there = step(shapeAt(m.px).z, SKY * 0.9);   // the sky has no surface
 `;
 
 export const BORROWED_LAYERS = {
@@ -114,13 +115,14 @@ export const BORROWED_LAYERS = {
         for (int i = 0; i < 4; i++) {
           vec2 c = low + vec2(i & 1, i >> 1); vec4 s = inkAt(turn(c * size, -angle) * uPixel);
           vec3 lit = clamp((s.r + s.g + s.b < 1e-5 ? m.base : s.rgb * air) * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.25, 0.6, s.a)), shade), 0.0, 1.0);
-          vec3 need = 1.0 - lit; float k = min(need.r, min(need.g, need.b)) * black;
+          vec3 need = 1.0 - lit; need.b = max(need.b - 0.35 * need.g, 0.0);   // magenta ink already takes some blue
+          float k = min(need.r, min(need.g, need.b)) * black;
           float cover = clamp(plate == 3 ? k : (dot(need, own) - k) / max(1.0 - k, 0.05), 0.0, 1.0);
           float r = sqrt(cover / PI) * mix(1.0, 1.32, smoothstep(0.6, 0.95, cover)) * (1.0 + uneven * (hash(c + float(plate) * 7.0) - 0.5));
           field += step(0.012, cover) * exp(melt * (r - distance(g, c)));
         }
         float inside = log(max(field, 1e-6)) / melt, soft = 0.6 / (size * uPixel);
-        vec3 through = plate == 0 ? vec3(0.02, 0.66, 0.90) : plate == 1 ? vec3(0.92, 0.10, 0.52) : plate == 2 ? vec3(1.0, 0.90, 0.08) : vec3(0.10, 0.08, 0.12);
+        vec3 through = plate == 0 ? vec3(0.02, 0.66, 0.90) : plate == 1 ? vec3(0.93, 0.12, 0.64) : plate == 2 ? vec3(1.0, 0.90, 0.08) : vec3(0.10, 0.08, 0.12);
         color *= mix(vec3(1.0), through, smoothstep(-soft, soft, inside) * uDots);
       }` },
 
@@ -140,7 +142,7 @@ export const BORROWED_LAYERS = {
 
   // Surface-stable fractal dots. Idea: Rune Skovbo Johansen, Dither3D (MPL-2.0, so no code used). Written from scratch:
   // his 3D texture and brightness ramp are replaced by a formula. Points sit on a grid whose spacing halves in steps;
-  // as the surface comes nearer, three more dots grow into every gap one by one, and none ever jumps. 5 reads.
+  // as the surface comes nearer, three more dots grow into every gap one by one, and none ever jumps. 6 reads.
   stuckDots: { group: 'screen', about: 'Dots stay on the surface and multiply as it comes near', params: { size: [7, 2, 40], from: [0.6, 0, 1], to: [1, 0, 1], most: [0.75, 0, 1], own: [0.4, 0, 1] }, tints: { ink: '#fff7db' },
     glsl: `${ON_SURFACE}
       float amount = ${amountFor('m.light')} * most * step(m.light, 1.01), level = log2(size * least / UNIT), whole = min(floor(level), -1.0);
@@ -153,10 +155,10 @@ export const BORROWED_LAYERS = {
         float soft = 0.7 * length((d / max(away, 1e-4)) * flow) / uPixel;
         mark = max(mark, falling(r - soft, r + soft, away) * step(soft * 0.5, r));
       }
-      color = mix(color, mix(ink, color, own), mark * uDots);` },
+      color = mix(color, mix(ink, color, own), mark * there * uDots);` },
 
   // Surface-stable hatching. Ideas: tonal art maps by Praun, Hoppe, Webb and Finkelstein 2001 (strokes of a light tone
-  // stay in every darker tone) and the halving grid of the layer above. No code used. 5 reads.
+  // stay in every darker tone) and the halving grid of the layer above. No code used. 6 reads.
   stuckHatch: { group: 'pen', about: 'Pen strokes stay on the surface; more grow in as it comes near', params: { gap: [7, 2, 40], ...DARK, cross: [1, 0, 1], long_: [9, 2, 40], rough: [0.5, 0, 1] }, tints: { ink: '#2a1148' },
     glsl: `${ON_SURFACE}
       float amount = ${amountFor('m.light')}, level = log2(gap * least / UNIT), whole = min(floor(level), -1.0), wide = UNIT * exp2(whole), crowd = clamp(2.0 * exp2(whole - level), 1.0, 2.0), mark = 0.0;
@@ -173,7 +175,7 @@ export const BORROWED_LAYERS = {
           mark = max(mark, falling(half_ - soft, half_ + soft, abs(g.y - row - sway)) * step(soft * 0.5, half_));
         }
       }
-      color = mix(color, ink, mark * uHatch);` },
+      color = mix(color, ink, mark * there * uHatch);` },
 
   // Ink bleed. Source: youjzz-git/ghostty-atelier, bleed.glsl, MIT: blur how much ink is near, push the edge about with
   // paper noise, cut it hard, and draw a darker line where it dried. Changed: ink here is deep shade and outlines instead
