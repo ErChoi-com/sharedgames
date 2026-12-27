@@ -6,6 +6,7 @@ import { finishedProp, loadFinished } from './kit/finished.js';
 import { LOOKS as STACKS } from './looks.js';
 import { EXAMPLES } from './nodes/examples.js';
 import { PrintRenderer, setLean, pageRatio } from './print.js';
+import { loadLettering, solidWord } from './words.js';
 import { SCENES, STANCES } from './scenes.js';
 import * as effects from './shaders/effects.js';
 import { setSurfaceTime, surfaceMaterial } from './shaders/surfaces.js';
@@ -61,6 +62,7 @@ function stageOf(name) {
     const stage = new THREE.Scene();
     for (const item of spec.blocks ?? []) stage.add(block(item));
     for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(finishedProp(prop), at, turn, size));
+    for (const { text, at, turn, ...style } of spec.words ?? []) stage.add(turned(solidWord(text, style), at, turn));
     for (const person of spec.cast ?? []) stage.add(standing(person));
     stages.set(name, stage);
   }
@@ -138,6 +140,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
   print.dropTargets();
 }
 
+await loadLettering();
 await loadFinished(Object.values(SCENES).flatMap(({ props = [] }) => props.map(([name]) => name)));
 show(query.get('scene') ?? Object.keys(SCENES)[0], query.get('world'), query.get('figure'));
 window.bench = show;   // for scripts that draw many pictures

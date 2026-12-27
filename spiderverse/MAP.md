@@ -9,6 +9,9 @@ graph TD
   bench --> kit[kit/]
   bench --> surfaces[shaders/surfaces]
   bench --> print[print.js]
+  bench --> words[words.js]
+  words --> outline[outline.js]
+  words --> print
   gallery[gallery.js] --> figure
   gallery --> kit
   gallery --> surfaces
@@ -39,6 +42,7 @@ graph TD
 - `nodes/`: node library, compiler, editor page and examples.
 - `cast.js`: the six characters as shapes and paint. `figure.js`: turns one into a posed body.
 - `kit/`: props. `material.js` gives them ink, `finished.js` loads the versions finished in Blender.
+- `words.js`: sound words as solid lettering. `outline.js`: picture of a letter to its outline, plain numbers.
 - `scenes.js`: staging and light of the bench scenes, plain data. `bench.js` draws them.
 - `gallery.js`: the shader lab.
 - `main.js`, `story.js`, `panels.js`, `city.js`: the older moving demo.

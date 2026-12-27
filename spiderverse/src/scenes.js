@@ -97,6 +97,20 @@ export const SCENES = {
     ],
     cast: [{ who: 'courier', stance: 'stand', at: [-0.42, 0, 0], turn: 18 }, { who: 'skater', stance: 'stand', at: [0.42, 0, -0.12], turn: -26 }],
   },
+  // A sound word that stands in the street like a building.
+  word: {
+    world: 'print', focus: [0, 1.6, 0], lean: 0.004,
+    camera: { from: [-2.0, 0.5, 4.2], to: [0.5, 2.0, -2.0], fov: 60, roll: -8 },
+    script: { key: '#ffd9a0', shade: '#43309c', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ff9d86', airHigh: '#5a3bb0', reach: 150, sun: [0.55, 0.6, 0.75], sunSize: 40, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
+    blocks: [
+      { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 24, 14], at: [-11.5, 0, -12], settings: { uBays: 3 } },
+      { surface: 'glass', size: [10, 50, 14], at: [-12, 0, -30] }, { surface: 'stone', size: [10, 30, 16], at: [13, 0, -20], settings: { uBays: 3.4 } },
+      { surface: 'concrete', size: [16, 70, 14], at: [2, 0, -90], settings: { uBays: 4 } },
+    ],
+    words: [{ text: 'KRAKOOM!', at: [1.0, 0, -5.0], turn: -24, size: 2.0, grow: 1.09, jump: 0.7 }],
+    props: [['taxi', [5.4, 0, -0.6], -50]],
+    cast: [{ who: 'skater', stance: 'leap', at: [-0.3, 1.75, 0.3], turn: 24, face: 'grin', floating: true }],
+  },
   // One blow, five drawings: change `impact` to see each palette.
   impact: {
     world: 'print', focus: [0, 1.4, 0], effects: { impact: 3, burst: 0.7 },

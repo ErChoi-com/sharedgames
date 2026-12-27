@@ -12,7 +12,7 @@ npm test
 
 | Page | What it is for |
 |---|---|
-| `bench.html?scene=corner` | One still scene to judge by eye. Scenes are in `src/scenes.js`: corner, rooftop, neonAlley, portrait, street, impact, effects, chase. Add `&world=noir` for another world, `&frame=30` for a moment of `chase` |
+| `bench.html?scene=corner` | One still scene to judge by eye. Scenes are in `src/scenes.js`: corner, rooftop, neonAlley, portrait, street, impact, effects, word, chase. Add `&world=noir` for another world, `&frame=30` for a moment of `chase` |
 | `assets.html` | Shader lab: every character, prop, material and effect; take a world apart layer by layer |
 | `nodes.html` | Node editor in the manner of Blender. A graph can be used as a world |
 | `index.html` | An older moving demo: a fall through the city |
@@ -37,6 +37,8 @@ Based on what the crew said in interviews and talks (`research/`), and on compar
 | Depth is misprinted colour plates, not lens blur | Red and blue slip apart with distance |
 | Coloured light in broad strokes | `form`, `lampLight`, `shine` |
 | Impacts are a few drawings in other inks | Five palettes; two drawings, at most once per beat, because faster flashing can harm people with photosensitive epilepsy |
+| Sound words belong to the scene | `solidWord`: lettering as solid blocks that take the scene's light and shadow |
+| Faces change like new drawings | `Figure.express`: six expressions, glances and blinks, with no in-between |
 | Action on twos | The figure moves on twos, the camera on ones |
 
 Known differences:
