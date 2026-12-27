@@ -43,7 +43,7 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
   figure.group.updateMatrixWorld(true);
   if (!floating) {
     const feet = ['footL', 'footR'].map(joint => figure.locate(joint, new THREE.Vector3()).y);
-    figure.group.position.y += at[1] - Math.min(...feet) + 0.10 * size;
+    figure.group.position.y += at[1] - Math.min(...feet) + (CAST[who].sole ?? 0.10) * size;
     figure.group.updateMatrixWorld(true);
   }
   figure.drawScarf(1.3, vector(wind).normalize());

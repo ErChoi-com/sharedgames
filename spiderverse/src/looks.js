@@ -16,7 +16,7 @@ const STACKS = {
     use('turnDots', {}, {}, { where: 'near' }),
     use('wrap', { gap: 5, from: 0.46, to: 0.05 }, {}, { where: 'solid' }),
     use('hotEdge', { power: 0.8 }, {}, { where: 'scenery' }),
-    use('shine', {}, {}, { where: 'near' }),
+    use('shine', { edge: 0.74 }, {}, { where: 'near' }),   // above what cloth can reach
     use('spotBlacks', { amount: 0.4, feather: 0.2 }, {}, { strength: 0.9 }),
     use('ownLine', { dark: 0.3, solid: 0.6 }, {}, { where: 'world' }),
     use('ownLine', { dark: 0.12, solid: 0.9 }, {}, { where: 'figure' }),

@@ -12,7 +12,10 @@ function countSurfaces(index, vertexCount) {
   const root = Int32Array.from({ length: vertexCount }, (_, i) => i);
   const find = i => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
   for (let i = 0; i < index.length; i += 3) for (const k of [1, 2]) root[find(index[i])] = find(index[i + k]);
-  return new Set(Array.from(root, (_, i) => find(i))).size;
+  const sizes = new Map();
+  for (let i = 0; i < vertexCount; i++) sizes.set(find(i), (sizes.get(find(i)) ?? 0) + 1);
+  // Locks of hair can close off a pocket of air a few cells wide. Nobody sees it; a part that floats is larger.
+  return [...sizes.values()].filter(size => size > 60).length;
 }
 
 test('a figure without a character is the courier', () => {
@@ -27,13 +30,26 @@ for (const [key, character] of Object.entries(CAST)) test(`${key}: a whole body 
   const figure = new Figure(character);
   const { geometry } = figure.body.mesh;
   const position = geometry.attributes.position;
-  assert.equal(countSurfaces(geometry.index.array, position.count), SURFACES[key] ?? 1, 'no part floats');
+  // Head, hands and feet may be pieces of their own, on a finer grid.
+  const surfaces = SURFACES[key] ?? 1;
+  assert.ok([surfaces, surfaces + character.fine.length].includes(countSurfaces(geometry.index.array, position.count)), 'no part floats');
 
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
   const [low, high] = character.box.map(corner => new THREE.Vector3(...corner));
   for (const axis of ['x', 'y', 'z']) {
     assert.ok(min[axis] > low[axis] + 0.02 && max[axis] < high[axis] - 0.02, `${axis} ${min[axis]}..${max[axis]} is cut off by the box`);
+  }
+
+  // A finer grid must hold the whole of its part, or the part is cut open.
+  for (const { joint, box: [near, far], cell } of character.fine) {
+    assert.ok(JOINTS.includes(joint) && cell > 0);
+    const shapes = character.parts.filter(part => part[0] === joint).map(([, shape]) => shape);
+    for (const axis of [0, 1, 2]) for (const wall of [near[axis], far[axis]]) for (let i = 0; i <= 20; i++) for (let k = 0; k <= 20; k++) {
+      const point = near.map((from, a) => from + (far[a] - from) * (a === (axis + 1) % 3 ? i : k) / 20);
+      point[axis] = wall;
+      assert.ok(shapes.every(shape => shape(...point) > cell), `${joint} is cut off by its fine box`);
+    }
   }
 
   for (const pose of Object.values(POSES)) {

@@ -1,5 +1,6 @@
 // Turns a character from the cast into a body: smooth, grown from simple shapes, posed drawing by drawing.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAST } from './cast.js';
 import { inkMaterial } from './print.js';
 import { surfaceNet } from './surface-net.js';
@@ -46,14 +47,23 @@ function alongLimbs(positions, skinIndex, skinWeight) {
   return along;
 }
 
-function bodyGeometry({ parts, box }) {
+// A character's head, hands and feet can have a finer grid than the rest: pieces of their own that end inside a sleeve or collar.
+function bodyGeometry({ parts, box, fine = [] }) {
+  const own = new Set(fine.map(({ joint }) => joint));
+  return mergeGeometries([
+    pieceGeometry(parts.filter(([joint]) => !own.has(joint)), box, CELL),
+    ...fine.map(({ joint, box: corners, cell }) => pieceGeometry(parts.filter(part => part[0] === joint), corners, cell)),
+  ]);
+}
+
+function pieceGeometry(parts, box, cell) {
   const partsNear = partFinder(parts);
   const distance = (x, y, z) => {
     let d = 1;
     for (const [, shape, soft] of partsNear(x, y, z)) d = smoothMin(d, shape(x, y, z), soft);
     return d;
   };
-  const { positions, indices } = surfaceNet(distance, ...box, CELL);
+  const { positions, indices } = surfaceNet(distance, ...box, cell);
   const count = positions.length / 3;
   const normals = new Float32Array(count * 3);
   const skinIndex = new Uint16Array(count * 4);

@@ -5,7 +5,10 @@ export function surfaceNet(distance, min, max, cell) {
   const at = (x, y, z) => x + nx * (y + ny * z);
   const field = new Float32Array(nx * ny * nz);
   for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
-    field[at(x, y, z)] = distance(min[0] + x * cell, min[1] + y * cell, min[2] + z * cell);
+    const d = distance(min[0] + x * cell, min[1] + y * cell, min[2] + z * cell);
+    field[at(x, y, z)] = d;
+    // Far from the surface the next few points along the row need no question: only their sign matters.
+    for (let left = Math.floor(Math.min(Math.abs(d), 0.1) * 0.5 / cell) - 1; left > 0 && x + 1 < nx; left--) field[at(++x, y, z)] = d;
   }
 
   const positions = [];

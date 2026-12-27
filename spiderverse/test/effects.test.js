@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commonShader } from '../src/shaders/common.js';
+import { effectTools } from '../src/shaders/effects-tools.js';
 import { EFFECTS, effectNames, effectShader } from '../src/shaders/effects.js';
 
 const definitions = source => [...source.matchAll(/^(?:float|int|bool|void|vec[234]|Drawn) (\w+)\s*\([^)]*\)\s*\{/gm)].map(m => m[1]);
@@ -24,6 +25,11 @@ test('the dispatcher reaches every effect under its number', () => {
 test('no function is defined twice, here or in the common shader', () => {
   const all = [...definitions(commonShader), ...definitions(effectShader)];
   assert.deepEqual(all.filter((f, i) => all.indexOf(f) !== i), []);
+});
+
+test('every shared drawing tool is used by an effect or by another tool', () => {
+  const uses = name => effectShader.match(new RegExp(`\\b${name}\\(`, 'g')).length;
+  assert.deepEqual(definitions(effectTools).filter(name => uses(name) < 2), []);
 });
 
 test('no smoothstep or falling has swapped literal edges', () => {

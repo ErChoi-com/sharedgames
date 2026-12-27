@@ -1,9 +1,10 @@
 // Still scenes for judging the shaders: plain data, metres, y up. Colours are the scene's light script.
 export const STANCES = {
+  // Weight on one leg: hips and shoulders tilt against each other.
   stand: {
-    root: [0, 0, 0], spine: [-3, 0, 4], chest: [2, 0, -5], head: [2, 12, 2],
-    armL: [0, -14, -62], foreL: [0, -30, 0], armR: [0, 16, 60], foreR: [0, 34, 0],
-    legL: [-6, 0, 9], shinL: [8, 0, 0], footL: [-2, 0, 0], legR: [6, 0, -9], shinR: [4, 0, 0], footR: [-6, 0, 0],
+    root: [0, 4, 7], spine: [-2, -4, -9], chest: [4, -8, -6], head: [-2, 14, 9],
+    armL: [6, -24, -74], foreL: [0, -52, 0], armR: [0, 30, 66], foreR: [0, 70, 0],
+    legL: [-14, 0, 6], shinL: [22, 0, 0], footL: [-8, 0, 0], legR: [2, 0, -12], shinR: [2, 0, 0], footR: [-4, 0, 5],
   },
   crouch: {
     root: [24, 0, 0], spine: [18, 0, 0], chest: [14, 8, 0], head: [-42, 10, 0],
@@ -83,6 +84,18 @@ export const SCENES = {
       { surface: 'concrete', size: [16, 40, 10], at: [9, 0, -34], settings: { uBays: 3.2, uCracks: 0.2 } },
     ],
     props: [['taxi', [0.9, 0, -1.6], 62], ['hydrant', [-1.5, 0, 0.7], 20], ['scooter', [3.6, 0, 0.6], -40], ['mailbox', [-2.9, 0, -2.6], 30], ['trash-can', [-1.6, 0, -3.6], 0], ['street-lamp', [4.2, 0, -3.8], 200]],
+  },
+  // Faces under two lights, for comparing skin, hair and cloth with the films.
+  portrait: {
+    world: 'print', focus: [0, 1.62, 0.1],
+    camera: { from: [-0.1, 1.5, 1.55], to: [0.02, 1.63, 0], fov: 36, roll: -3 },
+    script: { key: '#ffd9c4', shade: '#1c2a78', rim: '#6fdcff', rimSide: [-0.85, 0.2], airLow: '#2a1a5e', airHigh: '#0b0b2c', reach: 34, sun: [0.75, 0.35, 0.75], sunSize: 16,
+      fill: { from: [-0.9, 0.15, 0.35], color: '#2478e0' }, lamps: [{ at: [1.8, 1.0, 0.4], color: '#ff4a6e', reach: 4, power: 0.7 }, { at: [0, 2.4, -3.2], color: '#7a3cff', reach: 6, power: 1 }] },
+    blocks: [
+      { surface: 'glass', size: [16, 50, 8], at: [-11, -20, -26], settings: { uLit: 0.12 } }, { surface: 'glass', size: [14, 60, 8], at: [9, -20, -36], settings: { uLit: 0.18 } },
+      { surface: 'concrete', size: [8, 60, 8], at: [-1, -20, -44], settings: { uBays: 3.4, uLit: 0.1, uCracks: 0 } },
+    ],
+    cast: [{ who: 'courier', stance: 'stand', at: [-0.42, 0, 0], turn: 18 }, { who: 'skater', stance: 'stand', at: [0.42, 0, -0.12], turn: -26 }],
   },
   // One blow, five drawings: change `impact` to see each palette.
   impact: {
