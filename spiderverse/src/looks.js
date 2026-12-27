@@ -21,7 +21,7 @@ const STACKS = {
     use('grain'),
   ] },
   // Emotion paints the room: two mood colours, wet edges, paint that runs.
-  watercolour: { line: 0.55, slipFar: 0.25, layers: [
+  watercolour: { halo: false, line: 0.55, slipFar: 0.25, layers: [
     use('paint'),
     use('mood', { own: 0.28 }),
     use('washes'),
@@ -43,7 +43,7 @@ const STACKS = {
     use('age', { amount: 0.35 }),
   ] },
   // An industrial designer's concept sheet.
-  marker: { line: 0.6, layers: [
+  marker: { halo: false, line: 0.6, layers: [
     use('paint'),
     use('duotone', { own: 0.35, low: 0.1, high: 0.75 }, { dark: '#24467a', light: '#eef6fa' }),
     use('posterize', { levels: 5 }),
@@ -58,14 +58,15 @@ const STACKS = {
     use('paint'),
     use('posterize', { levels: 3, lift: 0.6 }),
     use('steps', { own: 0.4 }, { shadow: '#6a5a80' }),
-    use('scraps'),
+    use('scraps', { cover: 0.72 }, {}, { where: 'world' }),
+    use('scraps', { size: 120, cover: 0.38, tear: 5, angle: -0.3 }, {}, { where: 'figure' }),
     use('tape', { amount: 0.25 }, {}, { where: 'world' }),
     use('photocopy', {}, {}, { where: 'lamps', strength: 0 }),
     use('ink', { farSolid: 0.5 }, { near_: '#0d0a10', far_: '#0d0a10' }),
     use('splatter', { amount: 0.14, size: 90 }),
   ] },
   // An inventor's drawing in brown ink.
-  parchment: { line: 0.8, slipFar: 0.1, layers: [
+  parchment: { halo: false, line: 0.8, slipFar: 0.1, layers: [
     use('paint'),
     use('duotone', { own: 0.2, low: 0, high: 0.5 }, { dark: '#b08a55', light: '#e6c994' }),
     use('crosshatch', { gap: 5, from: 0.62, to: 0.1 }, { ink: '#3d1f0f' }, { strength: 0.8 }),
@@ -75,7 +76,7 @@ const STACKS = {
     use('fibres'),
   ] },
   // An unfinished drawing: blank page, loose pen, spots of spilled ink.
-  inkblot: { line: 1.2, slipFar: 0.15, layers: [
+  inkblot: { halo: false, line: 1.2, slipFar: 0.15, layers: [
     use('sheet', {}, { paper: '#f6f5f0' }),
     use('steps', { edge: 0.35, own: 0.8 }, { shadow: '#a8adbd' }),
     use('scribble', { from: 0.5, to: 0.05 }),
@@ -130,7 +131,7 @@ const STACKS = {
     use('age', { amount: 0.25 }, { stain: '#b8602a' }),
   ] },
   // Black and white manga with tone sheets.
-  manga: { slipFar: 0, layers: [
+  manga: { halo: false, slipFar: 0, layers: [
     use('paint'),
     use('duotone', { low: 0.16, high: 0.4 }, { dark: '#9a9aa0', light: '#fcfcfa' }),
     use('posterize', { levels: 3, lift: 0.6 }),
@@ -140,7 +141,7 @@ const STACKS = {
     use('ink', { farSolid: 0.6 }, { near_: '#0c0c10', far_: '#3a3a42' }),
   ] },
   // Two inks and a woodblock.
-  woodcut: { line: 1.7, slipFar: 0, layers: [
+  woodcut: { halo: false, line: 1.7, slipFar: 0, layers: [
     use('sheet', { blotch: 0.12 }, { paper: '#f1e2c2' }),
     use('contour', { gap: 9, bend: 90, from: 0.85, to: 0.15 }, { ink: '#1c1420' }),
     use('core', { edge: 0.24 }, { ink: '#1c1420' }),
@@ -205,7 +206,7 @@ const STACKS = {
     use('steps', { own: 0.4 }, { shadow: '#3a2a90' }),
     use('ink'),
   ] },
-  charcoal: { line: 0.9, slipFar: 0, layers: [
+  charcoal: { halo: false, line: 0.9, slipFar: 0, layers: [
     use('sheet', { grain: 0.1 }, { paper: '#ded6c8' }),
     use('charcoal', { from: 0.85, to: 0.05 }),
     use('sketch', { spread: 6, width: 1.1 }, { lead: '#1c1a1d' }),

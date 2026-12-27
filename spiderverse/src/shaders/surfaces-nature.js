@@ -29,7 +29,9 @@ ${SURFACE} {
   Face f = findFace();
   vec3 way;
   vec2 at = skyAt(way);
-  float level = steps(at.y * 0.75 + 0.42 + (noise(vec2(at.x * 1.5, at.y * 6.0)) - 0.5) * 0.04, uBands);
+  // The bands are laid on with a wide brush, so their borders are made of stroke ends.
+  vec3 brush = strokes(at, 0.06, 4.0, 0.12, 0.35);
+  float level = steps(at.y * 0.75 + 0.42 + (brush.x - 0.5) * 0.10 + (brush.z - 0.5) * 0.03, uBands);
   color = level < 0.5 ? mix(uLow, uMiddle, level * 2.0) : mix(uMiddle, uHigh, level * 2.0 - 1.0);
   glow = 1.0;
   id = uId;
@@ -43,7 +45,7 @@ ${SURFACE} {
     // Lit along the round tops, shaded in a second, lower heap.
     float inner = heap(x + 0.05, row * 3.0 + 1.0) * there * 0.62;
     color = y > top - 0.030 - 0.02 * there ? mix(uCloud, vec3(1.0, 0.98, 0.92), 0.65) : y > inner ? uCloud : mix(uCloud, uCloudShade, y < inner * 0.45 ? 0.85 : 0.5);
-    color = mix(color, uMiddle, (3.0 - row) * 0.04);
+    color = mix(color, uMiddle, (3.0 - row) * 0.04 + (brush.x > 0.7 ? 0.10 : 0.0));
     id = uId + 0.06 + row * 0.05 + (y > inner ? 0.0 : 0.025);
   }
 }`,
@@ -97,28 +99,30 @@ ${SURFACE} {
   // Light through the ripples makes a net that breaks up.
   vec2 warped = f.at * 1.6 + (vec2(noise(f.at * 2.1 + t * 0.4), noise(f.at * 2.1 + 9.0 - t * 0.3)) - 0.5);
   if (cells(warped).y < 0.16 * (noise(f.at * 2.1 + 4.0 + t * 0.2) - 0.36)) color = uCrest;
-  // Crests: rows of waves that lean over. The row in front covers the row behind.
-  const vec2 WAVE = vec2(1.05, 0.44);
-  float front = floor(f.at.y / WAVE.y);
+  // Crests: rows of claws. Each is a disc with a second disc bitten out of its front, so it hooks over.
+  // The row in front covers the row behind.
+  const vec2 WAVE = vec2(0.92, 0.40);
   for (float i = 0.0; i < 1.5; i++) {
-    float row = front - 1.0 + i, x = f.at.x / WAVE.x + 0.5 * mod(row, 2.0) + t * (0.10 + 0.10 * hash(vec2(row, 3.0)));
-    float cell = floor(x), u = fract(x), y = f.at.y - row * WAVE.y;
-    float swell = 0.62 + 0.38 * sin(t * 1.6 + hash(vec2(cell, row)) * 6.28);
-    // A long back on the left, a steep front on the right.
-    float top = 0.62 * swell * (u < 0.68 ? pow(u / 0.68, 1.5) : pow((1.0 - u) / 0.32, 0.55));
-    float lip = 0.050 + 0.045 * swell * smoothstep(0.2, 0.68, u);
-    float claws = 0.045 * abs(sin(u * 34.0)) * smoothstep(0.35, 0.68, u);
-    if (y < 0.0 || y > top) continue;
+    float row = floor(f.at.y / WAVE.y) - 1.0 + i;
+    float x = f.at.x / WAVE.x + 0.5 * mod(row, 2.0) + t * (0.10 + 0.10 * hash(vec2(row, 3.0))), cell = floor(x);
+    float size = 0.44 * (0.84 + 0.16 * sin(t * 1.6 + hash(vec2(cell, row)) * 6.28));
+    vec2 p = vec2((x - cell - 0.5) * WAVE.x, f.at.y - row * WAVE.y) / size;
+    float back = length(p), hollow = length(p - vec2(0.62, 0.22));
+    if (p.y < 0.0) continue;
+    // Water that lies in front of the wave.
+    float sea = 0.10 + 0.05 * sin(x * 2.0 * PI * 3.0);
     id = uId;
-    if (y > top - lip - claws) { color = uFoam; outline(id, 0.24, shown); }
+    if (p.y < sea) { color = p.y > sea - 0.06 ? uCrest : uShallow; outline(f, id, 0.05, 0.10); break; }
+    if (back > 1.0 || hollow < 0.52) continue;
+    float a = atan(p.y, p.x), high = smoothstep(0.25, 0.75, p.y);
+    float claws = (0.05 + 0.10 * abs(sin(a * 9.0))) * high;
+    if (back > 0.90 - claws || (hollow < 0.58 + claws * 0.9 && p.y > 0.45)) { color = uFoam; outline(f, id, 0.24, 0.10); }
     else {
-      // Ribs follow the back of the wave down into the hollow.
-      float depth = (top - y) / max(top, 0.05);
-      float rib = fract(depth * 3.2 + 0.1);
-      color = depth < 0.42 ? uCrest : depth < 0.72 ? uShallow : mix(uDeep, uShallow, 0.35);
-      if (rib < 0.20 && u < 0.80) color = mix(color, uDeep, 0.70);
-      if (u > 0.70) { color = mix(color, uDeep, 0.55); relight(-0.35); }
-      outline(id, 0.08 + 0.05 * mod(row, 2.0), shown);
+      // Ribs follow the back of the wave round into the hook.
+      float depth = fract(back * 4.2);
+      color = back > 0.66 ? uCrest : back > 0.42 ? uShallow : mix(uDeep, uShallow, 0.4);
+      if (depth < 0.24) color = uDeep;
+      outline(f, id, 0.12, 0.10);
     }
     break;
   }
@@ -144,10 +148,10 @@ ${SURFACE} {
   float tone = noise3(f.p * vec3(4.0, 1.2, 4.0) + 20.0);
   color = uBark * (tone < 0.40 ? 0.74 : tone < 0.58 ? 1.0 : 1.28);
   if (fine < 0.045) color = mix(color, uFurrow, 0.55 * shown);
-  if (tone > 0.72) { color = uPeeled; outline(id, 0.10, shown); }
+  if (tone > 0.72) { color = uPeeled; outline(f, id, 0.10, 0.06); }
   // One side of every furrow catches the light.
   if (split < 0.085 && body > 0.5) { color = mix(color, uPeeled, 0.45 * shown); relight(0.35); }
-  if (split < 0.045) { color = uFurrow; outline(id, 0.26, shows(f, 0.05)); relight(-0.5); }
+  if (split < 0.045) { color = uFurrow; outline(f, id, 0.26, 0.05); relight(-0.5); }
   float moss = noise3(f.p * 3.1 + 40.0) + (noise3(f.p * 30.0) - 0.5) * 0.25 - 0.1;
   if (moss > 0.60) { color = noise3(f.p * 36.0) > 0.55 ? uMoss * 1.35 : uMoss; }
 }`,
@@ -183,7 +187,7 @@ ${SURFACE} {
       if (abs(q.x) < 0.025 || abs(fract(q.y * 5.0 - abs(q.x) * 4.0) - 0.5) < 0.05) paint *= 0.72;
       color = mix(color, paint, max(shown, 0.6));
       id = uId;
-      outline(id, 0.05 + layer * 0.10 + floor(pick * 12.0) * 0.016, shown);
+      outline(f, id, 0.05 + layer * 0.10 + floor(pick * 12.0) * 0.016, 0.12);
     }
   }
   float flat_ = steps(clump * 0.6 + sun * 0.5, 4.0);
@@ -199,21 +203,21 @@ ${SURFACE} {
   Face f = findFace();
   brushSize = 0.8;
   id = uId;
-  float shown = shows(f, 0.07), t = drawnTime();
+  float t = drawnTime();
   color = uShade;
-  const float ROW = 0.16;
+  const float ROW = 0.20;
   float front = floor(f.at.y / ROW);
   // From the back row to the front row; a blade may reach over three rows.
   for (float i = 0.0; i > -3.5; i--) {
     float row = front + i;
     for (float k = 0.0; k < 1.5; k++) {
-      float x = f.at.x / 0.060 + hash(vec2(row, k)) * 9.0, base = f.at.y - row * ROW;
-      float tall = 0.26 + 0.24 * hash(vec2(floor(x), row + k * 9.0));
+      float x = f.at.x / 0.095 + hash(vec2(row, k)) * 9.0, base = f.at.y - row * ROW;
+      float tall = 0.32 + 0.30 * hash(vec2(floor(x), row + k * 9.0));
       float up = clamp(base / tall, 0.0, 1.0);
       float lean_ = (noise(vec2(f.at.x * 0.9 + t * 0.8 * uWind, row * 0.3)) - 0.35) * 2.6 * up * up;
       x -= lean_;
       float cell = floor(x), pick = hash(vec2(cell, row + k * 31.0));
-      tall = 0.20 + 0.28 * pick;
+      tall = 0.25 + 0.35 * pick;
       up = base / tall;
       if (up > 1.0 || up < 0.0) continue;
       float half_ = 0.50 * (1.0 - up * up);
@@ -221,14 +225,15 @@ ${SURFACE} {
       if (abs(side) > half_) continue;
       float tone = up * 0.75 + pick * 0.25;
       color = tone < 0.28 ? mix(uShade, uGrass, 0.45) : tone < 0.62 ? uGrass : tone < 0.82 ? mix(uGrass, uTip, 0.5) : uTip;
-      if (side > 0.12 * half_) color *= 0.78;
+      if (side > 0.12 * half_) color *= 0.74;
+      if (abs(side) > half_ - 0.07) color = mix(color, uShade, 0.75);
       if (pick > 0.965 && up > 0.72) { color = uFlower; }
       id = uId;
-      outline(id, 0.04 + 0.05 * mod(row, 4.0) + 0.025 * mod(cell, 3.0), shown * step(0.35, up));
+      if (pick > 0.80) outline(f, id, 0.06 + 0.05 * mod(row, 4.0), 0.10);
     }
   }
   float patch_ = steps(clouds(f.at * 0.6), 3.0);
-  color = mix(mix(mix(uShade, uGrass, 0.6), mix(uGrass, uTip, 0.4), patch_), color, shows(f, 0.045));
+  color = mix(mix(mix(uShade, uGrass, 0.6), mix(uGrass, uTip, 0.4), patch_), color, shows(f, 0.075));
 }`,
   },
 
@@ -263,7 +268,7 @@ ${SURFACE} {
   if (rim < 0.07) color = mix(color, vec3(0.92, 0.99, 1.0), shown * 0.9);
   if (dot(reflect(-toEye(), n), key) > 0.90) { color = vec3(1.0); glow = 0.6; }
   id = uId;
-  outline(id, floor(pick * 14.0) * 0.032, shown);
+  outline(f, id, floor(pick * 14.0) * 0.032, uFacet * 0.5);
 }`,
   },
 
@@ -276,7 +281,7 @@ float ooze(vec2 at, float t, float size) {
   float x = at.x / size, cell = floor(x), best = -9.0;
   for (float i = -1.0; i < 1.5; i++) {
     float k = cell + i, pick = hash(vec2(k, size * 7.0));
-    float sheet = floor(at.y / 1.7 + pick), y = (fract(at.y / 1.7 + pick) - 1.0) * 1.7;
+    float level = at.y / 1.7 + 0.4 + 0.02 * sin(x * 2.1), sheet = floor(level), y = (fract(level) - 1.0) * 1.7;
     float reach = -(0.35 + 0.9 * hash(vec2(k, sheet)) + 0.10 * sin(t + pick * 6.28));
     float r = size * (0.34 + 0.26 * pick);
     best = max(best, r - segment(vec2((x - k - 0.5) * size, y), vec2(0.0), vec2(0.0, reach)));
@@ -299,7 +304,7 @@ ${SURFACE} {
     bend(f, -slope * falling(0.02, 0.14, d) * 1.2 * shown);
     vec2 shine = f.at + vec2(0.05, -0.02);
     if (abs(ooze(shine, t, 0.30) - 0.030) < 0.014 && d > 0.05) color = vec3(1.0, 1.0, 0.94);
-    outline(id, 0.24, shown);
+    outline(f, id, 0.24, 0.10);
   } else if (d > -0.05) color = uDeep * 0.6;
   // Bubbles rise inside; each has a rim and a spark.
   for (float layer = 0.0; layer < 1.5; layer++) {
@@ -308,7 +313,6 @@ ${SURFACE} {
     if (r < 0.14 || length(q) > r) continue;
     color = length(q) > r - 0.07 ? mix(color, uGlow, 0.85) : mix(color, uDeep, 0.35);
     if (length(q - vec2(-0.35, 0.35) * r) < r * 0.22) color = vec3(1.0);
-    outline(id, 0.08, shows(f, 0.10) * step(0.30, r));
   }
 }`,
   },
@@ -341,8 +345,8 @@ ${SURFACE} {
   float size = 0.035 + 0.045 * hash(cell + 2.0);
   vec2 tilted = turn(q, 0.4) * vec2(1.0, 3.4);
   if (hash(cell + 6.0) > 0.45) {
-    if (length(q) < size) { color = q.x + q.y * 0.5 + 0.012 * sin(q.y * 240.0) > size * 0.2 ? uHotB : q.x > -size * 0.35 ? uHotA : uVoid; outline(id, 0.12, shown); }
-    if (abs(length(tilted) - size * 1.75) < size * 0.22 && (length(q) > size || tilted.y < 0.0)) { color = uCold; outline(id, 0.18, shown); }
+    if (length(q) < size) { color = q.x + q.y * 0.5 + 0.012 * sin(q.y * 240.0) > size * 0.2 ? uHotB : q.x > -size * 0.35 ? uHotA : uVoid; outline(f, id, 0.12, 0.12); }
+    if (abs(length(tilted) - size * 1.75) < size * 0.22 && (length(q) > size || tilted.y < 0.0)) { color = uCold; outline(f, id, 0.18, 0.12); }
   }
   // Energy boils near the surface: a hot field, eaten by round black dots of every size.
   vec3 near = f.p + into * 0.35;
@@ -350,7 +354,7 @@ ${SURFACE} {
   if (heat > 0.0) {
     color = heat < 0.035 ? vec3(1.0, 0.98, 0.88) : heat < 0.09 ? uHotB : uHotA;
     id = uId;
-    outline(id, 0.26, shown);
+    outline(f, id, 0.26, 0.12);
     glow = 1.0;
     for (float layer = 0.0; layer < 2.5; layer++) {
       vec3 k = (near + vec3(0.0, t * 0.05 * layer, 0.0)) * (3.0 + layer * 3.0) + layer * 4.0, c = floor(k);

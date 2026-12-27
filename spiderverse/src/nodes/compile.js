@@ -3,6 +3,7 @@
 // does not compile again. A column of the table is one mat4: four rows of four numbers, as in shaders/layers.js.
 import * as THREE from 'three';
 import { GraphError, OUTPUTS, checkGraph } from './check.js';
+import { arrangeGraph } from './layout.js';
 import { nodeHelpers, pageHelpers } from './glsl.js';
 import { NODES, PAGE_UNIT, dataOf, hexToRgb, layerNodeType, optionsOf, socketsOf } from './library.js';
 import { LAYERS, checkLook } from '../shaders/layers.js';
@@ -264,24 +265,20 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   };
 }
 
-const COLUMN_WIDTH = 230;
-
 /** Any look as a graph that draws the same: one Comic node for each layer, in the same order. */
 export function graphFromLook(look) {
   if (look.graph) return checkGraph(look.graph, 'page');
   const { layers } = checkLook(look), nodes = [], links = [], last = { Vector: null, Color: null };
-  const across = { Vector: 0, Color: 0 };
   layers.forEach(({ layer, params, tints, strength, where }, i) => {
     const isWarp = LAYERS[layer].group === 'warp', socket = isWarp ? 'Vector' : 'Color', id = `${layer}${i + 1}`;
     nodes.push({
       id, type: layerNodeType(layer), inputs: { ...params, ...tints, Strength: strength }, options: isWarp ? {} : { where },
-      position: [across[socket]++ * COLUMN_WIDTH, isWarp ? -420 : 0],
     });
     if (last[socket]) links.push({ from: [last[socket], socket], to: [id, socket] });
     last[socket] = id;
   });
-  nodes.push({ id: 'output', type: 'pageOutput', inputs: {}, options: {}, position: [Math.max(across.Vector, across.Color) * COLUMN_WIDTH, 0] });
+  nodes.push({ id: 'output', type: 'pageOutput', inputs: {}, options: {} });
   if (last.Color) links.push({ from: [last.Color, 'Color'], to: ['output', 'Color'] });
   if (last.Vector) links.push({ from: [last.Vector, 'Vector'], to: ['output', 'Warp'] });
-  return checkGraph({ nodes, links }, 'page');
+  return arrangeGraph(checkGraph({ nodes, links }, 'page'));
 }

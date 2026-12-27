@@ -13,7 +13,7 @@ const DESIGN_HEIGHT = 800;
 const query = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas');
 THREE.ColorManagement.enabled = false;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
 const color = hex => new THREE.Color(hex);
@@ -47,20 +47,31 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
   return figure.group;
 }
 
-async function show(name) {
+const stages = new Map();
+
+/** The scene's objects, built once. */
+function stageOf(name) {
+  if (!stages.has(name)) {
+    const spec = SCENES[name];
+    const stage = new THREE.Scene();
+    for (const item of spec.blocks ?? []) stage.add(block(item));
+    for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(propModel(prop), at, turn, size));
+    for (const person of spec.cast ?? []) stage.add(standing(person));
+    stages.set(name, stage);
+  }
+  return stages.get(name);
+}
+
+/** Draws one scene once. Worlds default to the scene's own. */
+function show(name, asked, askedFigure) {
   const spec = SCENES[name];
   if (!spec) throw new Error(`unknown scene: ${name}`);
-  const world = LOOKS[query.get('world')] ? query.get('world') : spec.world;
-  const figure = LOOKS[query.get('figure')] ? query.get('figure') : query.has('world') ? world : spec.figure ?? world;
+  const world = LOOKS[asked] ? asked : spec.world;
+  const figure = LOOKS[askedFigure] ? askedFigure : LOOKS[asked] ? world : spec.figure ?? world;
   const looks = Object.fromEntries([...new Set([world, figure])].map(look => [look, LOOKS[look]]));
   const print = new PrintRenderer(renderer, { looks, effects });
 
-  const scene = new THREE.Scene();
-  scene.background = null;
-  for (const item of spec.blocks ?? []) scene.add(block(item));
-  for (const [prop, at, turn, size] of spec.props ?? []) scene.add(turned(propModel(prop), at, turn, size));
-  for (const person of spec.cast ?? []) scene.add(standing(person));
-
+  const scene = stageOf(name);
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   renderer.setSize(innerWidth, innerHeight, false);
   const { from, to, fov, roll = 0 } = spec.camera;
@@ -85,6 +96,9 @@ async function show(name) {
       airLow: color(script.airLow), airHigh: color(script.airHigh), reach: script.reach ?? 60, sun: vector(script.sun), sunSize: script.sunSize ?? 40,
     },
   });
+  print.dropTargets();
 }
 
-show(query.get('scene') ?? Object.keys(SCENES)[0]).then(() => { document.body.dataset.ready = ''; });
+show(query.get('scene') ?? Object.keys(SCENES)[0], query.get('world'), query.get('figure'));
+window.bench = show;   // for scripts that draw many pictures
+document.body.dataset.ready = '';

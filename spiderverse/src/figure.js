@@ -263,6 +263,12 @@ export class Figure {
 
   /** Lays the scarf, coat tails or hair along the wind (a unit vector; up, because the figure falls). Call after `pose`. */
   drawScarf(time, wind = UP) {
-    for (const ribbon of this.ribbons) ribbon.draw(this.joints, time, wind);
+    for (const ribbon of this.ribbons) {
+      ribbon.draw(this.joints, time, wind);
+      // Ribbons are laid out in the world, so undo wherever the figure itself was moved to.
+      ribbon.mesh.matrixAutoUpdate = false;
+      ribbon.mesh.matrix.copy(this.group.matrixWorld).invert();
+      ribbon.mesh.matrixWorldNeedsUpdate = true;
+    }
   }
 }

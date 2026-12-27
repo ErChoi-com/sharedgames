@@ -1,5 +1,6 @@
 // The graph while a person works on it: every change, undo, groups and copies. No drawing here.
 import { checkGraph, findCycle } from './check.js';
+import { arrange } from './layout.js';
 import { NODES, hexToRgb, socketsOf } from './library.js';
 
 const UNDO_STEPS = 100;
@@ -107,6 +108,11 @@ export class NodeDocument {
 
   move(ids, [dx, dy]) {
     this.edit(() => ids.forEach(id => { const node = this.node(id); node.position = [Math.round(node.position[0] + dx), Math.round(node.position[1] + dy)]; }));
+  }
+  /** Sets the open part in columns. */
+  arrange() {
+    const places = arrange(this.part, this.graph.groups, this.path.length ? this.part : null);
+    this.edit(() => this.part.nodes.forEach(node => { node.position = places[node.id] ?? node.position; }));
   }
   setInput(id, name, value) { this.edit(() => { this.node(id).inputs[name] = value; }); }
   setOption(id, name, value) { this.edit(() => { this.node(id).options[name] = value; }); }

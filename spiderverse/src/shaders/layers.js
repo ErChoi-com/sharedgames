@@ -1,7 +1,8 @@
 // The layer library, and the compiler that turns stacks of layers into one shader.
-// A look = { layers: [{ layer, params?, tints?, strength?, where? }], line, slip, slipFar, cutout, stick }:
+// A look = { layers: [{ layer, params?, tints?, strength?, where? }], line, slip, slipFar, cutout, stick, halo }:
 // `line` scales the drawn line, `slip` misprints everything, `slipFar` scales the misprint of distant things,
-// `cutout` gives the figure a paper edge, `stick` fixes marks to the surface instead of the page.
+// `cutout` gives the figure a paper edge, `stick` fixes marks to the surface instead of the page,
+// `halo: false` leaves out the dots that lamps throw around them.
 // Each layer body sees: color (the picture so far), m (the Mark), p (page place in design units),
 // q (the same, moving with the figure), tone (0 dark .. 1 light) and its own params and tints by name.
 import { COLOUR_LAYERS, WARP_LAYERS } from './layers-colour.js';
@@ -42,7 +43,7 @@ export function checkLook(look) {
       })),
     };
   });
-  return { layers, line: number(look.line, 1, 'line'), slip: number(look.slip, 0, 'slip'), slipFar: number(look.slipFar, 1, 'slipFar'), cutout: look.cutout ? 1 : 0, stick: look.stick ? 1 : 0 };
+  return { layers, line: number(look.line, 1, 'line'), slip: number(look.slip, 0, 'slip'), slipFar: number(look.slipFar, 1, 'slipFar'), cutout: look.cutout ? 1 : 0, stick: look.stick ? 1 : 0, halo: look.halo ?? true ? 1 : 0 };
 }
 
 function functionOf(name) {
@@ -78,6 +79,7 @@ float slipOf(int look) { return ${pick('slip')}; }
 float slipFarOf(int look) { return ${pick('slipFar')}; }
 float stickOf(int look) { return ${pick('stick')}; }
 float nookOf(int look) { return ${names.map((name, i) => `${i === names.length - 1 ? '' : `look == ${i} ? `}${looks[name].layers.some(({ layer }) => LAYERS[layer].glsl.includes('m.nook')) ? '1.0' : '0.0'}`).join(' : ')}; }
+float haloOf(int look) { return ${pick('halo')}; }
 float cutoutOf(int look) { return ${pick('cutout')}; }
 ${[...used].map(functionOf).join('\n')}
 vec2 warpLook(int look, vec2 px) { vec2 p = px / uPixel; ${branch('warps', '')}

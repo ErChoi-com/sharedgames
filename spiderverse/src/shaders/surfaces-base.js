@@ -21,16 +21,24 @@ struct Face {
   vec3 p;          // place on the object, metres
   vec2 at;         // the same, flat on the side that this pixel belongs to: right, up
   vec3 right, up;  // those directions in the world
+  vec3 flat_;      // the side as built, before any detail tilts it
   float pixel;     // size of a page pixel, metres
+  float linePixel; // the same for drawn lines: a slanted side counts for less, so that lines do not end along a visible rim
 };
 mat3 toWorld = mat3(1.0);   // turns directions on the resting object into world directions
 
 Face findFace() {
   Face f;
+  f.flat_ = n;
   bool fixedToWorld = uWorld > 0.5;
   vec3 place = fixedToWorld ? vWorld : vRest;
-  // Measured before the pattern is laid flat, because flat coordinates jump from one side to the next.
-  f.pixel = length(max(abs(dFdx(place)), abs(dFdy(place)))) / uScale;
+  // Worked out from distance and slant. Measuring the pattern itself would jump at every triangle of the mesh.
+  vec3 away = vPlaced - cameraPosition;
+  float angle = length(fwidth(normalize(away))) * 0.7, slant = clamp(abs(dot(n, normalize(away))), 0.06, 1.0);
+  float shrunk = length(dFdx(place)) / max(length(dFdx(vWorld)), 1e-7);
+  float straight = angle * length(away) * shrunk / uScale;
+  f.pixel = straight / slant;
+  f.linePixel = straight / sqrt(slant);
   vec3 out_ = fixedToWorld ? n : normalize(gl_FrontFacing ? vRestNormal : -vRestNormal);
   if (fixedToWorld) place.y = mod(place.y - uRise, ${PATTERN_LOOP.toFixed(1)});
   else {
@@ -58,8 +66,8 @@ Face findFace() {
 float shows(Face f, float size) { return falling(0.10, 0.28, f.pixel / size); }
 /** 1 inside a shape (distance below 0), with an edge one pixel soft. */
 float inside(Face f, float distance_) { return falling(-f.pixel * 0.5, f.pixel * 0.5, distance_); }
-/** Starts a drawn line around an area by giving it another number, but only where there is room for it. */
-void outline(inout float id, float jump, float shown) { if (shown > 0.95) id += jump; }
+/** Starts a drawn line around an area of this size by giving it another number. The step shrinks to nothing where a line has no room. */
+void outline(Face f, inout float id, float jump, float size) { id += jump * falling(0.07, 0.17, f.linePixel / size); }
 
 /** Tilts the surface as if it had this slope to the right and up. */
 void bend(Face f, vec2 slope) { n = normalize(n - f.right * slope.x - f.up * slope.y); }
@@ -100,9 +108,8 @@ vec3 room(vec2 at, vec3 size, vec3 ray, float seed, vec3 lamp, out float shine) 
     vec2 frame = abs(q.xy - vec2(0.25 + 0.5 * hash(vec2(seed, 1.0)), 0.62));
     if (frame.x < 0.13 && frame.y < 0.12) color = max(frame.x / 0.13, frame.y / 0.12) > 0.75 ? dim : mix(lamp, vec3(1.0, 0.96, 0.85), 0.6);
   } else if (hit == far.y) {
-    color = ray.y > 0.0 ? mix(lamp, vec3(1.0, 0.97, 0.88), abs(q.x - 0.5) < 0.16 ? 0.9 : 0.25) : dim * 0.7;
-    if (ray.y < 0.0) shine = 0.5;
-  } else color = mix(lamp, dim, 0.75);
+    color = ray.y > 0.0 ? mix(lamp, vec3(1.0, 0.97, 0.88), abs(q.x - 0.5) < 0.16 ? 0.9 : 0.25) : mix(lamp, dim, 0.72);
+  } else color = mix(lamp, dim, 0.40);
   float kind = hash(vec2(seed, 2.0));
   // Things that stand in the room are flat cut-outs, one behind the other.
   vec2 near = from.xy + ray.xy / ray.z * size.z * 0.42;
@@ -128,5 +135,5 @@ vec3 room(vec2 at, vec3 size, vec3 ray, float seed, vec3 lamp, out float shine) 
   return color;
 }
 /** The line of sight for room(), as right, up, inward. */
-vec3 sightInto(Face f, vec3 flatNormal) { vec3 v = -toEye(); return vec3(dot(v, f.right), dot(v, f.up), -dot(v, flatNormal)); }
+vec3 sightInto(Face f) { vec3 v = -toEye(); return vec3(dot(v, f.right), dot(v, f.up), -dot(v, f.flat_)); }
 `;

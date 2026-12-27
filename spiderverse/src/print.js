@@ -536,7 +536,7 @@ void main() {
   } else {
     color = printAt(px, 0.0, worldLook, figureLook);
   }
-  if (uDots > 0.5 && worldLook == 0) color = addHalo(color, px);
+  if (uDots > 0.5 && haloOf(worldLook) > 0.5) color = addHalo(color, px);
   if (uEnergy > 0.0) color = addEnergy(color, px);
 
   // A cut-out has a white paper edge and a hard shadow on the page behind it.

@@ -15,11 +15,70 @@ float roadPaint(vec2 at) {
   return min(dash, arrow);
 }`;
 
+// Turns a plain wall into the front of a house. Off unless uBays is set, so that props and floors stay plain.
+const FACADE_UNIFORMS = {
+  uBays: 0,                            // metres from window to window; 0 leaves the wall plain
+  uOpening: 0.52,                      // how much of a bay is window
+  uLit: 0.12,                          // share of windows with light in them
+  uPane: ink(0.17, 0.22, 0.46),
+  uLampA: ink(1.0, 0.76, 0.22), uLampB: ink(1.0, 0.30, 0.54), uLampC: ink(0.20, 0.90, 1.0),
+};
+const FACADE = /* glsl */`
+void facade(Face f, inout vec3 color, inout float glow, inout float id) {
+  if (uBays <= 0.0 || abs(f.up.y) < 0.5) return;
+  const float STOREY = 4.0, BLOCK = 5.0;
+  vec3 wall = color;
+  vec3 pale = min(wall * 1.22 + 0.05, 1.0), dark = wall * vec3(0.50, 0.42, 0.66);
+  float bay = floor(f.at.x / uBays), storey = floor(f.at.y / STOREY);
+  vec2 p = vec2((fract(f.at.x / uBays) - 0.5) * uBays, (fract(f.at.y / STOREY) - 0.5) * STOREY);
+  float up = p.y + STOREY * 0.5;
+  bool cornice = mod(storey, BLOCK) < 0.5, pier = mod(bay, 4.0) < 0.5;
+  // Broad parts first: they are what is left of a house from far away.
+  float edge = p.x + uBays * 0.5;
+  if (pier && edge < 0.55) color = mix(color, edge < 0.38 ? pale : dark, shows(f, 0.5));
+  if (up < 0.30) color = mix(color, pale, shows(f, 0.4));
+  if (up > STOREY - 0.22) color = mix(color, dark, shows(f, 0.3));
+  if (cornice && up < 0.95) {
+    float tooth = step(0.5, fract(f.at.x / 0.5));
+    color = mix(color, up > 0.70 ? pale : up > 0.45 ? mix(pale, dark, tooth * shows(f, 0.25)) : wall * 0.86, shows(f, 0.9));
+    outline(f, id, 0.05, 0.9);
+  }
+  // Windows: a reveal in shadow, a pale sill, two panes and a bar.
+  vec2 half_ = vec2(uBays * uOpening * 0.5, 0.98), w = p - vec2(0.0, 0.22);
+  float frame = boxAt(w, half_ + 0.14, 0.0), hole = boxAt(w, half_, 0.0);
+  float shown = shows(f, uBays * uOpening * 0.6);
+  float seed = hash(vec2(bay, storey) + 0.5);
+  if (frame < 0.0 && !(cornice && up < 0.95)) {
+    bool lit = seed * 0.65 + hash(vec2(storey, 7.0)) * 0.35 < uLit;
+    vec3 lamp = hash(vec2(storey, bay + 9.0)) < 0.5 ? uLampA : fract(seed * 13.0) < 0.5 ? uLampB : uLampC;
+    vec3 seen = w.y < -half_.y ? pale : mix(wall, pale, 0.5);
+    float shine = 0.0;
+    if (hole < 0.0) {
+      seen = room(w / half_ * 0.5 + 0.5, vec3(half_ * 2.0, 2.4), sightInto(f), seed * 91.0, lit ? lamp : uPane * 1.2, shine);
+      if (!lit) {
+        // Dark glass mirrors the sky in slanted steps.
+        shine = 0.0;
+        float slant = fract((w.x * 0.6 + w.y) * 0.45 + seed);
+        seen = mix(uPane, seen, 0.4);
+        if (slant < 0.30) seen = mix(seen, vec3(0.62, 0.78, 0.98), 0.34);
+      }
+      bool reveal = w.y > half_.y - 0.16 || w.x < -half_.x + 0.10;
+      if (reveal) { seen = mix(seen, dark * 0.6, 0.8); shine *= 0.3; }
+      if (min(abs(w.x), abs(w.y - 0.35)) < 0.045) { seen = mix(seen, mix(wall, dark, 0.6), shows(f, 0.09)); shine *= 0.6; }
+      outline(f, id, 0.10, 1.0);
+    }
+    color = mix(color, seen, shown);
+    glow = mix(glow, shine, shown);
+  }
+  // Too small for windows: their mean tone, floor by floor.
+  color = mix(mix(wall, mix(uPane, uLampA, uLit), uOpening * 0.35), color, max(shown, 0.0));
+}`;
+
 export const BUILDING_SURFACES = {
   brick: {
     about: 'Courses of brick with mortar, holes where bricks fell out, and plaster that still clings on',
-    uniforms: { uBrick: ink(0.74, 0.24, 0.26), uMortar: ink(0.86, 0.74, 0.78), uPlaster: ink(0.93, 0.80, 0.66), uMissing: 0.05, uCover: 0.28 },
-    glsl: /* glsl */`
+    uniforms: { uBrick: ink(0.74, 0.24, 0.26), uMortar: ink(0.86, 0.74, 0.78), uPlaster: ink(0.93, 0.80, 0.66), uMissing: 0.05, uCover: 0.28, ...FACADE_UNIFORMS },
+    glsl: /* glsl */`${FACADE}
 ${SURFACE} {
   Face f = findFace();
   brushSize = 0.7;
@@ -35,12 +94,12 @@ ${SURFACE} {
   if (d < 0.0) {
     if (gone) {
       wall = b.y > 0.03 - wobble * 2.0 ? uBrick * vec3(0.10, 0.05, 0.18) : uBrick * vec3(0.34, 0.22, 0.42);
-      outline(id, 0.30, shown);
+      outline(f, id, 0.30, 0.25);
     } else {
       // A lit upper lip and a chip or two.
       if (d > -0.022) bend(f, vec2(sign(b.x) * step(0.2, abs(b.x)), sign(b.y)) * 0.7 * shown);
       if (noise(f.at * 13.0 + pick * 40.0) > 0.80) wall = fired * 0.68;
-      if (pick > 0.88) outline(id, 0.06, shown);
+      if (pick > 0.88) outline(f, id, 0.06, 0.25);
     }
   } else relight(-0.25 * shown);
   color = mix(mix(uBrick, uMortar, 0.16), wall, shown);
@@ -49,18 +108,20 @@ ${SURFACE} {
   float below = clouds((f.at + vec2(-0.03, 0.06)) * 0.55 + 4.0) + (noise((f.at + vec2(-0.03, 0.06)) * 5.0) - 0.5) * 0.10;
   float limit = 1.0 - uCover * 1.6;
   if (sheet > limit) {
-    color = uPlaster * (noise(f.at * vec2(1.4, 0.5)) > 0.55 ? 0.92 : 1.0);
+    vec3 coat = strokes(f.at, 0.22, 2.4, 0.6, 0.9);
+    color = uPlaster * mix(1.0, coat.x > 0.66 ? 0.88 : coat.z > 0.70 ? 1.08 : 1.0, shown);
     if (sheet < limit + 0.018) color = mix(color, vec3(1.0, 0.98, 0.94), 0.7);
     id = uId;
-    outline(id, 0.16, shows(f, 0.12));
+    outline(f, id, 0.16, 0.12);
   } else if (below > limit) color *= mix(1.0, 0.55, shown);
+  facade(f, color, glow, id);
 }`,
   },
 
   concrete: {
     about: 'Cast concrete: form panels, tie holes, branching cracks and stains that ran down',
-    uniforms: { uConcrete: ink(0.66, 0.66, 0.78), uStain: ink(0.36, 0.33, 0.55), uCracks: 0.6 },
-    glsl: /* glsl */`
+    uniforms: { uConcrete: ink(0.66, 0.66, 0.78), uStain: ink(0.36, 0.33, 0.55), uCracks: 0.6, ...FACADE_UNIFORMS },
+    glsl: /* glsl */`${FACADE}
 ${SURFACE} {
   Face f = findFace();
   brushSize = 1.1;
@@ -73,10 +134,13 @@ ${SURFACE} {
   float run = noise(vec2(f.at.x * 7.0, b.w)) * 0.7 + noise(vec2(f.at.x * 23.0, f.at.y * 0.8)) * 0.3;
   float reach = (0.5 - b.y) / 1.0;
   if (run > 0.46 + reach * 0.42) color = mix(color, uStain, 0.42);
-  if (clouds(f.at * 0.9 + 9.0) > 0.60) color = mix(color, uStain, 0.22);
+  // The trowel and later coats of paint left broad strokes.
+  vec3 coat = strokes(f.at + 9.0, 0.42, 3.2, 1.45, 0.25);
+  color *= mix(1.0, coat.x > 0.72 ? 0.86 : coat.x < 0.25 ? 1.08 : 1.0, shows(f, 0.3));
+  if (coat.x > 0.4 && coat.z > 0.68) color = mix(color, uStain, 0.18 * shows(f, 0.1));
   // Tie holes near the corners.
   vec2 h = abs(b.xy) - vec2(0.72, 0.28);
-  if (length(h) < 0.045) { color = uStain * 0.35; outline(id, 0.2, shows(f, 0.09)); }
+  if (length(h) < 0.045) { color = uStain * 0.35; outline(f, id, 0.2, 0.09); }
   else if (length(h) < 0.075) bend(f, -normalize(h + 1e-4) * sign(b.xy) * 0.9 * shown);
   // Joints between the panels.
   if (min(rim.x, rim.y) < 0.018) { color = mix(color, uStain * 0.6, shows(f, 0.06)); }
@@ -85,9 +149,10 @@ ${SURFACE} {
   float weak = clouds(f.at * 0.45 + 21.0) - (1.0 - uCracks) * 0.75;
   float crack = cells(warped).y;
   float width = 0.07 * smoothstep(0.12, 0.42, weak);
-  if (crack < width) { color = uStain * 0.30; outline(id, 0.30, shows(f, width * 0.8)); }
+  if (crack < width) { color = uStain * 0.30; outline(f, id, 0.30, width * 0.8); }
   else if (crack < width * 2.2) { color = mix(color, vec3(1.0), 0.35 * shown); }
-  color = mix(uConcrete * 0.94, color, shows(f, 0.05));
+  color = mix(uConcrete * 0.94, color, shows(f, 0.12));
+  facade(f, color, glow, id);
 }`,
   },
 
@@ -106,13 +171,13 @@ ${SURFACE} {
   // A square patch of newer tar.
   vec4 patch_ = blocks(f.at + 0.8, vec2(5.0, 6.0), 0.4);
   float cut = boxAt(patch_.xy, vec2(0.8, 0.55), 0.03) + (noise(f.at * 6.0) - 0.5) * 0.05;
-  if (cut < 0.0) { color = uRoad * 0.66; outline(id, 0.10, shown); }
+  if (cut < 0.0) { color = uRoad * 0.66; outline(f, id, 0.10, 0.06); }
   float mark = roadPaint(f.at);
   float worn = noise(f.at * 9.0) * 0.6 + noise(f.at * 31.0) * 0.4;
-  if (mark < 0.0 && worn > uWear) { color = uPaintInk; if (worn < uWear + 0.05) color *= 0.72; outline(id, 0.22, shown); }
+  if (mark < 0.0 && worn > uWear) { color = uPaintInk; if (worn < uWear + 0.05) color *= 0.72; outline(f, id, 0.22, 0.12); }
   // Tar poured over cracks: fat, glossy, lit along one side.
   float seam = ridge(f.at * 0.55 + 3.0, 0.030), side = ridge(f.at * 0.55 + vec2(3.012, 3.02), 0.030);
-  if (seam > 0.5) { color = side < 0.5 ? vec3(0.45, 0.42, 0.72) : uTar; outline(id, 0.34, shows(f, 0.07)); }
+  if (seam > 0.5) { color = side < 0.5 ? vec3(0.45, 0.42, 0.72) : uTar; outline(f, id, 0.34, 0.07); }
 }`,
   },
 
@@ -139,9 +204,9 @@ ${SURFACE} {
   float rust = run * 0.7 + noise(f.at * 6.0) * 0.3 + uAge * 0.6 - below * 0.7;
   float edge = clouds(f.at * vec2(4.0, 2.4)) + uAge * 0.3 - y * 1.1;
   if ((s.y < 0.0 && rust > 0.62) || edge > 0.42) color = mix(uRust, uRust * vec3(0.5, 0.35, 0.6), step(0.60, noise(f.at * 17.0)));
-  if (length(s) < 0.028) { color = vec3(0.95); outline(id, 0.25, shown); }
+  if (length(s) < 0.028) { color = vec3(0.95); outline(f, id, 0.25, 0.14); }
   // The sheet above laps over this one.
-  if (y > 1.93) { color *= 0.4; outline(id, 0.14, shows(f, 0.10)); }
+  if (y > 1.93) { color *= 0.4; outline(f, id, 0.14, 0.10); }
 }`,
   },
 
@@ -174,7 +239,7 @@ ${SURFACE} {
     color = r > 0.80 ? uMetal * 0.25 : uMetal * 1.15;
     if (length(g - vec2(-0.014, 0.016)) < 0.014) color = uEdge;
     bend(f, g / 0.05 * 1.6 * shown);
-    outline(id, 0.30, shows(f, 0.07));
+    outline(f, id, 0.30, 0.07);
     color = mix(uMetal * 0.9, color, shown);
   }
 }`,
@@ -189,7 +254,6 @@ ${SURFACE} {
     glsl: /* glsl */`
 ${SURFACE} {
   Face f = findFace();
-  vec3 flatNormal = n;
   brushSize = 2.5;
   id = uId;
   const vec2 ROOM = vec2(3.2, 4.0);
@@ -201,15 +265,15 @@ ${SURFACE} {
   if (at.y < 0.16) {
     // The slab between two floors.
     color = uFrame * 1.5;
-    outline(id, 0.16, shown);
+    outline(f, id, 0.16, 1.4);
   } else {
     float shine;
-    vec3 seen = room(opening, vec3(ROOM.x, ROOM.y * 0.84, 4.5), sightInto(f, flatNormal), seed * 91.0, lit ? lamp : uPane * 1.25, shine);
+    vec3 seen = room(opening, vec3(ROOM.x, ROOM.y * 0.84, 4.5), sightInto(f), seed * 91.0, lit ? lamp : uPane * 1.25, shine);
     color = lit ? seen : mix(uPane, seen, 0.55);
     glow = lit ? shine : 0.0;
     // The sky lies on dark panes in hard slanted steps.
     float slant = f.at.x * 0.35 + f.at.y + hash(vec2(cell.x, 3.0)) * 2.0;
-    float grazing = 1.0 - abs(dot(toEye(), flatNormal));
+    float grazing = 1.0 - abs(dot(toEye(), f.flat_));
     float sheen = step(0.62 - grazing * 0.4, noise(vec2(slant * 0.45, 1.0)));
     if (!lit) color = mix(color, uSkyLight, sheen * 0.42 + steps(grazing, 4.0) * 0.25);
     else if (sheen > 0.5 && grazing > 0.6) { color = mix(color, uSkyLight, 0.4); }
@@ -220,7 +284,7 @@ ${SURFACE} {
   if (post < 0.09 || (at.y > 0.16 && min(bar.x, bar.y) < 0.045)) {
     color = post < 0.03 ? uFrame * 2.2 : uFrame;
     glow = 0.0;
-    outline(id, 0.10, shown);
+    outline(f, id, 0.10, 1.4);
   }
   float rowLit = step(hash(vec2(cell.y, 7.0)), uLit);
   vec3 far = mix(mix(uPane, uFrame, 0.3), mix(uLampA, uLampB, 0.5), uLit * (0.25 + 0.3 * rowLit));
@@ -231,8 +295,8 @@ ${SURFACE} {
 
   stone: {
     about: 'Cut stone blocks of uneven length: chiselled faces, chipped corners, moss in the joints',
-    uniforms: { uStone: ink(0.70, 0.62, 0.72), uJoint: ink(0.20, 0.14, 0.32), uMoss: ink(0.22, 0.52, 0.34), uAge: 0.5 },
-    glsl: /* glsl */`
+    uniforms: { uStone: ink(0.70, 0.62, 0.72), uJoint: ink(0.20, 0.14, 0.32), uMoss: ink(0.22, 0.52, 0.34), uAge: 0.5, ...FACADE_UNIFORMS },
+    glsl: /* glsl */`${FACADE}
 ${SURFACE} {
   Face f = findFace();
   brushSize = 0.6;
@@ -252,10 +316,11 @@ ${SURFACE} {
   if (d < 0.0) bend(f, (vec2(hash(vec2(facet.z, 1.0)), hash(vec2(facet.z, 2.0))) - 0.5) * 0.9 * shown);
   if (d > -0.035) bend(f, normalize(b / half_ + 1e-4) * 0.8 * shown);
   if (d > 0.0) color = uJoint;
-  outline(id, d > 0.0 ? 0.20 : pick > 0.6 ? 0.04 : 0.0, shown);
-  float moss = clouds(f.at * 1.6 + 30.0) + (d > -0.03 ? 0.14 : 0.0) + (noise(f.at * 26.0) - 0.5) * 0.12;
-  if (moss > 1.02 - uAge * 0.72) color = noise(f.at * 34.0) > 0.55 ? uMoss * 1.45 : uMoss;
+  outline(f, id, d > 0.0 ? 0.20 : pick > 0.6 ? 0.04 : 0.0, 0.16);
+  float moss = clouds(f.at * 1.6 + 30.0) + (d > -0.03 ? 0.14 : 0.0) + (noise(f.at * 14.0) - 0.5) * 0.14;
+  if (moss > 1.02 - uAge * 0.72) color = noise(f.at * 15.0) > 0.55 ? uMoss * 1.45 : uMoss;
   color = mix(uStone * 0.86, color, shown);
+  facade(f, color, glow, id);
 }`,
   },
 
@@ -286,7 +351,7 @@ ${SURFACE} {
     else if (p.y > -0.12) paint *= vec3(0.55, 0.45, 0.70);
     if (pick > 0.80 && pick < 0.86 && abs(p.x + sin(p.y * 40.0) * 0.012) < 0.008) paint = uShade;
     id = uId;
-    outline(id, 0.05 + 0.05 * mod(row, 3.0) + 0.04 * mod(column, 2.0), shown);
+    outline(f, id, 0.05 + 0.05 * mod(row, 3.0) + 0.04 * mod(column, 2.0), 0.2);
     bend(f, vec2(p.x * 5.0, 0.0) * shown);
     break;
   }
@@ -314,9 +379,9 @@ ${SURFACE} {
   float line = abs(fract(flow) - 0.5) * 2.0;
   float ringed = pick > 0.45 ? falling(0.030, 0.036, around) : 0.0;
   if (line > 0.70 + 0.22 * noise(vec2(flow * 0.4, f.at.y * 5.0))) color = mix(color, uGrain, 0.62 * shown);
-  if (ringed > 0.5) { color = fract(around * 75.0) > 0.5 ? uGrain : uGrain * 0.5; outline(id, 0.24, shows(f, 0.06)); }
+  if (ringed > 0.5) { color = fract(around * 75.0) > 0.5 ? uGrain : uGrain * 0.5; outline(f, id, 0.24, 0.06); }
   vec2 nail = vec2(abs(x) - 0.07, end - 0.475);
-  if (length(nail * vec2(1.0, 2.0)) < 0.013) { color = vec3(0.12, 0.08, 0.2); outline(id, 0.3, shows(f, 0.026)); }
+  if (length(nail * vec2(1.0, 2.0)) < 0.013) { color = vec3(0.12, 0.08, 0.2); outline(f, id, 0.3, 0.026); }
   float rim = min(0.12 - abs(x), (0.5 - end) * 2.0);
   if (rim < 0.008) color = uGrain * 0.25;
   else if (rim < 0.022) bend(f, vec2(sign(x) * 0.9 * shown, 0.0));
@@ -372,7 +437,7 @@ ${SURFACE} {
   float bar = fract((r.x + r.y * 0.6) * 1.8 + 0.2 * hash(cell + 8.0));
   if (bar < 0.16 || (bar > 0.21 && bar < 0.25)) color = mix(color, pale ? vec3(1.0) : vec3(0.40, 0.42, 0.90), 0.75);
   if (d > -0.022) bend(f, sign(b) * step(half_ - 0.035, abs(b)) * 1.0 * shown);
-  if (broken) { color = uGrout * 0.55; if (noise(f.at * 30.0) > 0.6) color = uGrout * 0.8; outline(id, 0.24, shown); }
+  if (broken) { color = uGrout * 0.55; if (noise(f.at * 30.0) > 0.6) color = uGrout * 0.8; outline(f, id, 0.24, uTileSize); }
   if (d > 0.0) color = uGrout;
   if (pick > 0.90 && abs(b.x + b.y * 0.4 + (noise(f.at * 14.0) - 0.5) * 0.08) < 0.005) { color = uGrout * 0.4; }
   color = mix(mix(uTileA, uTileB, 0.5), color, shown);
@@ -396,7 +461,7 @@ ${SURFACE} {
   float knocked = falling(0.0, 0.22, min(rim.x, rim.y)) * 0.30;
   float chip = clouds(f.at * 5.0) + knocked;
   float limit = 0.98 - uWear * 0.5;
-  if (chip > limit) { color = noise(f.at * 9.0) > 0.6 ? vec3(0.62, 0.28, 0.16) : uMetal; outline(id, 0.24, shown); }
+  if (chip > limit) { color = noise(f.at * 9.0) > 0.6 ? vec3(0.62, 0.28, 0.16) : uMetal; outline(f, id, 0.24, 0.07); }
   else if (chip > limit - 0.03) color = mix(color, vec3(1.0), 0.45);
   vec2 s = turn(f.at, 0.35);
   if (noise(vec2(s.x * 1.2, s.y * 38.0)) > 0.84) color = mix(color, uMetal, 0.55 * shown);
@@ -406,7 +471,7 @@ ${SURFACE} {
   if (length(bolt) < 0.045) {
     color = abs(turn(bolt, 0.6).x) < 0.008 ? uStripeB : uMetal;
     bend(f, bolt * sign(plate) * 22.0 * shown);
-    outline(id, 0.32, shown);
+    outline(f, id, 0.32, 0.07);
   }
 }`,
   },
@@ -441,7 +506,10 @@ ${SURFACE} {
   color = uWall * (0.92 + 0.10 * hash(b.zw));
   if (boxAt(b.xy, vec2(0.24, 0.115), 0.01) > 0.0) color *= mix(1.0, 0.72, shows(f, 0.25));
   vec4 over = blocks(f.at + 0.7, vec2(3.4, 1.9), 0.3);
-  if (boxAt(over.xy - 0.2, vec2(0.9, 0.5), 0.0) + (noise(f.at * 3.0) - 0.5) * 0.14 < 0.0) color = mix(uWall, vec3(0.72, 0.66, 0.80), 0.55);
+  if (boxAt(over.xy - 0.2, vec2(0.9, 0.5), 0.0) + (noise(f.at * 3.0) - 0.5) * 0.14 < 0.0) {
+    vec3 roller = strokes(f.at, 0.16, 3.5, 1.57, 0.15);
+    color = mix(uWall, vec3(0.72, 0.66, 0.80), roller.x < 0.18 ? 0.18 : roller.x < 0.6 ? 0.50 : 0.62);
+  }
   // Spray clouds with ragged specks at the rim.
   float cloud = clouds(f.at * 0.8 + 40.0) + (noise(f.at * 36.0) - 0.5) * 0.18 * shown;
   if (cloud > 0.60) color = mix(color, spray(hash(floor(f.at / 3.0))), 0.62);
@@ -462,8 +530,8 @@ ${SURFACE} {
     float lane = floor(p.x / 0.09), drip = hash(vec2(lane, seed));
     float runs = max(abs(p.x - (lane + 0.5) * 0.09) - 0.014, max(-p.y - 0.40 - drip * 0.5, p.y + 0.25));
     if (drip > 0.62 && runs < 0.0 && d > 0.0) color = inner;
-    if (block < 0.05) { color = uOutline; id = uId; outline(id, 0.12 + layer * 0.2, shown); }
-    if (d < 0.055) { color = mix(vec3(1.0, 0.97, 0.90), other, step(0.5, fract(seed * 3.0))); id = uId; outline(id, 0.16 + layer * 0.2, shown); }
+    if (block < 0.05) { color = uOutline; id = uId; outline(f, id, 0.12 + layer * 0.2, 0.08); }
+    if (d < 0.055) { color = mix(vec3(1.0, 0.97, 0.90), other, step(0.5, fract(seed * 3.0))); id = uId; outline(f, id, 0.16 + layer * 0.2, 0.08); }
     if (d < 0.030) color = uOutline;
     if (d < 0.0) {
       // Fill in flat bands, with loose fat lines and a shine on the upper left.
@@ -472,7 +540,7 @@ ${SURFACE} {
       float shine = throwUp(p + vec2(0.045, -0.045), seed);
       if (d > -0.060 && shine > -0.022) color = vec3(1.0, 0.98, 0.92);
       id = uId;
-      outline(id, 0.22 + layer * 0.2, shown);
+      outline(f, id, 0.22 + layer * 0.2, 0.08);
     }
   }
 }`,
@@ -480,7 +548,7 @@ ${SURFACE} {
 
   posters: {
     about: 'Layers of posters: printed shapes, torn edges with white paper showing, curled corners, older prints below',
-    uniforms: { uWall: ink(0.30, 0.22, 0.46), uPaper: ink(0.98, 0.92, 0.80), uInkA: ink(1.0, 0.18, 0.42), uInkB: ink(0.05, 0.62, 0.72), uInkC: ink(1.0, 0.74, 0.06), uInkD: ink(0.12, 0.06, 0.26), uTorn: 0.5 },
+    uniforms: { uWall: ink(0.30, 0.22, 0.46), uPaper: ink(0.98, 0.92, 0.80), uInkA: ink(1.0, 0.18, 0.42), uInkB: ink(0.05, 0.62, 0.72), uInkC: ink(1.0, 0.74, 0.06), uInkD: ink(0.12, 0.06, 0.26), uTorn: 0.5, uSheet: 0.75 },
     glsl: /* glsl */`
 vec3 posterInk(float pick) { return pick < 0.28 ? uInkA : pick < 0.55 ? uInkB : pick < 0.8 ? uInkC : uInkD; }
 /** The print on one poster. p is -0.5..0.5 across and -0.7..0.7 up. */
@@ -504,6 +572,8 @@ ${SURFACE} {
   Face f = findFace();
   brushSize = 0.9;
   id = uId;
+  f.at /= uSheet;
+  f.pixel /= uSheet;
   float shown = shows(f, 0.07);
   color = uWall * (noise(f.at * 3.0) > 0.5 ? 1.0 : 0.82);
   vec3 average = uWall;
@@ -524,7 +594,7 @@ ${SURFACE} {
     color = core ? vec3(1.0, 0.98, 0.94) : poster(p, seed);
     if (!core && noise(p * vec2(3.0, 26.0) + seed) > 0.83) color = mix(color, uPaper, 0.6);
     id = uId;
-    outline(id, 0.06 + layer * 0.10 + floor(seed * 5.0) * 0.03, shown);
+    outline(f, id, 0.06 + layer * 0.10 + floor(seed * 5.0) * 0.03, 0.07);
     average = mix(uPaper, posterInk(fract(seed * 7.1)), 0.6);
   }
   color = mix(average, color, shown);
@@ -533,7 +603,7 @@ ${SURFACE} {
 
   wetStreet: {
     about: 'A street after rain: dry islands of asphalt, puddles that mirror lamps as stepped streaks, rings of drops',
-    uniforms: { uRoad: ink(0.17, 0.13, 0.32), uMirror: ink(0.10, 0.06, 0.26), uLampA: ink(1.0, 0.14, 0.46), uLampB: ink(0.05, 0.86, 0.98), uLampC: ink(1.0, 0.78, 0.18), uWet: 0.6, uRain: 1 },
+    uniforms: { uRoad: ink(0.17, 0.13, 0.32), uMirror: ink(0.10, 0.06, 0.26), uLampA: ink(1.0, 0.14, 0.46), uLampB: ink(0.05, 0.86, 0.98), uLampC: ink(1.0, 0.78, 0.18), uPaintInk: ink(0.95, 0.88, 0.92), uWet: 0.6, uRain: 1 },
     glsl: /* glsl */`${ROAD_PAINT}
 ${SURFACE} {
   Face f = findFace();
@@ -544,7 +614,7 @@ ${SURFACE} {
   bool puddle = depth > 0.10;
   vec3 stone = cells(f.at * 13.0);
   color = uRoad * (stone.z > 0.8 && stone.x < 0.3 ? mix(1.0, 2.2, shown) : 1.0);
-  if (roadPaint(f.at) < 0.0 && noise(f.at * 9.0) > 0.35) color = mix(color, vec3(0.95, 0.88, 0.92), puddle ? 0.35 : 0.8);
+  if (roadPaint(f.at) < 0.0 && noise(f.at * 9.0) > 0.35) color = mix(color, uPaintInk, puddle ? 0.35 : 0.8);
   if (puddle) color = mix(color, uMirror, 0.75);
   // Rings where drops fall.
   float t = drawnTime();
@@ -552,19 +622,19 @@ ${SURFACE} {
   float life = fract(t * 0.9 + hash(cell)), drop = length(q - (hash2(cell + floor(t * 0.9 + hash(cell))) - 0.5) * 0.4);
   float ring = uRain * step(abs(drop - life * 0.38), 0.016) * step(life, 0.75) * shown;
   // A lamp far away is mirrored as one tall streak below it, cut into blocks by the ripples.
-  vec3 r = reflect(-toEye(), normalize(n + vec3(noise(f.at * 5.0 + t) - 0.5, 0.0, noise(f.at * 5.0 + 40.0) - 0.5) * (puddle ? 0.05 : 0.22)));
+  vec3 r = reflect(-toEye(), normalize(n + vec3(noise(f.at * 2.0 + t) - 0.5, 0.0, noise(f.at * 2.0 + 40.0) - 0.5) * (puddle ? 0.03 : 0.10)));
   float height = r.y / max(length(r.xz), 0.05);
-  float turnTo = atan(r.x, -r.z) * 9.0 + (hash(vec2(floor(height * 16.0), 1.0)) - 0.5) * (puddle ? 0.22 : 0.6);
-  float lamp = floor(turnTo), pick = hash(vec2(lamp, 4.0)), low = hash(vec2(lamp, 5.0)) * 0.5, x = abs(fract(turnTo) - 0.5);
+  float turnTo = atan(r.x, -r.z) * 5.0 + (hash(vec2(floor(height * 11.0), 1.0)) - 0.5) * (puddle ? 0.24 : 0.45);
+  float lamp = floor(turnTo), pick = hash(vec2(lamp, 4.0)), low = hash(vec2(lamp, 5.0)) * 0.3, x = abs(fract(turnTo) - 0.5);
   float broad = (0.10 + 0.30 * hash(vec2(lamp, 6.0))) * (puddle ? 1.0 : 0.55);
-  if (pick > 0.30 && height > low && height < low + 0.9 && x < broad && (puddle || fract(height * 8.0) < 0.55)) {
+  if (pick > 0.30 && height > low && height < low + 1.6 && x < broad && (puddle || fract(height * 5.5) < 0.6)) {
     color = pick < 0.55 ? uLampA : pick < 0.8 ? uLampB : uLampC;
     if (x < broad * 0.38 && puddle) color = mix(color, vec3(1.0, 0.97, 0.90), 0.75);
     glow = puddle ? 0.8 : 0.45;
   }
   if (ring > 0.5 && puddle) { color = vec3(0.80, 0.92, 1.0); glow = 0.3; }
   if (abs(depth - 0.10) < 0.008) color = mix(color, vec3(0.62, 0.70, 1.0), 0.8 * shown);
-  outline(id, puddle ? 0.10 : 0.0, shown);
+  outline(f, id, puddle ? 0.10 : 0.0, 0.10);
 }`,
   },
 };

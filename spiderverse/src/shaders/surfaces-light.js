@@ -15,7 +15,7 @@ ${SURFACE} {
   float scratch = noise(vec2(f.at.x * 3.0, f.at.y * 130.0)) - 0.5;
   bend(f, vec2(0.0, scratch * 0.20 * uBrushed * shows(f, 0.02)));
   // Panels are never quite flat, so even a plain side mirrors a bent picture.
-  bend(f, (vec2(noise(f.at * 1.3 + 3.0), noise(f.at * 1.3 + 9.0)) - 0.5) * 0.7);
+  n = normalize(n + (vec3(noise3(f.p * 1.3 + 3.0), noise3(f.p * 1.3 + 9.0), noise3(f.p * 1.3 + 17.0)) - 0.5) * 0.55);
   vec3 r = reflect(-toEye(), n);
   float around = atan(r.x, r.z), hills = noise(vec2(around * 2.2 + 4.0, 1.0)) * 0.26 + noise(vec2(around * 7.0, 2.0)) * 0.10;
   float up = r.y - hills + 0.08;
@@ -57,8 +57,8 @@ ${SURFACE} {
   float place = f.p.y / uGapEvery, near = abs(fract(place) - 0.5) * uGapEvery;
   bool dying = hash(vec2(floor(place + 0.5), 7.0)) < uFlicker && hash(vec2(floor(t * 12.0), floor(place + 0.5))) < 0.35;
   if (dying) { color = uGas * 0.36; glow = 0.1; if (heat > 0.86) color = uGas * 0.7; }
-  if (near < 0.035) { color = vec3(0.07, 0.04, 0.14); glow = 0.0; outline(id, 0.2, shows(f, 0.05)); }
-  else if (near < 0.050) { color = vec3(0.75, 0.78, 0.95); glow = 0.0; outline(id, 0.1, shows(f, 0.05)); }
+  if (near < 0.035) { color = vec3(0.07, 0.04, 0.14); glow = 0.0; outline(f, id, 0.2, 0.05); }
+  else if (near < 0.050) { color = vec3(0.75, 0.78, 0.95); glow = 0.0; outline(f, id, 0.1, 0.05); }
 }`,
   },
 
@@ -70,9 +70,9 @@ ${SURFACE} {
   Face f = findFace();
   brushSize = 1.0;
   id = uId;
-  float t = drawnTime(), shown = shows(f, 0.06);
+  float t = drawnTime(), shown = shows(f, 0.09);
   const vec2 SIZE = vec2(1.6, 1.6);
-  vec2 cell = floor(f.at / SIZE), p = (fract(f.at / SIZE) - 0.5) * SIZE;
+  vec2 cell = floor(f.at / SIZE + 0.5), p = (fract(f.at / SIZE + 0.5) - 0.5) * SIZE;
   float seed = hash(cell);
   // Three tubes per board, each a line bent into a shape.
   vec3 d;
@@ -104,10 +104,10 @@ ${SURFACE} {
     if (d[i] > 0.036) continue;
     color = !on ? mix(vec3(0.55, 0.52, 0.72), gas, 0.25) : d[i] < 0.014 ? vec3(1.0, 0.97, 0.92) : gas;
     glow = on ? 1.0 : 0.0;
-    outline(id, 0.24, shows(f, 0.07));
+    outline(f, id, 0.24, 0.07);
   }
   vec2 rim = SIZE * 0.5 - abs(p);
-  if (min(rim.x, rim.y) < 0.025) { color = vec3(0.50, 0.46, 0.72); glow = 0.0; outline(id, 0.12, shown); }
+  if (min(rim.x, rim.y) < 0.025) { color = vec3(0.50, 0.46, 0.72); glow = 0.0; outline(f, id, 0.12, 0.09); }
   color = mix(uBoard + (uGasA + uGasB) * 0.12, color, shown);
 }`,
   },
@@ -120,12 +120,12 @@ vec3 screenPicture(vec2 q, float seed, float t) {
   // q is counted in lamps, 32 by 20 to a panel.
   vec3 back = seed < 0.4 ? uInkA : seed < 0.7 ? uInkB : uInkC, front = seed < 0.4 ? uInkC : seed < 0.7 ? uInkA : uInkB;
   float kind = fract(seed * 7.0);
-  if (kind < 0.30) { float v = q.x + abs(q.y - 10.0) - floor(t * 14.0); return mod(v, 14.0) < 7.0 ? front : back * 0.35; }
+  if (kind < 0.30) { float v = q.x + abs(q.y - 10.0) - floor(t * 14.0); return mod(v, 14.0) < 7.0 ? front : back * 0.20; }
   if (kind < 0.60) {
     float bar = floor(q.x / 4.0), high = 3.0 + 15.0 * hash(vec2(bar, floor(t * 6.0) + seed * 9.0));
     return q.y < high && mod(q.x, 4.0) < 3.0 ? (q.y > 14.0 ? uInkA : q.y > 9.0 ? uInkC : uInkB) : back * 0.12;
   }
-  if (kind < 0.85) { float r = length(q - vec2(16.0, 10.0)) - t * 8.0; return mod(r, 9.0) < 4.5 ? back : front * 0.5; }
+  if (kind < 0.85) { float r = length(q - vec2(16.0, 10.0)) - t * 8.0; return mod(r, 9.0) < 4.5 ? back : front * 0.22; }
   return hash(q + floor(t * 12.0)) > 0.55 ? vec3(0.85, 0.88, 1.0) : uDark;
 }
 ${SURFACE} {
@@ -144,7 +144,7 @@ ${SURFACE} {
   color = mix(mix(uDark, seen, 0.80), single, shown);
   glow = brightness(seen) > 0.22 ? (shown > 0.5 && d > 0.0 ? 0.6 : 1.0) : 0.5;
   vec2 rim = size * 0.5 - abs(fract(f.at / size) - 0.5) * size;
-  if (min(rim.x, rim.y) < 0.022) { color = uDark * 0.7; glow = 0.0; outline(id, 0.16, shows(f, 0.12)); }
+  if (min(rim.x, rim.y) < 0.022) { color = uDark * 0.7; glow = 0.0; outline(f, id, 0.16, 0.12); }
 }`,
   },
 
@@ -176,12 +176,12 @@ ${SURFACE} {
     float pulse = fract(along * 0.5 + dot(cell, vec2(0.37, 0.21)) + lane * 0.3 - t * 0.7);
     color = pulse < 0.14 ? uPulse : uTrace;
     glow = pulse < 0.14 ? 0.8 : 0.0;
-    outline(id, 0.06, shows(f, 0.022));
+    outline(f, id, 0.06, 0.022);
   }
   // Pads where a lane ends.
   vec3 pad = vec3(fract(g * 1.0 + 0.5) - 0.5, hash(floor(g + 0.5) + 2.0));
   float ring = length(pad.xy) * TILE;
-  if (pad.z > 0.72 && ring < 0.050) { color = ring < 0.018 ? uChip : uGold; glow = 0.0; outline(id, 0.20, shows(f, 0.08)); }
+  if (pad.z > 0.72 && ring < 0.050) { color = ring < 0.018 ? uChip : uGold; glow = 0.0; outline(f, id, 0.20, 0.08); }
   // Chips.
   vec4 b = blocks(f.at, vec2(1.5, 0.9), 0.5);
   vec2 half_ = vec2(0.22 + 0.16 * hash(b.zw), 0.15), at = b.xy - (hash2(b.zw + 3.0) - 0.5) * vec2(0.5, 0.3);
@@ -195,7 +195,7 @@ ${SURFACE} {
       if (length(at - half_ * vec2(-0.75, 0.55)) < 0.018) color = uPulse;
       if (abs(at.y) < 0.045 && abs(at.x) < half_.x * 0.55 && fract(at.y / 0.03) > 0.45 && hash(vec2(floor(at.x / 0.02), floor(at.y / 0.03))) > 0.3) color = vec3(0.62, 0.60, 0.80);
       id = uId;
-      outline(id, 0.30, shown);
+      outline(f, id, 0.30, 0.045);
     }
   }
   color = mix(mix(uBoard, uTrace, 0.35), color, shown);
@@ -230,7 +230,7 @@ ${SURFACE} {
   float bar = fract(f.p.y * 0.55 - t * 0.35);
   if (bar < 0.05) { color = mix(color, vec3(0.90, 1.0, 1.0), 0.75); glow = 1.0; }
   if (torn > 0.95) { color = uSlip; glow = 1.0; }
-  outline(id, 0.08 * step(0.84, torn), shown);
+  outline(f, id, 0.08 * step(0.84, torn), uLine);
 }`,
   },
 };

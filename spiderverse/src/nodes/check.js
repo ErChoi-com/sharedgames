@@ -1,5 +1,5 @@
 // Checks a graph that comes from a person or a file. Everything behind this may trust the graph.
-// Graph = { nodes: [{ id, type, inputs?, options?, position?, label?, mute?, size? }], links: [{ from: [id, output], to: [id, input] }],
+// Graph = { nodes: [{ id, type, inputs?, options?, position?, label?, mute?, folded?, size? }], links: [{ from: [id, output], to: [id, input] }],
 //           groups?: { name: { inputs: [{ name, type, default?, min?, max? }], outputs: [{ name, type }], nodes, links } } }
 import { NODES, TYPES, isHex, socketsOf } from './library.js';
 
@@ -75,7 +75,7 @@ function checkNode(node, groups, inside, fail) {
   };
   return {
     id: node.id, type: node.type, inputs, options, position: pair(node.position ?? [0, 0], 'position'),
-    ...(node.label && { label: String(node.label) }), ...(node.mute && { mute: true }), ...(node.size && { size: pair(node.size, 'size') }),
+    ...(node.label && { label: String(node.label) }), ...(node.mute && { mute: true }), ...(node.folded && { folded: true }), ...(node.size && { size: pair(node.size, 'size') }),
   };
 }
 

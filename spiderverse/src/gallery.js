@@ -246,6 +246,8 @@ const pageEffects = Object.fromEntries(Object.keys(PAGE_EFFECTS).map(name => [na
 let studio = null;
 let chosen = null;
 let model = null;
+const waiting = new Set();  // subjects whose small picture is still to be drawn
+let drawingSmall = false;
 let drawn = null;         // the drawn effect that is playing: { kind, start, seed, angle }
 
 try {
@@ -271,9 +273,10 @@ function tick(now) {
   const step = Math.floor(seconds * DRAWINGS_PER_SECOND);
   const moving = view.turning || (drawn && !calm.matches);
   if (moving && step !== view.step) {
-    if (view.turning) view.azimuth += TURN_PER_DRAWING;
+    // The small pictures go first: turning at the same time would hold them up.
+    if (view.turning && !drawingSmall) view.azimuth += TURN_PER_DRAWING;
     view.step = step;
-    view.dirty = true;
+    view.dirty ||= !drawingSmall || drawn !== null;
   }
   if (view.dirty) {
     view.dirty = false;
@@ -395,8 +398,6 @@ subjectGroups.forEach((group, i) => {
 });
 
 // Small pictures are drawn once, when they come into view.
-const waiting = new Set();
-let drawingSmall = false;
 async function drawWaiting() {
   if (drawingSmall) return;
   drawingSmall = true;
@@ -411,10 +412,12 @@ async function drawWaiting() {
     }
     picture.width = Math.round(picture.clientWidth * sharpness);
     picture.height = Math.round(picture.clientHeight * sharpness);
+    const started = performance.now();
     const small = subject.build();
     await studio.picture(small, picture, subject.colors, 26 / picture.clientHeight, { figure: HOUSE_LOOK, world: HOUSE_LOOK });
     small.dispose();
-    await new Promise(requestAnimationFrame);
+    // Rest as long as the work took, so that the page keeps answering.
+    await new Promise(resolve => setTimeout(resolve, performance.now() - started));
   }
   drawingSmall = false;
 }

@@ -9,7 +9,7 @@ import re
 
 import bpy
 
-TOKEN = re.compile(r'\s*(?://[^\n]*|/\*.*?\*/|(\d+\.\d*|\.\d+|\d+)|([A-Za-z_]\w*)|(<<|>>|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|\+\+|--|[-+*/%<>=!?:;,.(){}\[\]&|^]))', re.S)
+TOKEN = re.compile(r'\s*(?://[^\n]*|/\*.*?\*/|((?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(<<|>>|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|\+\+|--|[-+*/%<>=!?:;,.(){}\[\]&|^]))', re.S)
 SIZES = {'float': 1, 'int': 1, 'bool': 1, 'vec2': 2, 'vec3': 3, 'vec4': 4, 'ivec2': 2, 'ivec3': 3}
 SWIZZLE = {**{c: i for i, c in enumerate('xyzw')}, **{c: i for i, c in enumerate('rgba')}}
 LEVELS = [('||',), ('&&',), ('|',), ('^',), ('&',), ('==', '!='), ('<', '>', '<=', '>='), ('<<', '>>'), ('+', '-'), ('*', '/', '%')]
@@ -118,7 +118,10 @@ class Parser:
                     break
             self.take(';')
             return ('declare', kind, items)
-        if self.peek() in ('break', 'continue', 'discard', 'while', 'do', 'switch'):
+        if self.accept('continue'):
+            self.take(';')
+            return ('continue',)
+        if self.peek() in ('break', 'discard', 'while', 'do', 'switch'):
             raise Unsupported(f'{self.peek()} has no counterpart in nodes')
         result = self.assignment()
         self.take(';')
@@ -169,7 +172,7 @@ class Parser:
             self.take(')')
         elif kind == 'number':
             self.at += 1
-            value = ('number', float(token)) if '.' in token else ('int', int(token))
+            value = ('int', int(token)) if token.isdigit() else ('number', float(token))
         else:
             self.at += 1
             value = ('call', token, self.arguments()) if self.accept('(') else ('name', token)
@@ -188,6 +191,14 @@ class Parser:
             found.append(self.ternary())
             self.accept(',')
         return found
+
+
+def without_continue(body):
+    """`if (a) continue; rest` says the same as `if (a) {} else { rest }`."""
+    for i, item in enumerate(body):
+        if item[0] == 'if' and item[2] == [('continue',)] and not item[3]:
+            return [*body[:i], ('if', item[1], [], without_continue(body[i + 1:]))]
+    return body
 
 
 def read_functions(source):
@@ -360,6 +371,8 @@ class Writer:
                     return early
             elif kind == 'for':
                 self.loop(item)
+            else:
+                raise Unsupported(f'{kind} in this place')
         return None
 
     def branch(self, item, rest):
@@ -389,6 +402,7 @@ class Writer:
 
     def loop(self, item):
         _, start, test, step, body = item
+        body = without_continue(body)
         self.statements([start])
         for _ in range(64):
             go_on = self.value(test).parts[0]

@@ -16,10 +16,13 @@ from common import (INK_LINE, SHARP, activate, add_outline, apply_modifiers, imp
                     outline_width, paint, shade, start_empty, triangles)
 
 INK = '#120a26'
-FAR_SHARE = 0.35            # triangles left in the far level
+FAR_SHARE = 0.35            # triangles left of round parts in the far level
+FAR_SPECK = 0.04            # parts smaller than this share of the model are left out there
+SIMPLE = 24                 # parts with no more triangles than this (boxes, wedges) are never thinned: they would collapse
 SHADE_SAMPLES = 24
 SHADE_REACH = 0.25          # of the longest side
 SHADE_FLOOR = 0.45          # corners never get darker than this; the comic look adds its own blacks
+LONGEST_CORNER = 1.8        # how far a corner of the outline may stand out, in line widths (a box corner needs 1.73)
 BEVEL_SHARE = 0.15          # of a part's thinnest side: a bevel must not eat the part
 
 
@@ -62,6 +65,45 @@ def copy_of(item, name):
     return twin
 
 
+def keep_faces(item, name, wanted):
+    """A copy of the object with only the parts for which wanted(part) is true. None if there are none."""
+    twin = copy_of(item, name)
+    shape = bmesh.new()
+    shape.from_mesh(twin.data)
+    unwanted = [face for part in list(pieces(shape)) if not wanted(part) for face in part]
+    bmesh.ops.delete(shape, geom=unwanted, context='FACES')
+    empty = not shape.faces
+    shape.to_mesh(twin.data)
+    shape.free()
+    if not empty:
+        return twin
+    bpy.data.objects.remove(twin)
+    return None
+
+
+def far_level(item, name):
+    """Fewer triangles: no specks, and round parts thinned."""
+    speck = longest_side(item) * FAR_SPECK
+    simple = lambda part: sum(len(face.verts) - 2 for face in part) <= SIMPLE
+
+    def seen(part):
+        corners = [vert.co for face in part for vert in face.verts]
+        return max(max(c[axis] for c in corners) - min(c[axis] for c in corners) for axis in range(3)) >= speck
+    plain = keep_faces(item, name, lambda part: seen(part) and simple(part))
+    round_ = keep_faces(item, f'{name}-round', lambda part: seen(part) and not simple(part))
+    if round_:
+        round_.modifiers.new('fewer triangles', 'DECIMATE').ratio = FAR_SHARE
+        apply_modifiers(round_)
+    if not (plain and round_):
+        found = plain or round_
+        found.name = name
+        return found
+    activate(plain)
+    round_.select_set(True)
+    bpy.ops.object.join()
+    return plain
+
+
 def bake_corner_shade(item):
     """Ambient shade per corner, stored as the colour `Shade` that glTF multiplies with the paint."""
     scene = bpy.context.scene
@@ -81,11 +123,18 @@ def bake_corner_shade(item):
 def outline_of(item, name, ink):
     """Only the hull, as its own object, so that a program can leave it out."""
     hull = copy_of(item, name)
-    solid_slots = len(hull.data.materials)
-    add_outline(hull, outline_width(item), ink)
+    solid_slots, corners, width = len(hull.data.materials), len(hull.data.vertices), outline_width(item)
+    add_outline(hull, width, ink)
     apply_modifiers(hull)
     shape = bmesh.new()
     shape.from_mesh(hull.data)
+    # Solidify lists the shape's corners first and then the hull's, in the same order. On very sharp corners it shoots
+    # far out; such spikes are pulled back.
+    shape.verts.ensure_lookup_table()
+    for corner, moved in zip(shape.verts[:corners], shape.verts[corners:]):
+        step = moved.co - corner.co
+        if step.length > width * LONGEST_CORNER:
+            moved.co = corner.co + step.normalized() * width * LONGEST_CORNER
     bmesh.ops.delete(shape, geom=[face for face in shape.faces if face.material_index < solid_slots], context='FACES')
     for face in shape.faces:
         face.material_index = 0
@@ -104,10 +153,7 @@ def make_levels(source, name):
     ink = paint(INK_LINE, INK)
     near = copy_of(source, f'{name}-near')
     bevel(near, 0.0015 + 0.003 * longest_side(source))
-    far = copy_of(source, f'{name}-far')
-    fewer = far.modifiers.new('fewer triangles', 'DECIMATE')
-    fewer.ratio = FAR_SHARE
-    apply_modifiers(far)
+    far = far_level(source, f'{name}-far')
     source.name = source.data.name = f'{name}-middle'
     levels = {'near': near, 'middle': source, 'far': far}
     result = {}

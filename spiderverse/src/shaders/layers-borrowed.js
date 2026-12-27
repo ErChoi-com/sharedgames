@@ -40,7 +40,7 @@ export const BORROWED_LAYERS = {
   // 1 / (1 + (hardness * 1000 * variance)^(sharpness / 2)). Changed: one pass instead of four, 4 reads per sector
   // instead of every pixel, flow from 4 slopes instead of a blurred tensor, light filtered along with colour,
   // strokes follow slow noise where the picture is even, bristles added. 41 reads.
-  kuwahara: { group: 'brush', about: 'Paint gathers into flat strokes along every edge', params: { size: [9, 2, 30], stretch: [1, 0, 2], sharpness: [8, 1, 18], hardness: [8, 1, 100], shade: [0.75, 0, 1], bristle: [0.16, 0, 0.6] }, tints: { shadow: '#5a4a9a' },
+  kuwahara: { group: 'brush', about: 'Paint gathers into flat strokes along every edge', params: { size: [9, 2, 30], stretch: [1, 0, 2], sharpness: [8, 1, 18], hardness: [8, 1, 100], shade: [0.4, 0, 1], bristle: [0.16, 0, 0.6] }, tints: { shadow: '#5a4a9a' },
     glsl: `float reach = size * uPixel;
       ${flowFrom('reach * 0.6', 'vec4 gap = vec4(one.rgb - two.rgb, min(one.a, 1.0) - min(two.a, 1.0)); d = dot(gap, gap);')}
       float drift = clouds(q / 150.0) * 12.0; bend += vec2(cos(drift), sin(drift)) * 0.25;
@@ -58,15 +58,16 @@ export const BORROWED_LAYERS = {
         sum += mean * w; weights += w;
       }
       sum /= weights;
-      vec3 painted = sum.rgb * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.2, 0.6, sum.a)), shade);
+      vec3 raw = inkAt(m.px).rgb, air = clamp(m.base / max(raw, vec3(0.04)), 0.0, 1.6);   // the scene's light colours
+      vec3 painted = (color + (sum.rgb - raw) * air) * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.3, 0.5, sum.a)), shade);
       vec2 s = turn(q, -along); painted *= 1.0 + bristle * (noise(vec2(s.x / size * 0.7, s.y / 1.6)) - 0.5) * 2.0;
-      color = mix(color + painted - inkAt(m.px).rgb, color, step(1.9, m.light));` },
+      color = mix(painted, color, step(1.9, m.light));` },
 
   // Extended difference of Gaussians along the flow. Source: Garrett Gunnell (Acerola), AcerolaFX_DifferenceOfGaussians.fx,
   // MIT; method by Winnemoeller, Kyprianidis and Olsen 2012. Kept: wide blur 1.6 times the narrow one, (1 + p) * narrow
   // - p * wide, tanh threshold. Changed: one pass with 9 reads across the edge on 3 rows along it, tone taken from
   // paint and light, `fill` splits solid blacks from lines. 35 reads.
-  xdog: { group: 'line', about: 'Ink finds every change of tone and floods the darks', params: { size: [1.5, 0.5, 6], sharp: [14, 0, 60], edge: [0.3, 0, 1], soft: [14, 1, 60], fill: [1, 0, 1], byLight: [0.6, 0, 1] }, tints: { ink: '#120a26' },
+  xdog: { group: 'line', about: 'Ink finds every change of tone and floods the darks', params: { size: [1.5, 0.5, 6], sharp: [9, 0, 60], edge: [0.3, 0, 1], soft: [14, 1, 60], fill: [1, 0, 1], byLight: [0.6, 0, 1] }, tints: { ink: '#120a26' },
     glsl: `${flowFrom('size * 1.5 * uPixel', 'd = mix(brightness(one.rgb - two.rgb), min(one.a, 1.0) - min(two.a, 1.0), byLight); d *= d;')}
       float over = strong < 0.01 ? 0.0 : 0.5 * atan(bend.y, bend.x); vec2 across = vec2(cos(over), sin(over)), down = vec2(-across.y, across.x);
       vec2 blur = vec2(0.0), weights = vec2(0.0);
@@ -105,13 +106,14 @@ export const BORROWED_LAYERS = {
       vec3 air = clamp(m.base / max(inkAt(m.px).rgb, vec3(0.04)), 0.0, 2.0);   // the scene's light colours
       for (int plate = 0; plate < 4; plate++) {
         float angle = plate == 0 ? 0.2618 : plate == 1 ? 1.309 : plate == 2 ? 0.0 : 0.7854;
+        vec3 own = vec3(plate == 0, plate == 1, plate == 2);
         vec2 off = slip * vec2(cos(float(plate) * 1.9 + 0.4), sin(float(plate) * 1.9 + 0.4));
         vec2 g = turn(p - off, angle) / size, low = floor(g - 0.5) + 0.5; float field = 0.0, melt = mix(30.0, 7.0, gain);
         for (int i = 0; i < 4; i++) {
           vec2 c = low + vec2(i & 1, i >> 1); vec4 s = inkAt(turn(c * size, -angle) * uPixel);
           vec3 lit = clamp(s.rgb * air * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.25, 0.6, s.a)), shade), 0.0, 1.0);
           vec3 need = 1.0 - lit; float k = min(need.r, min(need.g, need.b)) * black;
-          float cover = plate == 3 ? k : (need[plate] - k) / max(1.0 - k, 0.05);
+          float cover = clamp(plate == 3 ? k : (dot(need, own) - k) / max(1.0 - k, 0.05), 0.0, 1.0);
           float r = sqrt(cover / PI) * mix(1.0, 1.32, smoothstep(0.6, 0.95, cover)) * (1.0 + uneven * (hash(c + float(plate) * 7.0) - 0.5));
           field += step(0.012, cover) * exp(melt * (r - distance(g, c)));
         }

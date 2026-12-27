@@ -52,4 +52,18 @@ export const SCENES = {
     props: [['water-tower', [4.4, 0, -4.5], 20], ['rooftop-vent', [-3.4, 0, -2.4], 30], ['deco-tower-top', [-9, 6, -62], 0, 1.3]],
     cast: [{ who: 'lamplighter', stance: 'crouch', at: [0.6, 0, 0], turn: -30 }],
   },
+  // A plain set for effects: four at a time, drawn by the world's own style.
+  effects: {
+    world: 'print', focus: [0, 1.2, 0],
+    camera: { from: [0, 1.6, 6], to: [0, 1.5, 0], fov: 50 },
+    script: { key: '#ffe0b0', shade: '#4a3a9a', rim: '#ffffff', airLow: '#5a3fa8', airHigh: '#2f2470', reach: 90, sun: [0.6, 0.8, 0.5], sunSize: 24 },
+    blocks: [{ surface: 'concrete', size: [30, 0.1, 14], at: [0, -0.1, -3] }],
+    cast: [{ who: 'skater', stance: 'leap', at: [0, 1.4, 0], turn: 35, floating: true }],
+    drawn: [
+      { kind: 'explosion', at: [-3.1, 1.7, -1.5], size: 3.4, age: 0.38, seed: 0.3 },
+      { kind: 'dotSurge', at: [0.1, 1.6, -1.2], size: 4.2, age: 0.5, seed: 0.6 },
+      { kind: 'portal', at: [3.3, 1.9, -1.8], size: 3.6, age: 0.5, seed: 0.2 },
+      { kind: 'dustRing', at: [0, 1.0, 0.5], size: 2.2, age: 0.35, seed: 0.8 },
+    ],
+  },
 };

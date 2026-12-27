@@ -72,14 +72,14 @@ ${SURFACE} {
   if (abs(x) < 0.024) {
     // The fold of the seam: a raised strip, puckered by its thread.
     bend(f, vec2(x * 30.0, sin(f.at.y / 0.022 * 2.0 * PI) * 0.5) * shows(f, 0.02));
-    outline(id, 0.16, shows(f, 0.03));
+    outline(f, id, 0.16, 0.03);
     float thread = min(stitches(vec2(f.at.y, x - 0.014), 0.022, 0.0026), stitches(vec2(f.at.y, x + 0.014), 0.022, 0.0026));
     if (thread < 0.0) color = mix(color, uThread, shows(f, 0.012));
   }
   vec2 rivet = vec2(x, (fract(f.at.y / 0.30) - 0.5) * 0.30);
   if (length(rivet) < 0.013) {
     color = length(rivet) < 0.005 ? uThread * 0.5 : length(rivet - vec2(-0.004, 0.005)) < 0.0035 ? vec3(1.0, 0.96, 0.8) : uThread;
-    outline(id, 0.30, shows(f, 0.02));
+    outline(f, id, 0.30, 0.02);
   }
 }`,
   },
@@ -108,7 +108,7 @@ ${SURFACE} {
   if (gloss > 0.84) color = mix(color, vec3(1.0, 0.96, 0.90), uShine);
   if (deep > 0.13 && level > 0.5 && noise(f.at * 60.0) > 0.52) color = mix(color, uScuff, 0.65 * folds);
   float width = 0.030 * smoothstep(0.35, 0.7, noise(f.at * 5.0 + 8.0));
-  if (deep < width) { color = uCrease; outline(id, 0.24, shows(f, 0.02)); }
+  if (deep < width) { color = uCrease; outline(f, id, 0.24, 0.02); }
   float x = (fract(f.at.x / 0.42 + 0.5) - 0.5) * 0.42;
   if (abs(x) < 0.0022) { color = uCrease; }
   bend(f, vec2(falling(0.0, 0.016, abs(x)) * -sign(x) * 1.1, 0.0) * folds);
@@ -128,15 +128,15 @@ ${SURFACE} {
   float sag = (noise(vec2(f.at.x * 5.0, floor(f.at.y / uChannel))) - 0.5) * 0.018;
   float g = (f.at.y + sag) / uChannel, row = floor(g), y = fract(g) - 0.5, rim = 0.5 - abs(y);
   // Puckers: short folds that start at the seam and die out in the padding.
-  float x = f.at.x / 0.022 + hash(vec2(row + step(0.0, y), 3.0)) * 9.0, pleat = floor(x);
+  float x = f.at.x / 0.034 + noise(vec2(f.at.x * 14.0, row)) * 1.6 + hash(vec2(row + step(0.0, y), 3.0)) * 9.0, pleat = floor(x);
   float reach = 0.08 + 0.26 * hash(vec2(pleat, row + step(0.0, y)));
   float pull = falling(reach * 0.4, reach, rim);
   float roll = y * 2.0;
-  bend(f, vec2(sin(fract(x) * 2.0 * PI) * 1.1 * pull, roll * abs(roll) * 2.4) * shown);
+  bend(f, vec2(sin(fract(x) * 2.0 * PI) * 0.45 * pull, roll * abs(roll) * 2.4) * shown);
   color = uNylon * (hash(vec2(row, 1.0)) > 0.5 ? 1.0 : 0.94);
   float light = dot(n, key) * 0.5 + 0.5;
   if (light < 0.46) color = mix(uNylon, uShadow, 0.45);
-  if (abs(fract(x) - 0.5) < 0.34 * (1.0 - rim / reach) * step(0.2, reach)) color = mix(color, uShadow, 0.85 * shown);
+  if (abs(fract(x) - 0.5) < 0.15 * (1.0 - rim / reach) * step(0.16, reach)) color = mix(color, uShadow, 0.7 * shown);
   // The shine is a long bent stroke on the upper half of each channel, broken where a pucker crosses.
   float stroke = abs(y - 0.20 - 0.05 * sin(f.at.x * 21.0 + row)) - 0.050 * smoothstep(0.30, 0.62, noise(vec2(f.at.x * 11.0, row * 5.0)));
   if (stroke < 0.0) color = mix(color, uShineInk, shown);
@@ -167,7 +167,7 @@ ${SURFACE} {
   // Strokes cut across the form like slices, swell in the shade and end in a point toward the light.
   vec3 way = normalize(vec3(0.28, 1.0, 0.22));
   float slice = (dot(f.p, way) + (noise3(f.p * 9.0) - 0.5) * 0.014) / uGap, number = floor(slice);
-  float start = 0.36 + 0.16 * hash(vec2(number, 1.0)), swell = smoothstep(0.0, 0.26, start - light);
+  float start = 0.44 + 0.16 * hash(vec2(number, 1.0)), swell = smoothstep(0.0, 0.26, start - light);
   float facing = dot(n, toEye());
   swell *= step(0.18, noise(vec2(number * 3.0, (f.p.x + f.p.z) * 9.0)));
   if (abs(fract(slice) - 0.5) < 0.26 * swell && facing > 0.06) color = mix(color, uInk, shown * uStrokes);
@@ -213,25 +213,26 @@ ${SURFACE} {
 
   parchment: {
     about: 'Parchment cloth: coarse weave, stains, burnt edges round holes, faded drawings of circles and measures',
-    uniforms: { uCloth: ink(0.92, 0.78, 0.54), uStain: ink(0.66, 0.42, 0.24), uInk: ink(0.30, 0.14, 0.10), uBurnt: 0.35, uWeave: 0.012 },
+    uniforms: { uCloth: ink(0.92, 0.78, 0.54), uStain: ink(0.66, 0.42, 0.24), uInk: ink(0.30, 0.14, 0.10), uBurnt: 0.35, uWeave: 0.007, uSheet: 0.5 },
     glsl: /* glsl */`
 ${SURFACE} {
   Face f = findFace();
   brushSize = 0.35;
   id = uId;
-  float shown = shows(f, uWeave), drawn = shows(f, 0.05);
+  float shown = shows(f, uWeave), drawn = shows(f, uSheet * 0.03);
   color = uCloth;
-  float age = clouds(f.at * 1.5 + 2.0);
+  float age = clouds(f.at * 3.0 + 2.0);
   if (age > 0.56) color = mix(uCloth, uStain, 0.30);
-  if (abs(age - 0.56) < 0.010) color = mix(uCloth, uStain, 0.65);
+  if (abs(age - 0.56) < 0.006) color = mix(uCloth, uStain, 0.65);
   // Threads go over and under; some are thicker.
   vec2 g = f.at / uWeave, cell = floor(g), q = abs(fract(g) - 0.5);
   bool over = mod(cell.x + cell.y, 2.0) < 0.5;
   float slub = over ? hash(vec2(cell.x, 1.0)) : hash(vec2(cell.y, 2.0));
-  color *= mix(1.0, (over ? q.x : q.y) > 0.36 ? 0.66 : slub > 0.82 ? 1.10 : 0.98, shown);
+  float side = over ? q.x : q.y, dive = over ? q.y : q.x;
+  color *= mix(1.0, side > 0.38 ? 0.70 : dive > 0.40 ? 0.82 : slub > 0.82 ? 1.12 : 1.0, shown);
   // Measured drawings, one to a sheet: circles, a leaning square, rays and notes.
-  vec2 sheet = floor(f.at / 1.1), p = (fract(f.at / 1.1) - 0.5) * 1.1;
-  float seed = hash(sheet), r = length(p), a = atan(p.y, p.x), pen = 0.0035 + 0.003 * noise(f.at * 14.0);
+  vec2 sheet = floor(f.at / uSheet + 0.5), p = (fract(f.at / uSheet + 0.5) - 0.5) * 1.1;
+  float seed = hash(sheet), r = length(p), a = atan(p.y, p.x), pen = 0.0045 + 0.005 * noise(f.at * 30.0);
   float line = min(abs(r - 0.34), abs(r - 0.21 - seed * 0.05));
   vec2 s = turn(p, seed * 1.5);
   line = min(line, abs(boxAt(s, vec2(0.27), 0.0)));
@@ -242,10 +243,10 @@ ${SURFACE} {
   if (p.x > 0.36 && p.x < 0.50 && abs(p.y) > 0.28 && noise(vec2(p.x * 40.0, floor(p.y / 0.03) * 3.0)) > 0.35) line = min(line, abs(notes));
   if (line < pen && noise(f.at * 8.0 + 60.0) > 0.26) color = mix(color, uInk, 0.82 * drawn);
   // Burns eat in from weak places: black rim, brown glow, nothing inside.
-  float burn = clouds(f.at * 1.1 + 31.0) + (noise(f.at * 17.0) - 0.5) * 0.10 - (1.0 - uBurnt * 0.95);
+  float burn = clouds(f.at * 2.6 + 31.0) + (noise(f.at * 40.0) - 0.5) * 0.10 - (1.0 - uBurnt * 0.95);
   if (burn > -0.055) color = mix(color, uStain * 0.8, 0.7);
   if (burn > -0.022) color = uInk * 0.6;
-  if (burn > 0.0) { color = vec3(0.06, 0.03, 0.10); outline(id, 0.26, drawn); relight(-0.8); }
+  if (burn > 0.0) { color = vec3(0.06, 0.03, 0.10); outline(f, id, 0.26, uSheet * 0.03); relight(-0.8); }
   bend(f, (vec2(noise(f.at * 3.0), noise(f.at * 3.0 + 7.0)) - 0.5) * 0.9);
 }`,
   },

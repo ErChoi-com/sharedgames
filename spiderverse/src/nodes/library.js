@@ -81,7 +81,11 @@ const INPUT = define('Input', {
   attribute: {
     title: 'Page Attribute', about: 'What the printer knows about this place on the page', only: 'page',
     outputs: [color('Paint'), number('Light'), number('Tone'), number('Line'), number('Line Distance'), number('Far'), number('Figure'), number('Lamp'), number('Nook'), number('Edge'), number('Drawing')],
-    glsl: 'paint = m.base; light_ = min(m.light, 1.0); tone_ = m.tone; line_ = m.line; line_distance = m.lineFar; far_ = m.far; figure = m.figure; lamp = step(1.9, m.light); nook = m.nook; edge = m.edge; drawing = uStep;',
+    // The line, the nook and the edge cost work, so the Mark is only asked for what something reads.
+    glsl: ({ used }) => Object.entries({
+      Paint: ['paint', 'm.base'], Light: ['light_', 'min(m.light, 1.0)'], Tone: ['tone_', 'm.tone'], Line: ['line_', 'm.line'], 'Line Distance': ['line_distance', 'm.lineFar'], Far: ['far_', 'm.far'],
+      Figure: ['figure', 'm.figure'], Lamp: ['lamp', 'step(1.9, m.light)'], Nook: ['nook', 'm.nook'], Edge: ['edge', 'm.edge'], Drawing: ['drawing', 'uStep'],
+    }).map(([name, [code, value]]) => `${code} = ${used.has(name) ? value : name === 'Paint' ? 'vec3(0.0)' : '0.0'};`).join(' '),
   },
   mood: {
     title: 'Mood Colors', about: 'The two colours chosen by feeling for this scene', only: 'page',

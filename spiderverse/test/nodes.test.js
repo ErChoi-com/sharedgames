@@ -145,8 +145,9 @@ test('warp is its own stage and only there when linked', () => {
   const { warp } = compile([{ id: 'w', type: 'layer:wobble' }], [link('w', 'Vector', 'out', 'Warp')]);
   assert.match(warp, /px \/ uPixel/);
   assert.doesNotMatch(warp, /ndEarlyMark/);
-  const lit = compile([{ id: 'a', type: 'attribute' }, { id: 'd', type: 'displacement' }], [link('a', 'Light', 'd', 'Height'), link('d', 'Vector', 'out', 'Warp')]);
-  assert.match(lit.warp, /^Mark m = ndEarlyMark\(px, true, true\)/);
+  const pushedBy = output => compile([{ id: 'a', type: 'attribute' }, { id: 'd', type: 'displacement' }], [link('a', output, 'd', 'Height'), link('d', 'Vector', 'out', 'Warp')]).warp;
+  assert.match(pushedBy('Light'), /^Mark m = ndEarlyMark\(px, false, false\)/);
+  assert.match(pushedBy('Line'), /^Mark m = ndEarlyMark\(px, true, false\)/);
 });
 
 test('every look opens as the same stack of layers', () => {
