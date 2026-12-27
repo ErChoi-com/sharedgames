@@ -249,7 +249,7 @@ export function compileSurfaceGraph(graph) {
   const { paint, functions, table } = write(checkGraph(graph, 'surface'), 'surface', { paint: ['Color', 'Glow', 'Ink ID', 'Light Key', 'Normal', 'Brush Size'] });
   const { results } = paint, columns = Math.max(table.columns, 1), data = table.columns ? table.data : new Float32Array(16);
   const lines = [...paint.lines,
-    `color = ${results.Color}; glow = clamp(${results.Glow}, 0.0, 1.0); id = ${results['Ink ID']}; key = normalize(${results['Light Key']}); brushSize = max(${results['Brush Size']}, 0.001); n = normalize(${results.Normal});`];
+    `color = ${results.Color}; glow = clamp(${results.Glow}, 0.0, 1.0); id = ${results['Ink ID']}; key = normalize(${results['Light Key']} + 1e-6); brushSize = max(${results['Brush Size']}, 0.001); n = normalize(${results.Normal} + 1e-6);`];
   const texture = new THREE.DataTexture(data, 4, columns, THREE.RGBAFormat, THREE.FloatType);
   texture.needsUpdate = true;
   return {

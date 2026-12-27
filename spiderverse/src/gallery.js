@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import '@fontsource/bangers';
 import '@fontsource/comic-neue/700.css';
-import { PrintRenderer, inkMaterial, setLean } from './print.js';
+import { pageRatio, PrintRenderer, inkMaterial, setLean } from './print.js';
 import { CAST } from './cast.js';
 import { City } from './city.js';
 import { Figure, POSES } from './figure.js';
@@ -182,7 +182,7 @@ class Studio {
   }
 
   setSize(width, height) {
-    this.renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+    this.renderer.setPixelRatio(pageRatio(innerWidth, innerHeight, devicePixelRatio));
     this.renderer.setSize(width, height, false);
     this.print.dropTargets();
   }
@@ -404,7 +404,7 @@ async function drawWaiting() {
   for (const subject of waiting) {
     waiting.delete(subject);
     const { picture } = cards.get(subject);
-    const sharpness = Math.min(2, Math.max(1.5, devicePixelRatio));
+    const sharpness = pageRatio(innerWidth, innerHeight, devicePixelRatio);
     // The controls can be on another tab by now.
     if (!picture.clientWidth) {
       seen.observe(cards.get(subject).panel);

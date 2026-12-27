@@ -82,7 +82,7 @@ export const BORROWED_LAYERS = {
       }
       blur /= weights;
       float value = mix(1.0, blur.x, fill) + sharp * (blur.x - blur.y);
-      color = mix(color, ink, value >= edge ? 0.0 : min(-tanh(soft * (value - edge)), 1.0));` },
+      color = mix(color, ink, value >= edge ? 0.0 : min(-tanh(clamp(soft * (value - edge), -20.0, 20.0)), 1.0));` },
 
   // Suggestive contours. Method by DeCarlo, Finkelstein, Rusinkiewicz and Santella 2003, written here from the paper.
   // Forceflow/gpu_suggestive_contours (no licence stated) was read for comparison only. A line falls where the surface

@@ -5,7 +5,7 @@ import { Figure } from './figure.js';
 import { finishedProp, loadFinished } from './kit/finished.js';
 import { LOOKS as STACKS } from './looks.js';
 import { EXAMPLES } from './nodes/examples.js';
-import { PrintRenderer, setLean } from './print.js';
+import { PrintRenderer, setLean, pageRatio } from './print.js';
 import { SCENES, STANCES } from './scenes.js';
 import * as effects from './shaders/effects.js';
 import { setSurfaceTime, surfaceMaterial } from './shaders/surfaces.js';
@@ -102,7 +102,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
   const print = printerFor(world, figure);
 
   const scene = stageOf(name);
-  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+  renderer.setPixelRatio(pageRatio(innerWidth, innerHeight, devicePixelRatio));
   renderer.setSize(innerWidth, innerHeight, false);
   const { from, to, fov, roll = 0 } = spec.camera, drift = [0, 0, 0];
   const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.1, 900);
@@ -124,7 +124,7 @@ function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0))
   print.render(scene, camera, {
     width: canvas.width, height: canvas.height, pixel: innerHeight / DESIGN_HEIGHT * renderer.getPixelRatio(),
     step: motion ? drawing / 2 : Number(query.get('step') ?? 3), focus: camera.position.distanceTo(aim), center: { x: center.x / 2 + 0.5, y: center.y / 2 + 0.5 },
-    world, figure, mood: [color(script.shade), color(script.key)], effects: motion && frame >= motion.impact[0] && frame < motion.impact[1] ? { impact: 1 + (frame - motion.impact[0]) * 2 % 5, burst: 0.8 } : spec.effects,
+    world, figure, mood: [color(script.shade), color(script.key)], effects: motion && frame >= motion.impact[0] && frame < motion.impact[1] ? { impact: 1 + (frame - motion.impact[0] >> 1) * 2 % 5, burst: 0.8 } : spec.effects,
     drawn: [...spec.drawn ?? [], ...(motion?.effects ?? []).filter(({ from, length }) => drawing >= from && drawing < from + length).map(({ from, length, ...item }) => ({ ...item, age: (drawing - from) / length }))].map(item => ({ ...item, at: vector(item.at) })),
     script: {
       strength: script.strength ?? 0.8, key: color(script.key), shade: color(script.shade), rim: color(script.rim), rimSide: script.rimSide ?? [0, 0],

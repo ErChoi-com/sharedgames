@@ -1,14 +1,15 @@
 // The art style itself: draws any three.js scene as a printed comic page.
-// Step 1 draws the scene into two data images (flat colour + light, and shape). Step 2 "prints" them.
+// Step 1 draws the scene into four data images (paint and light, shape, place, coloured light). Step 2 "prints" them.
 import * as THREE from 'three';
 import { LOOKS } from './looks.js';
-import { commonShader } from './shaders/common.js';
+import { commonShader, fallingShader } from './shaders/common.js';
 import { checkLook, compileLooks, layerSettings } from './shaders/layers.js';
 import { compilePageGraph } from './nodes/compile.js';
 
 const SHADOW_SIZE = 2048;
 const LAMP_LIMIT = 8;        // coloured lamps in one scene
 const DRAWN_LIMIT = 8;       // effects drawn at once
+const PIXEL_LIMIT = 3840 * 2160;   // each pixel takes 32 bytes of graphics memory
 // Without an effect library the shader still needs something to call.
 const NO_EFFECTS = {
   effectNames: [],
@@ -48,9 +49,9 @@ void main() {
   vRest = position;
   vRestNormal = normal;
   vCorner = corner;
-  vAlong = along.y > 0.5 ? along.x : abs(normal.y) > 0.7 ? position.z : position.y;
   // Box instances are scaled unevenly; dividing by the squared scale keeps their normals right.
   vec3 scale2 = vec3(dot(model[0], model[0]), dot(model[1], model[1]), dot(model[2], model[2]));
+  vAlong = along.y > 0.5 ? along.x : abs(normal.y) > 0.7 ? position.z * sqrt(scale2.z) : position.y * sqrt(scale2.y);
   vNormalWorld = mat3(model) * (objectNormal / scale2);
   vDepth = -view.z;
   gl_Position = projectionMatrix * view;
@@ -105,6 +106,7 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       in vec3 vPlaced;
       in float vAlong;
       in float vCorner;
+      ${fallingShader}
       uniform float uSunOn, uSunDepth, uSunWidth;
       uniform vec3 uSun;
       uniform mat4 uSunView;
@@ -153,7 +155,7 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
         float mine = (p.z * 0.5 + 0.5) * uSunDepth, lit = 0.0;
         vec2 texel = 1.0 / vec2(textureSize(tSun, 0));
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-          float other = texture(tSun, uv + (vec2(x, y) + rough * 2.0) * texel).z;
+          float other = texture(tSun, uv + (vec2(x, y) + rough * 2.0) * texel).r * uSunDepth;
           lit += step(mine - 0.03 - cell * 4.0 / max(dot(normal, uSun), 0.2), other < 1e-4 ? 1e6 : other);
         }
         return step(4.5, lit);
@@ -234,6 +236,7 @@ uniform float uMetre;         // pixels that one metre covers at one metre away
 uniform vec2 uSize;        // pixels
 uniform float uPixel;      // pixels per design unit, so the print looks the same at any resolution
 uniform float uStep;       // the drawing number: changes with every new drawing
+uniform float uCut;        // the cut number: loud effects keep one pattern per cut, because re-rolling them flashes
 uniform float uFocus;      // distance that is printed in register
 uniform float uFocusRange;
 uniform vec2 uCenter;      // the figure on the page, 0..1
@@ -254,6 +257,7 @@ uniform vec3 uUp;            // straight up, seen from the camera
 uniform vec4 uDrawn[${DRAWN_LIMIT}];      // page place, size on the page, depth
 uniform vec4 uDrawnMore[${DRAWN_LIMIT}];  // kind, age, seed, angle
 ${commonShader}
+${fallingShader}
 // Everything known about one place on the page before a world draws it.
 struct Mark {
   vec2 px;        // where on the page
@@ -390,11 +394,13 @@ vec2 stuckAt(vec2 px, float depth) {
 // Metres along the limb per pixel. Taken from the calmer side, so that outlines do not disturb it.
 float slopeAt(vec2 px, float along) {
   vec2 slope = vec2(0.0);
+  // The stored value is coarse, so a finer page must look further to see the same change.
+  float reach = max(2.0, floor(2.0 * uPixel + 0.5));
   for (int i = 0; i < 2; i++) {
-    vec2 o = i == 0 ? vec2(2.0, 0.0) : vec2(0.0, 2.0);
+    vec2 o = i == 0 ? vec2(reach, 0.0) : vec2(0.0, reach);
     float ahead = abs(fract(texture(tPlace, (px + o) / uSize).w - along + 0.5) - 0.5);
     float behind = abs(fract(along - texture(tPlace, (px - o) / uSize).w + 0.5) - 0.5);
-    slope[i] = min(ahead, behind) * 0.5;
+    slope[i] = min(ahead, behind) / reach;
   }
   return length(slope);
 }
@@ -543,10 +549,10 @@ vec3 addEnergy(vec3 color, vec2 px) {
 // Ink streaks rush to the centre and leave the figure clear.
 vec3 addBurst(vec3 color, vec2 px, vec3 dark, vec3 pale) {
   vec2 d = (px - uCenter * uSize) / uSize.y;
-  float ray = atan(d.y, d.x) * 28.0;
-  float choice = hash(vec2(floor(ray), uStep));
+  float ray = atan(d.y, d.x + 1e-6) * 28.0;
+  float choice = hash(vec2(floor(ray), uCut));
   float wedge = 1.0 - abs(fract(ray) - 0.5) * 2.0;
-  float start = 0.42 + 0.35 * hash(vec2(floor(ray), uStep + 9.0));
+  float start = 0.42 + 0.35 * hash(vec2(floor(ray), uCut + 9.0));
   float streak = step(0.55, choice) * smoothstep(0.0, 0.06, wedge * (length(d) - start)) * uBurst;
   return mix(color, choice > 0.8 ? pale : dark, step(0.5, streak));
 }
@@ -573,7 +579,7 @@ vec3 impactFrame(vec2 px) {
     return mix(body, pen, step(0.4, line));
   }
   // The blow pushes a ragged ring of the second colour outward, broken into dots at its rim.
-  float ring = length(away) * 1.5 + (noise(vec2(atan(away.y, away.x) * 5.0, uStep)) - 0.5) * 0.5;
+  float ring = length(away) * 1.5 + (noise(vec2(atan(away.y, away.x + 1e-6) * 5.0, uStep)) - 0.5) * 0.5;
   field = mix(second, field, max(step(ring, 0.62), 1.0 - dots(p, 13.0, 0.5, smoothstep(0.45, 1.05, ring))));
   if (shape.z < SKY * 0.9) field = mix(field, pen, wrapLines(m, 12.0, falling(0.2, 0.6, light) * 0.7));
   return mix(field, pen, step(0.30, line * falling(uFocus * 6.0, uFocus * 30.0, lineDepth)));
@@ -595,18 +601,17 @@ void main() {
   // A glitch cuts the page into cells; each shows another camera, drawn by another world.
   float tear = 0.0;
   if (uGlitch > 0.0) {
-    float beat = floor(uStep / 2.0);
     vec2 cells = vec2(7.0, 9.0);
     float row = floor(vUv.y * cells.y);
-    vec2 cell = vec2(floor(vUv.x * cells.x + hash(vec2(row, beat)) * 2.0), row);
-    float chance = hash(cell + beat * 1.7);
+    vec2 cell = vec2(floor(vUv.x * cells.x + hash(vec2(row, uCut)) * 2.0), row);
+    float chance = hash(cell + uCut * 1.7);
     float reach = falling(0.20, 0.62, distance(vUv, uCenter));
     if (chance < uGlitch * reach) {
       vec2 middle = uCenter * uSize, d = px - middle;
-      float trick = hash(cell + beat + 4.0);
+      float trick = hash(cell + uCut + 4.0);
       d = trick < 0.3 ? d.yx * vec2(1.0, -1.0) : trick < 0.6 ? d * 0.55 : d + vec2(trick - 0.8, 0.0) * uSize.y * 0.5;
       px = middle + d;
-      worldLook = figureLook = int(floor(hash(cell + beat * 2.0 + 8.0) * float(LOOK_COUNT)));
+      worldLook = figureLook = int(floor(hash(cell + uCut * 2.0 + 8.0) * float(LOOK_COUNT)));
       tear = 1.0;
     }
   }
@@ -617,8 +622,8 @@ void main() {
     vec2 along = uSmear / whip, over = vec2(-along.y, along.x);
     float lane = floor(dot(px, over) / (7.0 * uPixel)) ;
     lane = floor(lane / (1.0 + floor(hash(vec2(floor(lane / 4.0), 1.0)) * 3.0)));
-    float block = uSize.y * whip * (0.25 + hash(vec2(lane, uStep)));
-    float slide = hash(vec2(lane, uStep + 3.0)) * block;
+    float block = uSize.y * whip * (0.25 + hash(vec2(lane, uCut)));
+    float slide = hash(vec2(lane, uCut + 3.0)) * block;
     vec2 dragged = over * dot(px, over) + along * ((floor((dot(px, along) + slide) / block) + 0.5) * block - slide);
     if (!isFigure(shapeAt(dragged).z)) px = dragged;
   }
@@ -661,6 +666,11 @@ void main() {
   outColor = vec4(clamp(color, vec3(0.03, 0.02, 0.05), vec3(1.0)), 1.0);
 }`;
 
+/** Page pixels per screen pixel: at least 1.5 for clean dots, but never more pixels than graphics memory can take. */
+export function pageRatio(width, height, screenRatio) {
+  return Math.min(2, Math.max(1.5, screenRatio), Math.sqrt(PIXEL_LIMIT / Math.max(1, width * height)));
+}
+
 /**
  * Draws a scene of ink materials as a printed page.
  * looks: { name: look } this renderer can draw with (see shaders/layers.js); fewer looks compile faster.
@@ -671,6 +681,9 @@ export class PrintRenderer {
   #effects;
 
   constructor(renderer, { looks = LOOKS, effects = NO_EFFECTS } = {}) {
+    if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) {
+      throw new Error('This device cannot draw to floating-point images, which this renderer needs.');
+    }
     this.renderer = renderer;
     this.targets = new Map();
     this.#looks = Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, checkLook(look)]));
@@ -681,7 +694,7 @@ export class PrintRenderer {
       uDrawn: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
       uDrawnMore: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
       uSize: { value: new THREE.Vector2() }, uPixel: { value: 1 },
-      uStep: { value: 0 }, uFocus: { value: 3 }, uFocusRange: { value: 1.5 },
+      uStep: { value: 0 }, uCut: { value: 0 }, uFocus: { value: 3 }, uFocusRange: { value: 1.5 },
       uCenter: { value: new THREE.Vector2(0.5, 0.5) },
       uWorldLook: { value: 0 }, uFigureLook: { value: 0 },
       uMoodDeep: { value: new THREE.Color(0.10, 0.20, 0.42) }, uMoodLight: { value: new THREE.Color(0.98, 0.55, 0.62) },
@@ -730,6 +743,7 @@ export class PrintRenderer {
     const shader = printShader(compileLooks(this.#looks, compilePageGraph), this.#effects.effectShader);
     // New numbers alone need no new shader.
     if (shader !== this.page.material.fragmentShader) {
+      this.page.material.dispose();   // or three.js keeps every earlier program
       this.page.material.fragmentShader = shader;
       this.page.material.needsUpdate = true;
     }
@@ -760,7 +774,8 @@ export class PrintRenderer {
       const number = this.#effects.effectNames.indexOf(kind);
       if (number < 0) throw new Error(`unknown effect: ${kind}`);
       const depth = -at.copy(place).applyMatrix4(camera.matrixWorldInverse).z;
-      if (depth < camera.near || count === DRAWN_LIMIT) continue;
+      if (depth < camera.near) continue;
+      if (count === DRAWN_LIMIT) throw new Error(`at most ${DRAWN_LIMIT} drawn effects`);
       at.applyMatrix4(camera.projectionMatrix);
       this.uniforms.uDrawn.value[count].set((at.x + 1) / 2 * width, (at.y + 1) / 2 * height, size / 2 * scale / depth, depth);
       this.uniforms.uDrawnMore.value[count].set(number, age, seed, angle);
@@ -782,10 +797,11 @@ export class PrintRenderer {
    * world and figure: names of looks; mood: [deep, light] colours for the mood layer;
    * drawn: up to 8 of { kind, at (Vector3), size (metres), age 0..1, seed 0..1, angle } from the effect library;
    * script: the scene's light, { strength, key, shade, rim, rimSide [x, y], airLow, airHigh, reach (metres),
-   *   sun (direction to it), sunSize (metres of scene that cast shadows),
+   *   sun (direction to it), sunSize (metres around the world's origin in which things cast shadows),
    *   fill: { from (direction), color }, lamps: up to 8 of { at (Vector3), color, reach (metres), power } }, colours as THREE.Color;
    * effects, all off when left out: burst 0..1, impact 0 or 1..5 (five palettes; run through two to five of them, one drawing each), glitch 0..1, energy 0..1,
-   * split 0, or 1, 2.. for strips of different looks, smear [x, y] in page heights.
+   * split 0, or 1, 2.. for strips of different looks, smear [x, y] in page heights,
+   * cut: which pattern the glitch, streaks and smear use. Change it once per cut, not per drawing: re-rolling them flashes.
    */
   render(scene, camera, { output = null, width, height, pixel, step, focus, center, world = 'print', figure = 'print', mood, script, drawn = [], effects = {} }) {
     if (width < 1 || height < 1) return;
@@ -809,8 +825,8 @@ export class PrintRenderer {
       u.uMoodDeep.value.copy(mood[0]);
       u.uMoodLight.value.copy(mood[1]);
     }
-    const { burst = 0, impact = 0, glitch = 0, energy = 0, split = 0, smear = [0, 0] } = effects;
-    Object.entries({ uBurst: burst, uImpact: impact, uGlitch: glitch, uEnergy: energy, uSplit: split }).forEach(([name, value]) => { u[name].value = value; });
+    const { burst = 0, impact = 0, glitch = 0, energy = 0, split = 0, smear = [0, 0], cut = 0 } = effects;
+    Object.entries({ uBurst: burst, uImpact: impact, uGlitch: glitch, uEnergy: energy, uSplit: split, uCut: cut % 997 }).forEach(([name, value]) => { u[name].value = value; });
     u.uSmear.value.set(...smear);
     this.renderer.setRenderTarget(output);
     this.renderer.render(this.page, this.pageCamera);
@@ -852,24 +868,25 @@ export class PrintRenderer {
     this.sunCamera.lookAt(0, 0, 0);
     this.sunCamera.updateProjectionMatrix();
     this.sunCamera.updateMatrixWorld();
-    const target = this.#target(SHADOW_SIZE, SHADOW_SIZE, THREE.FloatType);
+    // Only its depth is read. Kept apart from the page targets: a page of the same size must not share it.
+    this.shadow ??= new THREE.WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, { depthTexture: new THREE.DepthTexture(SHADOW_SIZE, SHADOW_SIZE, THREE.FloatType) });
     sun.tSun.value = null;
-    this.renderer.setRenderTarget(target);
+    this.renderer.setRenderTarget(this.shadow);
     this.renderer.render(scene, this.sunCamera);
     sun.uSunOn.value = 1;
     sun.uSun.value.copy(direction).normalize();
     sun.uSunView.value.multiplyMatrices(this.sunCamera.projectionMatrix, this.sunCamera.matrixWorldInverse);
     sun.uSunDepth.value = depth;
     sun.uSunWidth.value = size;
-    sun.tSun.value = target.textures[1];
+    sun.tSun.value = this.shadow.depthTexture;
   }
 
   // One data target per size in use; a resize drops the old ones.
-  #target(width, height, type = THREE.HalfFloatType) {
+  #target(width, height) {
     const key = `${width}x${height}`;
     if (!this.targets.has(key)) {
       this.targets.set(key, new THREE.WebGLRenderTarget(width, height, {
-        count: 4, type, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+        count: 4, type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
       }));
     }
     return this.targets.get(key);

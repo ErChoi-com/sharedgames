@@ -112,6 +112,7 @@ export class Preview {
   setSurface(graph) {
     const { surface, uniforms } = compileSurfaceGraph(graph);
     if (surface !== this.#surface?.source) {
+      this.#surface?.uniforms.uGraph.value.dispose();
       this.#surface?.material.dispose();
       this.#surface = { source: surface, uniforms, material: inkMaterial(surface, uniforms) };
     } else {

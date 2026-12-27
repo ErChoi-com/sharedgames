@@ -189,6 +189,8 @@ class Ribbon {
       const a = (i - 1) * sides + k, b = (i - 1) * sides + (k + 1) % sides;
       indices.push(a, b, a + sides, b, b + sides, a + sides);
     }
+    // Pen strokes run across the ribbon and stay on the cloth.
+    geometry.setAttribute('along', new THREE.BufferAttribute(new Float32Array(RINGS * sides * 2).map((_, i) => i % 2 ? 1 : rest[(i >> 1) * 3]), 2));
     geometry.setAttribute('rest', new THREE.BufferAttribute(rest, 3));
     geometry.setIndex(indices);
     const material = inkMaterial(spec.surface, {}, THREE.DoubleSide);

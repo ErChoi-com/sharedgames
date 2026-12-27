@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import '@fontsource/bangers';
 import '@fontsource/comic-neue/700.css';
 import './style.css';
-import { PrintRenderer } from './print.js';
+import { pageRatio, PrintRenderer } from './print.js';
 import { Figure, POSES } from './figure.js';
 import { City } from './city.js';
 import { Panels } from './panels.js';
@@ -21,9 +21,10 @@ const caption = document.querySelector('#caption');
 const worldPicker = document.querySelector('#world');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-let renderer;
+let renderer, print;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  print = new PrintRenderer(renderer);
 } catch (error) {
   document.body.classList.add('no-webgl');
   throw error;
@@ -37,7 +38,6 @@ const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
 const figure = new Figure();
 const city = new City();
 scene.add(city.group, figure.group);
-const print = new PrintRenderer(renderer);
 const panels = new Panels(print, figure);
 
 const page = { width: 1, height: 1, pixel: 1 };
@@ -47,7 +47,7 @@ const play = { time: fixedTime ?? 0, running: fixedTime === null && !calm.matche
 
 function resize() {
   // At least 1.5 pixels per point: the drawn lines need it to look smooth.
-  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+  renderer.setPixelRatio(pageRatio(innerWidth, innerHeight, devicePixelRatio));
   renderer.setSize(innerWidth, innerHeight, false);
   page.width = canvas.width;
   page.height = canvas.height;

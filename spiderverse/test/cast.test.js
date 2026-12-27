@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { CAST } from '../src/cast.js';
 import { Figure, POSES } from '../src/figure.js';
@@ -17,6 +18,13 @@ function countSurfaces(index, vertexCount) {
   // Locks of hair can close off a pocket of air a few cells wide. Nobody sees it; a part that floats is larger.
   return [...sizes.values()].filter(size => size > 60).length;
 }
+
+test('no smoothstep in the cast has swapped edges: GLSL leaves the result undefined', () => {
+  const source = readFileSync(new URL('../src/cast.js', import.meta.url), 'utf8');
+  const calls = [...source.matchAll(/(?:smoothstep|falling)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,/g)];
+  assert.ok(calls.length > 0);
+  for (const [call, low, high] of calls) assert.ok(Number(low) < Number(high), call);
+});
 
 test('a figure without a character is the courier', () => {
   const shape = figure => figure.body.mesh.geometry.attributes.position.array;

@@ -54,6 +54,7 @@ export class GraphPrint {
 
   dispose() {
     this.#print?.dropTargets();
+    this.#print?.uniforms.tLayers.value.dispose();
     this.#print?.page.material.dispose();
     this.#print?.page.geometry.dispose();
     this.#print = null;

@@ -285,13 +285,13 @@ void folds(inout vec3 color, vec2 limb, float amount, float seed) {
   float lean = limb.x + sin(limb.y + seed) * 0.018;
   float h = noise3(vec3(lean * 34.0, cos(limb.y) * 0.9 + seed, sin(limb.y) * 0.9));
   bump(smoothstep(0.25, 0.75, h) * 0.020 * amount);
-  color = mix(color, deeper(color), smoothstep(0.36, 0.30, h) * 0.55 * amount);
+  color = mix(color, deeper(color), falling(0.30, 0.36, h) * 0.55 * amount);
 }
 float near(float x, float at, float reach) { float d = (x - at) / reach; return exp(-d * d); }
 // Knitted ribs: across counts the ribs.
 void knit(inout vec3 color, float across) {
   float rib = abs(fract(across) - 0.5) * 2.0;
-  float clear = smoothstep(0.40, 0.12, min(fwidth(across), 1.0));   // too fine to see: leave it out
+  float clear = falling(0.12, 0.40, min(fwidth(across), 1.0));   // too fine to see: leave it out
   color = mix(color, deeper(color), mix(0.18, smoothstep(0.62, 0.85, rib) * 0.6, clear));
   bump((1.0 - rib * rib) * 0.0024 * clear);
 }
@@ -434,7 +434,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
       fill(color, max(hole, oval(f.xy, vec2(0.0, arc - open * 1.15), vec2(0.014, 0.0055)) - 1.0), vec3(0.88, 0.26, 0.32));
       fill(color, max(hole + 0.0005, arc - open * 0.52 - f.y), vec3(1.0, 0.98, 0.93));
     }
-    float pen = 0.0013 * (0.6 + 0.8 * abs(w)) * smoothstep(1.22, 0.95, abs(w));
+    float pen = 0.0013 * (0.6 + 0.8 * abs(w)) * falling(0.95, 1.22, abs(w));
     fill(color, abs(f.y - arc) - pen, INK);
   }
   fill(color, max(abs(length(vec2(m - ${glsl(mouth.half * 1.0)}, f.y - ${glsl(mouth.y + mouth.half * mouth.half * mouth.curve)})) - 0.0072) - 0.0009, ${glsl(mouth.half * 1.0)} + 0.0045 - m), shade);
@@ -456,7 +456,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
     const vec3 IRIS = ${glslVector(eye.iris)};
     float ray = 0.5 + 0.5 * sin(atan(look.x, look.y) * 15.0);
     vec3 glass = mix(IRIS * 0.62, IRIS, step(0.35, ray));
-    glass = mix(glass, IRIS * 1.35 + 0.16, smoothstep(0.1, -0.7, look.y / ${glsl(eye.size)}));
+    glass = mix(glass, IRIS * 1.35 + 0.16, falling(-0.7, 0.1, look.y / ${glsl(eye.size)}));
     vec3 eyeball = color;
     fill(eyeball, max(e.y - lid, lid - 0.20 - e.y) * unit, vec3(0.66, 0.62, 0.80));    // the lid's shadow
     fill(eyeball, (r - 1.0) * 0.015, IRIS * 0.22);
@@ -469,7 +469,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
     glow = max(glow, seen * 0.16);
   }
   float corner = smoothstep(-1.1, 1.0, e.x);
-  float lash = max(max(lid - 0.02 - e.y, e.y - lid - mix(0.14, 0.32, corner) * ${glsl(eye.lash)} * smoothstep(1.42, 1.0, e.x)), max(e.x - 1.40, -1.04 - e.x));
+  float lash = max(max(lid - 0.02 - e.y, e.y - lid - mix(0.14, 0.32, corner) * ${glsl(eye.lash)} * falling(1.0, 1.42, e.x)), max(e.x - 1.40, -1.04 - e.x));
   fill(color, lash * unit, INK);
   fill(color, max(abs(e.y - low + 0.03) - 0.045 * corner, max(-0.2 - e.x, e.x - 1.0)) * unit, mix(shade, INK, 0.6));
   fill(color, max(abs(e.y - lid - 0.42) - 0.045, abs(e.x - 0.05) - 0.92) * unit, mix(shade, INK, 0.25));
@@ -531,9 +531,9 @@ float hairAt(vec3 p, out vec4 strand) {
 // Chunky strands: a few dark grooves, one broken band of light, and tips of another colour.
 void lockPaint(inout vec3 color, vec4 strand, vec3 body, vec3 shine, vec3 tip, float dipped) {
   float groove = noise3(strand.xyz * 1.7), fine = noise3(strand.xyz * 4.5);
-  color = mix(body, deeper(body), smoothstep(0.50, 0.42, groove) * 0.75);
+  color = mix(body, deeper(body), falling(0.42, 0.50, groove) * 0.75);
   float band = abs(strand.w - 0.34 - (fine - 0.5) * 0.30) - 0.09;
-  color = mix(color, shine, smoothstep(0.02, -0.01, band) * step(0.44, groove));
+  color = mix(color, shine, falling(-0.01, 0.02, band) * step(0.44, groove));
   color = mix(color, tip, smoothstep(0.0, 0.03, strand.w - dipped - (fine - 0.5) * 0.20));
   bump(groove * 0.004);
   gloss = 0.25;
@@ -868,7 +868,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     float cape = length(vec2(p.x, p.z / 0.74)) - 0.13 - (0.60 - p.y) * 0.42;
     if (cape > 0.0 && side < 0.345 || p.y > 0.42 && side < 0.2) {
       float pleat = noise3(vec3(trunk.y * 3.2, p.y * 1.5, 4.0));
-      color = mix(color, deeper(color), smoothstep(0.44, 0.36, pleat) * smoothstep(0.57, 0.42, p.y) * 0.6);
+      color = mix(color, deeper(color), falling(0.36, 0.44, pleat) * falling(0.42, 0.57, p.y) * 0.6);
       if (vRestNormal.y < -0.6) color = deeper(MUSTARD);
       else {
         fill(color, p.y - 0.318, MUSTARD); fill(color, abs(p.y - 0.332) - 0.0035, MUSTARD);
@@ -896,7 +896,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     folds(color, vec2(p.y * 0.5, trunk.y), near(p.y, 0.13, 0.08) * 0.8, 3.0);
     if (p.y < 0.02) {
       float pleat = noise3(vec3(trunk.y * 3.6, p.y * 1.2, 9.0));
-      color = mix(color, deeper(color), smoothstep(0.42, 0.34, pleat) * smoothstep(0.0, -0.14, p.y) * 0.65);
+      color = mix(color, deeper(color), falling(0.34, 0.42, pleat) * falling(-0.14, 0.0, p.y) * 0.65);
       if (vRestNormal.y < -0.6) color = deeper(MUSTARD);
       else { fill(color, p.y + 0.318, MUSTARD); fill(color, abs(p.y + 0.302) - 0.0035, MUSTARD); }
     }
@@ -1130,7 +1130,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   gloss = 0.5; id = 0.60;
   const vec3 HAIR = vec3(0.10, 0.36, 0.92), CORAL = vec3(1.0, 0.34, 0.22);
   float strand = noise3(vec3(vRest.y * 3.2 + vRest.x * 1.1, vRest.x * 1.2, 5.0)), fine = noise3(vec3(vRest.y * 9.0, vRest.x * 1.5, 2.0));
-  color = mix(HAIR, deeper(HAIR), smoothstep(0.48, 0.40, strand) * 0.8);
+  color = mix(HAIR, deeper(HAIR), falling(0.40, 0.48, strand) * 0.8);
   color = mix(color, vec3(0.42, 0.88, 1.0), smoothstep(0.60, 0.64, strand));
   color = mix(color, CORAL, smoothstep(0.0, 0.03, vRest.x - 0.66 - (fine - 0.5) * 0.35));
   color = mix(color, vec3(1.0, 0.80, 0.30), smoothstep(0.0, 0.03, vRest.x - 0.84 - (fine - 0.5) * 0.20));

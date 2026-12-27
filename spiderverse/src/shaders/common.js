@@ -28,8 +28,6 @@ vec3 cells(vec2 p) {
 }
 
 vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
-/** 1 below low, 0 above high. smoothstep with swapped edges is undefined, so use this. */
-float falling(float low, float high, float x) { return 1.0 - smoothstep(low, high, x); }
 float brightness(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 float segment(vec2 p, vec2 a, vec2 b) {
   vec2 d = b - a;
@@ -69,3 +67,6 @@ vec3 toHsv(vec3 c) {
 }
 vec3 fromHsv(vec3 c) { return c.z * mix(vec3(1.0), clamp(abs(fract(c.x + vec3(0.0, 2.0, 1.0) / 3.0) * 6.0 - 3.0) - 1.0, 0.0, 1.0), c.y); }
 `;
+
+// 1 below low, 0 above high. smoothstep with swapped edges is undefined in GLSL. Ink materials and the page both have it already.
+export const fallingShader = 'float falling(float low, float high, float x) { return 1.0 - smoothstep(low, high, x); }';

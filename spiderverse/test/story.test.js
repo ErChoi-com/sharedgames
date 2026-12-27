@@ -51,3 +51,11 @@ test('calm mode has no flashes, words or panels', () => {
     assert.deepEqual([moment.effects, moment.word, moment.caption, moment.panels], [{}, '', '', false]);
   }
 });
+
+test('loud effects keep one pattern from the tear before a cut to the hit after it', () => {
+  for (let beat = 1; beat < 9; beat++) {
+    const patterns = new Set();
+    for (let frame = -10; frame < 14; frame++) patterns.add(momentAt(beat * BEAT + (frame + 0.5) / 24).effects.cut);
+    assert.equal(patterns.size, 1);
+  }
+});

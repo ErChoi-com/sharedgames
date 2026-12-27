@@ -119,7 +119,7 @@ export const SCENES = {
       { kind: 'groundBreak', at: [0.3, 1.0, -0.4], size: 3.6, age: 0.2, seed: 0.37 },
     ],
   },
-  // Three seconds of motion on twos. Keys: film frame, stance, place and turn; the figure snaps between them and holds.
+  // Two and a half seconds of motion on twos. Keys: film frame, stance, place and turn; the figure snaps between them and holds.
   chase: {
     world: 'print', focus: [0, 1.4, 0], lean: 0.008,
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
@@ -132,9 +132,9 @@ export const SCENES = {
         { frame: 36, stance: 'leap', at: [0.7, 1.55, 0.4], turn: 30 },
         { frame: 44, stance: 'crouch', at: [0.75, 0.5, 0.5], turn: -34 },
       ],
-      impact: [44, 47],
+      impact: [44, 48],
       drift: [0.5, 0.12, -0.35],
-      effects: [{ kind: 'dustRing', from: 11, length: 14, at: [-1.0, 0.45, -0.5], size: 2.2, seed: 0.7 }, { kind: 'shockwave', from: 47, length: 13, at: [0.75, 0.9, -0.1], size: 4.2, seed: 0.3 }],
+      effects: [{ kind: 'dustRing', from: 11, length: 14, at: [-1.0, 0.45, -0.5], size: 2.2, seed: 0.7 }, { kind: 'shockwave', from: 48, length: 13, at: [0.75, 0.9, -0.1], size: 4.2, seed: 0.3 }],
     },
     script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#3f9fc4', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
     blocks: [

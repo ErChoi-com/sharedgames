@@ -36,7 +36,7 @@ Based on what the crew said in interviews and talks (`research/`), and on compar
 | Few outlines on bodies | Lines are a darker tone of the paint itself |
 | Depth is misprinted colour plates, not lens blur | Red and blue slip apart with distance |
 | Coloured light in broad strokes | `form`, `lampLight`, `shine` |
-| Impacts are a few drawings in other inks | Five palettes; a run is three drawings, at most once per beat, because faster flashing can harm people with photosensitive epilepsy |
+| Impacts are a few drawings in other inks | Five palettes; two drawings, at most once per beat, because faster flashing can harm people with photosensitive epilepsy |
 | Action on twos | The figure moves on twos, the camera on ones |
 
 Known differences:
@@ -44,6 +44,8 @@ Known differences:
 - The films' artists drew many lines by hand. Here lines come from depth, folds and colour seams.
 - No source gives numbers for dots, strokes or offsets, so all sizes are tuned by eye.
 - Speed on a real graphics card has not been measured.
+- `index.html` flashes at every change of world. It was measured by a rough script, not by a certified flash test, so do not treat it as safe for people with photosensitive epilepsy. "Reduce motion" in the system settings turns the flashes off.
+- `index.html` builds all 20 worlds at the start, which can take half a minute on a slow machine.
 
 ## Use the style on your own scene
 
