@@ -4,6 +4,9 @@ import { INKS } from '../src/kit/inks.js';
 import { PROPS, PROP_THEMES, buildProp } from '../src/kit/props.js';
 
 const LOWEST = -0.03;
+const MOST_TRIANGLES = 6000;
+// Vehicles stand large in the foreground, so their circles must stay round.
+const LARGE = ['taxi', 'city-bus', 'delivery-van', 'scooter', 'subway-car', 'auto-rickshaw', 'hover-car'], MOST_IN_LARGE = 16000;
 
 test('every prop belongs to exactly one theme', () => {
   assert.deepEqual(Object.values(PROP_THEMES).flat().sort(), Object.keys(PROPS).sort());
@@ -64,6 +67,6 @@ for (const name of Object.keys(PROPS)) {
       for (const faces of shapesOf(key, count)) assert.ok(signedVolume(corner, faces) > 0, `${ink}: a shape is inside out near ${corner(faces[0] * 3)}`);
     }
     assert.ok(Math.abs(lowest) <= -LOWEST, `lowest point is ${lowest}`);
-    assert.ok(triangles >= 300 && triangles <= 6000, `${triangles} triangles`);
+    assert.ok(triangles >= 300 && triangles <= (LARGE.includes(name) ? MOST_IN_LARGE : MOST_TRIANGLES), `${triangles} triangles`);
   });
 }

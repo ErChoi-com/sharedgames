@@ -1,11 +1,11 @@
 // City kit: the subway car. Ribbed steel, three double doors a side, and a face with a door in the middle.
 // Metres, y up, standing on y = 0, front facing +z.
-import { HALF, SIDES } from './builder.js';
-import { body, follow, glare, lettering, loft, oblong, patch, plane, roundLamp, sideOf, spun, strip } from './vehicle-parts.js';
+import { HALF, SIDES, arc } from './builder.js';
+import { body, follow, glare, lettering, loft, mud, oblong, patch, plane, roundLamp, sideOf, softened, spun, sticker, strip } from './vehicle-parts.js';
 
 const END = 4.52, SILL = 0.92, BELT = 1.85, EAVES = 2.9, ROOF = 3.62;
 const DOORS = [-2.45, 0, 2.45].map(middle => [middle - 0.56, middle + 0.56]), RECESS = 0.07;
-const WIDTH = [[-END, 1.12], [-4.44, 1.24], [-4.28, 1.3], [4.28, 1.3], [4.44, 1.24], [END, 1.12]];
+const WIDTH = [[-END, 1.1], [-4.5, 1.165], [-4.45, 1.225], [-4.37, 1.275], [-4.25, 1.3], [4.25, 1.3], [4.37, 1.275], [4.45, 1.225], [4.5, 1.165], [END, 1.1]];
 const PANES = [[-4.1, -3.2], [-1.72, -0.73], [0.73, 1.72], [3.2, 4.1]];
 
 function section(z, s, inDoor = false) {
@@ -17,9 +17,9 @@ function shell(b) {
   const steps = DOORS.flatMap(([back, front]) => [[back, false], [back, true], [front, true], [front, false]]);
   body(b, 'steel', [...WIDTH.map(([z]) => [z]), ...steps].sort((p, q) => p[0] - q[0]), section, () => BELT);
   b.box('plum', [2.2, 0.03, 8.8], [0, BELT + 0.005, 0]);
-  const ends = [[-END, 1.1, -0.2], [-4.4, 1.25, -0.05], [-4.2, 1.3, 0], [4.2, 1.3, 0], [4.4, 1.25, -0.05], [END, 1.1, -0.2]];
+  const ends = [1, -1].flatMap(way => [[END, 1.1, -0.2], [4.49, 1.17, -0.14], [4.43, 1.235, -0.075], [4.33, 1.285, -0.025], [4.18, 1.3, 0]].map(([z, w, drop]) => [-way * z, w, drop]).sort((p, q) => p[0] - q[0]));
   loft(b, 'violet', ends.map(([z, w, drop]) => {
-    const half = [[w - 0.06, EAVES], [w, EAVES + 0.06], [w - 0.06, 3.2 + drop * 0.4], [w - 0.32, 3.45 + drop], [w - 0.75, 3.58 + drop], [0, ROOF + drop]];
+    const half = softened([[w - 0.06, EAVES], [w, EAVES + 0.06], [w - 0.06, 3.2 + drop * 0.4], [w - 0.32, 3.45 + drop], [w - 0.75, 3.58 + drop], [0, ROOF + drop]]);
     return [...half, ...half.slice(0, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x, y, z]);
   }));
   for (const s of SIDES) {
@@ -63,6 +63,13 @@ function sides(b) {
     });
     // Rust runs down from a door sill; someone scratched the end panel.
     patch(b, 'rust', low, [[0.62, 1.02], [0.98, 1.02], [0.93, 1.1], [0.84, 1.07], [0.76, 1.22], [0.66, 1.13]], { proud: 0.024 });
+    // Grime off the track, stickers, and a kicked-in crease.
+    for (const [from, to] of [[-4.2, -3.05], [-1.85, -0.6], [0.6, 1.85], [3.05, 4.2]]) mud(b, low, [from, to], 0.935, 0.12, from * s, 'plum');
+    const overRibs = (z, y, lift) => low(z, y, lift + 0.02);
+    sticker(b, overRibs, [s * 3.75, 1.22], 0.1, 'eye', { flip: -s, tilt: 0.15 });
+    sticker(b, overRibs, [s * -1.3, 1.24], 0.09, 'sun', { flip: -s });
+    sticker(b, overRibs, [s * 1.45, 1.36], 0.07, 'fish', { flip: -s, tilt: -0.2 });
+    strip(b, 'black', low, [[-3.9, 1.25], [-3.6, 1.2], [-3.3, 1.24]], [0.004, 0.022, 0.004], { proud: 0.024 });
     // A bench along each wall, seen as a row of backs.
     for (const z of [-3.65, -1.22, 1.22, 3.65]) b.box('orange', [0.12, 0.28, 0.9], [s * 1.08, BELT + 0.12, z]);
   }
@@ -73,7 +80,7 @@ function face(b, way) {
   const front = plane([0, 0, way * END], [way, 0, 0], [0, 1, 0]);
   for (const s of SIDES) {
     // Posts at the corners and beside the door leave a window for the driver on either side.
-    loft(b, 'steel', [BELT - 0.03, EAVES + 0.05].map(y => [[0.96, END], [1.12, END], [1.24, 4.44], [1.3, 4.28], [1.3, 4.05], [1.2, 4.05], [0.96, 4.44]].map(([x, z]) => [s * x, y, way * z])));
+    loft(b, 'steel', [BELT - 0.03, EAVES + 0.05].map(y => [[0.96, END], ...WIDTH.filter(([z]) => z > 4).map(([z, x]) => [x, z]).reverse(), [1.3, 4.05], [1.2, 4.05], [0.96, 4.44]].map(([x, z]) => [s * x, y, way * z])));
     patch(b, 'steel', front, oblong(s * 0.45 - 0.05, BELT - 0.02, s * 0.45 + 0.05, EAVES + 0.03), { proud: 0, sunk: 0.08 });
     strip(b, 'black', front, oblong(s * 0.73 - 0.2, BELT + 0.06, s * 0.73 + 0.2, EAVES - 0.03), 0.06, { closed: true, proud: 0.02, sunk: 0.04 });
     glare(b, front, BELT + 0.09, EAVES - 0.06, [[s * 0.73 - 0.14, s * 0.73 - 0.02, 0.14]]);
@@ -94,7 +101,7 @@ function face(b, way) {
   patch(b, 'black', front, oblong(-0.66, 2.95, 0.66, 3.26), { proud: 0.05, sunk: 0.15 });
   const board = (u, v, lift) => front(u, v, lift + 0.05);
   patch(b, 'lampPink', board, oblong(-0.62, 2.985, 0.24, 3.225), { proud: 0.012 });
-  patch(b, 'lampOrange', board, Array.from({ length: 10 }, (_, i) => [0.45 + Math.cos(i * Math.PI / 5) * 0.12, 3.105 + Math.sin(i * Math.PI / 5) * 0.12]), { proud: 0.012 });
+  patch(b, 'lampOrange', board, arc(0.12, 0, Math.PI * 23 / 12, 23, [0.45, 3.105]), { proud: 0.012 });
   lettering(b, 'black', (u, v, lift) => board(u, v, lift + 0.012), '7', [0.45, 3.105], 0.14);
   [0.24, 0.1, 0.18].reduce((x, w) => (patch(b, 'paper', board, oblong(x, 3.06, x + w, 3.15), { proud: 0.02 }), x + w + 0.07), -0.52);
   // Coupler and buffer beam.
@@ -110,9 +117,9 @@ function underneath(b) {
   for (const truck of [-3.0, 3.0]) for (const s of SIDES) {
     // Side frame with springs between the two wheels.
     b.profile('steel', [[truck - 0.86, 0.42], [truck - 0.86, 0.56], [truck - 0.3, 0.52], [truck - 0.24, 0.4], [truck + 0.24, 0.4], [truck + 0.3, 0.52], [truck + 0.86, 0.56], [truck + 0.86, 0.42], [truck + 0.3, 0.26], [truck - 0.3, 0.26]], 0.1, [s * 1.0, 0, 0]);
-    for (const step of [-0.13, 0.13]) b.tube('yellow', 0.07, 0.07, 0.24, [s * 1.0, 0.52, truck + step], [0, 0, 0], 6);
+    for (const step of [-0.13, 0.13]) b.tube('yellow', 0.07, 0.07, 0.24, [s * 1.0, 0.52, truck + step], [0, 0, 0], 14);
     for (const step of [-0.5, 0.5]) {
-      spun(b, 'black', [[0, -0.09], [0.4, -0.09], [0.36, -0.03], [0.34, 0.05], [0, 0.02]], [s * 0.86, 0.4, truck + step], [0, 0, -s * HALF], 15);
+      spun(b, 'black', [[0, -0.09], [0.4, -0.09], [0.36, -0.03], [0.345, 0.05], [0.29, 0.05], [0.27, 0.0], [0.13, 0.03], [0, 0.03]], [s * 0.86, 0.4, truck + step], [0, 0, -s * HALF], 40);
       b.box('black', [0.1, 0.2, 0.22], [s * 1.05, 0.44, truck + step]);
       b.box('steel', [0.05, 0.1, 0.1], [s * 1.11, 0.44, truck + step]);
     }

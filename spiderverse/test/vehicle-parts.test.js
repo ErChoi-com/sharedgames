@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Builder } from '../src/kit/builder.js';
-import { follow, lettering, oblong, plane, strip } from '../src/kit/vehicle-parts.js';
+import { flow, follow, lettering, oblong, plane, spun, strip } from '../src/kit/vehicle-parts.js';
 
 const wall = plane([0, 0, 0], [1, 0, 0], [0, 1, 0]);
 
@@ -25,4 +25,26 @@ test('no face of a closed frame lies in one plane with its neighbours, or Blende
 
 test('a letter without strokes is an error', () => {
   assert.throws(() => lettering(new Builder(), 'black', wall, 'Q', [0, 0], 1), /no strokes/);
+});
+
+test('flow passes through the points of a line and never beyond them', () => {
+  const line = [[0, 1], [1, 1], [2, 3], [4, 2]];
+  assert.deepEqual(line.map(([x]) => flow(line, x)), [1, 1, 3, 2]);
+  const between = Array.from({ length: 41 }, (_, i) => flow(line, i / 10));
+  assert.ok(Math.min(...between) >= 1 && Math.max(...between) <= 3);
+  assert.ok(between.slice(0, 11).every(value => value === 1), 'level stays level');
+});
+
+test('turned parts steer the pen around the axis, other shapes of the same ink do not', () => {
+  const b = new Builder();
+  spun(b, 'black', [[0, 0], [1, 0], [1, 1], [0, 1]], [0, 0, 0], [0, 0, 0], 8);
+  b.box('black', [1, 1, 1], [5, 0, 0]);
+  const { position, along } = b.finish()[0].geometry.attributes;
+  const rim = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const turned = position.getX(i) < 2;
+    assert.equal(along.getY(i), turned ? 1 : 0);
+    if (turned && position.getY(i) === 0 && Math.hypot(position.getX(i), position.getZ(i)) > 0.9) rim.add(along.getX(i));
+  }
+  assert.equal(rim.size, 1);
 });

@@ -144,6 +144,13 @@ export class Builder {
   }
 
   finish() {
+    // Shapes that steer the pen carry `along`; the others of the same ink get an empty one, or they cannot be merged.
+    for (const geometries of this.parts.values()) {
+      if (!geometries.some(geometry => geometry.hasAttribute('along'))) continue;
+      for (const geometry of geometries) {
+        if (!geometry.hasAttribute('along')) geometry.setAttribute('along', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
+      }
+    }
     return [...this.parts].map(([ink, geometries]) => ({ ink, geometry: mergeGeometries(geometries) }));
   }
 }

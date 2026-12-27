@@ -15,7 +15,7 @@ await MeshoptEncoder.ready;
 await mkdir(out, { recursive: true });
 const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExtensions([KHRMaterialsEmissiveStrength, KHRMaterialsUnlit, KHRMeshQuantization]);
 
-/** Ink is black whatever the light, so its hull needs no normals. */
+/** Ink is black whatever the light, so its hull needs no normals and no pen direction. */
 function flattenLines(model) {
   const unlit = model.createExtension(KHRMaterialsUnlit).createUnlit();
   for (const mesh of model.getRoot().listMeshes()) {
@@ -23,6 +23,20 @@ function flattenLines(model) {
       if (part.getMaterial()?.getName() !== LINE) continue;
       part.getMaterial().setExtension('KHR_materials_unlit', unlit);
       part.setAttribute('NORMAL', null);
+      part.setAttribute('_ALONG', null);
+    }
+  }
+}
+
+/** Leaves the pen's direction out of parts that have none, and keeps the others in the range that whole numbers can store. */
+function tidyDirections(model) {
+  for (const mesh of model.getRoot().listMeshes()) {
+    for (const part of mesh.listPrimitives()) {
+      const along = part.getAttribute('_ALONG');
+      if (!along) continue;
+      const values = along.getArray();
+      if (values.every(value => value === 0)) part.setAttribute('_ALONG', null);
+      else along.setArray(values.map(value => Math.max(-1, Math.min(1, value))));
     }
   }
 }
@@ -33,6 +47,7 @@ for (const file of files) {
   const near = model.getRoot().listScenes().find(scene => scene.getName() === 'near');
   if (near) model.getRoot().setDefaultScene(near);
   flattenLines(model);
+  tidyDirections(model);
   await model.transform(
     dedup({ keepUniqueNames: true }), weld(),     // inks keep their names, also where two have the same colour
     reorder({ encoder: MeshoptEncoder, target: 'performance' }),       // meshoptimizer: fewer vertices drawn twice

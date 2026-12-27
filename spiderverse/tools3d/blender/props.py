@@ -184,7 +184,7 @@ def export(levels, path):
             scene.collection.objects.link(item)
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_active_scene=False, export_yup=True, export_apply=False,
-                              export_texcoords=False, export_animations=False, export_vertex_color='ACTIVE',
+                              export_texcoords=False, export_animations=False, export_vertex_color='ACTIVE', export_attributes=True,
                               export_all_vertex_colors=False, export_active_vertex_color_when_no_material=False)
 
 

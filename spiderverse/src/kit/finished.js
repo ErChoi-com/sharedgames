@@ -17,6 +17,8 @@ function inMetres(geometry, matrix) {
   }
   const color = geometry.getAttribute('color');
   if (color) result.setAttribute('corner', new THREE.BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => 1 - color.getX(i)), 1));
+  const along = geometry.getAttribute('_along');      // metres that steer the pen, and 1 where there are any
+  if (along) result.setAttribute('along', new THREE.BufferAttribute(Float32Array.from({ length: along.count * 2 }, (_, i) => (i % 2 ? along.getY(i >> 1) : along.getX(i >> 1))), 2));
   result.setIndex(geometry.getIndex());
   return result.applyMatrix4(matrix);
 }

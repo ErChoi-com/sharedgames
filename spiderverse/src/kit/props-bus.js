@@ -1,25 +1,27 @@
 // City kit: the bus. A tall box with soft corners; one looks right through it, past the seats and the poles.
 // Metres, y up, standing on y = 0, front facing +z. Its doors are on its right, at -x.
 import { SIDES, arc } from './builder.js';
-import { archEdge, archLip, body, follow, glare, lettering, loft, numberPlate, oblong, patch, plane, roadWheel, roundLamp, seat, sideOf, steeringWheel, strip } from './vehicle-parts.js';
+import {
+  archEdge, archLip, body, follow, glare, lettering, loft, mud, numberPlate, oblong, patch, plane, roadWheel, roundLamp, seat, sideOf, softened, steeringWheel, sticker, strip,
+} from './vehicle-parts.js';
 
 const HALF_LENGTH = 4.8, AXLES = [-2.9, 2.95], WHEEL = 0.5, ARCH = 0.6, SILL = 0.32;
 const BELT = 1.48, EAVES = 2.62, ROOF = 3.12;
 const DOORS = [[-0.62, 0.62], [3.72, 4.5]], RECESS = 0.07;
 
 // Half the width along z: the corners are round when seen from above.
-const WIDTH = [[-HALF_LENGTH, 1.08], [-4.72, 1.19], [-4.5, 1.25], [4.5, 1.25], [4.7, 1.2], [4.79, 1.1], [HALF_LENGTH + 0.02, 0.98]];
+const WIDTH = [[-HALF_LENGTH, 1.03], [-4.785, 1.11], [-4.74, 1.18], [-4.66, 1.225], [-4.5, 1.25], [4.5, 1.25], [4.63, 1.232], [4.73, 1.185], [4.79, 1.11], [HALF_LENGTH + 0.02, 0.98]];
 const doorAt = z => DOORS.some(([back, front]) => z > back && z < front);
 
 function section(z, s, stepped) {
   const inDoor = s < 0 && (stepped ?? doorAt(z)), w = follow(WIDTH, z) - (inDoor ? RECESS : 0);
   const near = AXLES.map(axle => ARCH ** 2 - (z - axle) ** 2).find(rest => rest > 0);
   const low = near ? Math.max(SILL, WHEEL + Math.sqrt(near)) : SILL + (inDoor ? 0.05 : 0);
-  return [[w - 0.05, low], [w, Math.max(0.4, low + 0.02)], [w, 1.2], [w, BELT - (inDoor ? 0.01 : 0)]];
+  return [[w - 0.05, low], [w - 0.015, low + 0.02], [w, Math.max(0.42, low + 0.06)], [w, 1.2], [w, BELT - (inDoor ? 0.01 : 0)]];
 }
 
 function lowerBody(b) {
-  const plain = [...WIDTH.map(([z]) => z), ...AXLES.flatMap(axle => archEdge([axle, WHEEL], ARCH, SILL, 7).map(([z]) => z))].filter(z => !DOORS.flat().includes(z));
+  const plain = [...WIDTH.map(([z]) => z), ...AXLES.flatMap(axle => archEdge([axle, WHEEL], ARCH, SILL).map(([z]) => z))].filter(z => !DOORS.flat().includes(z));
   const steps = DOORS.flatMap(([back, front]) => [[back, false], [back, true], [front, true], [front, false]]);
   // Sorting keeps the order of stations that share a z.
   body(b, 'navy', [...plain.map(z => [z]), ...steps].sort((p, q) => p[0] - q[0]), section, () => BELT);
@@ -27,9 +29,9 @@ function lowerBody(b) {
 }
 
 function roof(b) {
-  const ends = [[-HALF_LENGTH, 1.06, -0.14], [-4.68, 1.19, -0.03], [-4.45, 1.25, 0], [4.45, 1.25, 0], [4.66, 1.2, -0.02], [4.76, 1.08, -0.1]];
+  const ends = [[-HALF_LENGTH, 1.03, -0.16], [-4.77, 1.12, -0.09], [-4.68, 1.2, -0.035], [-4.55, 1.24, -0.008], [-4.4, 1.25, 0], [4.36, 1.25, 0], [4.52, 1.24, -0.006], [4.64, 1.2, -0.028], [4.73, 1.12, -0.07], [4.77, 1.03, -0.12]];
   loft(b, 'teal', ends.map(([z, w, drop]) => {
-    const half = [[w - 0.06, EAVES], [w, EAVES + 0.05], [w - 0.02, 2.86], [w - 0.12, 3.02 + drop * 0.7], [w - 0.36, ROOF + drop], [0, ROOF + 0.03 + drop]];
+    const half = softened([[w - 0.06, EAVES], [w, EAVES + 0.05], [w - 0.02, 2.86], [w - 0.12, 3.02 + drop * 0.7], [w - 0.36, ROOF + drop], [0, ROOF + 0.03 + drop]]);
     return [...half, ...half.slice(0, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x, y, z]);
   }));
   for (const s of SIDES) b.box('lampYellow', [0.22, 0.03, 8.4], [s * 0.62, EAVES - 0.01, -0.1]);
@@ -81,13 +83,13 @@ function sides(b) {
     const side = sideOf((z, way) => section(z, way, false), s);
     windows(b, s);
     for (const axle of AXLES) {
-      archLip(b, 'black', side, archEdge([axle, WHEEL], ARCH, SILL + 0.03, 7));
+      archLip(b, 'black', side, archEdge([axle, WHEEL], ARCH, SILL + 0.03));
       roadWheel(b, [s * 1.09, WHEEL, axle], WHEEL, 0.3, s, { trim: null, slots: 5, turn: axle * s });
     }
     // Two bands that leap up behind the front wheel, broken by the doors.
     const runs = s < 0 ? [[-4.72, -0.68], [0.68, 3.67]] : [[-4.72, 4.7]];
     for (const [back, front] of runs) {
-      const wave = z => 1.13 + 0.14 * Math.max(0, Math.min(1, (z - 0.9) / 0.9)), line = lift => [back, -4.5, 0.9, 1.8, 4.5, front].filter((z, i, all) => z >= back && z <= front && all.indexOf(z) === i).sort((p, q) => p - q).map(z => [z, wave(z) + lift]);
+      const wave = z => 1.13 + 0.14 * Math.max(0, Math.min(1, (z - 0.9) / 0.9)), line = lift => [back, ...WIDTH.map(([z]) => z), 0.9, 1.8, front].filter((z, i, all) => z >= back && z <= front && all.indexOf(z) === i).sort((p, q) => p - q).map(z => [z, wave(z) + lift]);
       strip(b, 'pink', side, line(0), 0.2, { proud: 0.008 });
       strip(b, 'yellow', side, line(0.14), 0.045, { proud: 0.014 });
     }
@@ -101,10 +103,19 @@ function sides(b) {
     b.path('black', 0.032, [[s * 1.05, 2.92, 4.6], [s * 1.38, 2.95, 5.0], [s * 1.42, 2.6, 5.08]], 6);
     b.box('black', [0.25, 0.52, 0.11], [s * 1.42, 2.42, 5.08], [0, s * 0.15, 0]).box('sky', [0.2, 0.44, 0.02], [s * 1.415, 2.42, 5.02], [0, s * 0.15, 0]);
   }
+  // Mud, stickers, and the crease a bollard left behind the front wheel.
+  for (const s of SIDES) {
+    const side = sideOf((z, way) => section(z, way, false), s);
+    for (const [from, to, high] of s < 0 ? [[-4.6, -3.55, 0.22], [-2.22, -0.7, 0.14], [0.7, 2.3, 0.18]] : [[-4.6, -3.55, 0.2], [-2.22, 2.3, 0.13], [3.6, 4.4, 0.16]]) mud(b, side, [from, to], 0.35, high, from + s);
+    strip(b, 'black', side, [[1.55, 0.86], [1.85, 0.8], [2.2, 0.83]].map(([z, y]) => [s < 0 ? z : z + 2.05, y]), [0.003, 0.022, 0.003], { proud: 0.004 });
+  }
+  sticker(b, sideOf((z, way) => section(z, way, false), 1), [4.12, 0.8], 0.12, 'eye', { flip: -1 });
+  sticker(b, sideOf((z, way) => section(z, way, false), -1), [-1.05, 0.72], 0.12, 'sun', { tilt: 0.2 });
+  sticker(b, plane([0, 0, -HALF_LENGTH], [-1, 0, 0], [0, 1, 0]), [0.45, 1.44], 0.05, 'fish');
   // A poster between the wheels on the street side: a paper sun over waves.
   const side = sideOf(section, 1);
   patch(b, 'paper', side, oblong(-1.7, 0.56, 1.75, 1.0), { proud: 0.016 });
-  patch(b, 'orange', side, arc(0.34, 0, Math.PI, 7, [0.9, 0.62]), { proud: 0.024 });
+  patch(b, 'orange', side, arc(0.34, 0, Math.PI, 20, [0.9, 0.62]), { proud: 0.024 });
   for (const [y, ink, from] of [[0.64, 'teal', -1.6], [0.76, 'violet', -1.35], [0.88, 'teal', -0.9]]) strip(b, ink, side, [[from, y], [from + 0.5, y + 0.05], [from + 1.0, y - 0.02], [from + 1.6, y + 0.02]], [0.02, 0.09, 0.08, 0.01], { proud: 0.024 });
 }
 
@@ -113,9 +124,9 @@ function front(b) {
   const pane = plane([0, BELT, 4.8], [1, 0, 0], [0, EAVES - BELT, -0.05]), face = plane([0, 0, HALF_LENGTH + 0.02], [1, 0, 0], [0, 1, 0]);
   const height = EAVES - BELT;
   for (const s of SIDES) {
-    loft(b, 'teal', [[BELT - 0.03, 0], [EAVES + 0.06, -0.05]].map(([y, back]) => [[1.0, 4.82], [1.12, 4.79], [1.21, 4.7], [1.25, 4.46], [1.19, 4.46], [0.98, 4.74]].map(([x, z]) => [s * x, y, z + back])));
+    loft(b, 'teal', [[BELT - 0.03, 0], [EAVES + 0.06, -0.05]].map(([y, back]) => [...WIDTH.filter(([z]) => z >= 4.5).map(([z, x]) => [x, z]).reverse(), [1.19, 4.46], [0.96, 4.74]].map(([x, z]) => [s * x, y, z + back])));
     roundLamp(b, 'lampYellow', 0.125, [s * 0.8, 0.93, HALF_LENGTH + 0.03]);
-    roundLamp(b, 'lampYellow', 0.085, [s * 0.5, 0.93, HALF_LENGTH + 0.03], 1, 8);
+    roundLamp(b, 'lampYellow', 0.085, [s * 0.5, 0.93, HALF_LENGTH + 0.03], 1, 24);
   }
   strip(b, 'black', pane, oblong(-1.0, 0.0, 1.0, height), 0.06, { closed: true, proud: 0.03, sunk: 0.04 });
   strip(b, 'black', pane, [[0, 0], [0, height]], 0.045, { proud: 0.024, sunk: 0.03 });
@@ -139,7 +150,7 @@ function front(b) {
 function back(b) {
   const face = plane([0, 0, -HALF_LENGTH], [-1, 0, 0], [0, 1, 0]);
   for (const s of SIDES) {
-    loft(b, 'teal', [BELT - 0.03, EAVES + 0.06].map(y => [[0.74, -4.8], [1.08, -4.8], [1.19, -4.72], [1.25, -4.5], [1.19, -4.4], [0.74, -4.72]].map(([x, z]) => [s * x, y, z])));
+    loft(b, 'teal', [BELT - 0.03, EAVES + 0.06].map(y => [[0.74, -4.8], ...WIDTH.filter(([z]) => z <= -4.5).map(([z, x]) => [x, z]), [1.19, -4.4], [0.74, -4.72]].map(([x, z]) => [s * x, y, z])));
     patch(b, 'black', face, oblong(s * 0.93 - 0.12, 0.74, s * 0.93 + 0.12, 1.42), { proud: 0.014 });
     for (const [ink, y, tall] of [['lampRed', 1.27, 0.24], ['lampOrange', 1.04, 0.14], ['paper', 0.87, 0.12]]) patch(b, ink, face, oblong(s * 0.93 - 0.09, y - tall / 2, s * 0.93 + 0.09, y + tall / 2), { proud: 0.034 });
   }
@@ -152,7 +163,8 @@ function back(b) {
 }
 
 function bumper(b, way) {
-  const line = [[-1.27, 4.36], [-1.23, 4.76], [-1.0, 4.93], [1.0, 4.93], [1.23, 4.76], [1.27, 4.36]];
+  const corner = [[1.0, 4.93], [1.12, 4.905], [1.2, 4.84], [1.245, 4.74], [1.265, 4.6], [1.27, 4.36]];
+  const line = [...corner.toReversed().map(([x, z]) => [-x, z]), ...corner];
   const ring = (low, high, out) => line.map(([x, z]) => [[x * 0.93, low, z - 0.09], [x * (1 + out), low + 0.03, z + out], [x * (1 + out), high - 0.04, z + out], [x * 0.93, high, z - 0.09]].map(([u, y, v]) => [u, y, way * v]));
   loft(b, 'steel', ring(0.34, 0.66, 0));
   loft(b, 'black', ring(0.4, 0.47, 0.014));
