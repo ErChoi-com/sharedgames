@@ -125,6 +125,8 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   const vec3 YELLOW = vec3(1.0, 0.70, 0.04), PINK = vec3(1.0, 0.10, 0.42), NAVY = vec3(0.10, 0.10, 0.34);
   const vec3 TEAL = vec3(0.02, 0.66, 0.68), PAPER = vec3(0.98, 0.94, 0.86), DARK = vec3(0.07, 0.04, 0.15);
   key = cameraKey();
+  brushAt = vRest;
+  brushSize = 0.075;
   vec3 p = vRest;
   float side = abs(p.x);
   color = YELLOW; id = 0.10;
@@ -163,13 +165,21 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   // Neon from the street: a cyan edge on one side, a pink one on the other.
   vec3 toEye = normalize(cameraPosition - vWorld);
   float rim = 1.0 - max(dot(n, toEye), 0.0);
-  if (glow < 0.5 && rim > 0.66 && n.x < -0.35) { color = vec3(0.10, 0.85, 1.0); glow = 1.0; }
-  if (glow < 0.5 && rim > 0.72 && n.y < -0.45) { color = vec3(1.0, 0.16, 0.55); glow = 1.0; }
+  // It is made of dots that sit on the clothes, and closes to a solid edge.
+  vec3 facing = abs(n);
+  vec2 cloth = facing.x > facing.y && facing.x > facing.z ? p.yz : facing.y > facing.z ? p.xz : p.xy;
+  float dotted = 0.62 - length(fract(cloth / 0.013) - 0.5);
+  float cool = smoothstep(0.42, 0.72, rim) * smoothstep(0.1, 0.5, -n.x);
+  float warm = smoothstep(0.48, 0.78, rim) * smoothstep(0.2, 0.6, -n.y);
+  if (glow < 0.5 && dotted > 0.62 - cool * 0.75) { color = vec3(0.10, 0.85, 1.0); glow = 1.0; }
+  else if (glow < 0.5 && dotted > 0.62 - warm * 0.75) { color = vec3(1.0, 0.16, 0.55); glow = 1.0; }
 }`;
 
 const SCARF = /* glsl */`
 void surface(inout vec3 color, inout float glow, inout float id) {
   key = cameraKey();
+  brushAt = vRest;
+  brushSize = 0.09;
   bool stripe = fract(vRest.x * 5.0) > 0.78;
   color = stripe ? vec3(0.98, 0.94, 0.86) : vec3(1.0, 0.08, 0.36);
   id = stripe ? 0.97 : 0.94;
@@ -199,12 +209,22 @@ export const POSES = {
   },
 };
 
+// Echoes are flat cut-outs of the body in one ink.
+const ECHO = /* glsl */`
+void surface(inout vec3 color, inout float glow, inout float id) {
+  n = normalize(cameraPosition - vWorld);   // no folds, so only the outline is drawn
+  color = uColor;
+  glow = 1.0;
+  id = 0.5;
+}`;
+const ECHO_COLORS = [new THREE.Color(1.0, 0.10, 0.42), new THREE.Color(0.05, 0.80, 0.95)];
+
 const SCARF_POINTS = 16;
 const SCARF_LENGTH = 1.5;
 
-export class Figure {
-  constructor() {
-    this.group = new THREE.Group();
+// One body: a skeleton of its own around the shared mesh.
+class Body {
+  constructor(geometry, material) {
     this.joints = {};
     for (const [name, [parent, x, y, z]] of Object.entries(JOINTS)) {
       const joint = this.joints[name] = new THREE.Bone();
@@ -212,16 +232,13 @@ export class Figure {
       joint.position.set(x - from[0], y - from[1], z - from[2]);
       if (parent) this.joints[parent].add(joint);
     }
-    const body = new THREE.SkinnedMesh(bodyGeometry(), inkMaterial(CLOTHES));
-    body.add(this.joints.hips);
-    body.updateMatrixWorld(true);
-    body.bind(new THREE.Skeleton(JOINT_NAMES.map(name => this.joints[name])));
-    body.frustumCulled = false;
-    this.group.add(body);
-    this.#makeScarf();
+    this.mesh = new THREE.SkinnedMesh(geometry, material);
+    this.mesh.add(this.joints.hips);
+    this.mesh.updateMatrixWorld(true);
+    this.mesh.bind(new THREE.Skeleton(JOINT_NAMES.map(name => this.joints[name])));
+    this.mesh.frustumCulled = false;
   }
 
-  /** Moves the body part of the way (0..1) from one pose to another. `sway` is a phase that keeps limbs alive. */
   pose(from, to, amount, sway) {
     const a = new THREE.Quaternion(), b = new THREE.Quaternion(), euler = new THREE.Euler();
     const turn = (out, angles = [0, 0, 0]) => out.setFromEuler(euler.set(angles[0] * RAD, angles[1] * RAD, angles[2] * RAD));
@@ -234,7 +251,39 @@ export class Figure {
       const phase = sway + JOINT_NAMES.indexOf(name) * 1.7;
       target.quaternion.multiply(turn(a, [Math.sin(phase) * swing, 0, Math.cos(phase * 0.8) * swing * 0.6]));
     }
-    this.group.updateMatrixWorld(true);
+    this.mesh.updateMatrixWorld(true);
+  }
+}
+
+export class Figure {
+  constructor() {
+    this.group = new THREE.Group();
+    const geometry = bodyGeometry();
+    this.body = new Body(geometry, inkMaterial(CLOTHES));
+    this.joints = this.body.joints;
+    this.echoes = ECHO_COLORS.map(color => new Body(geometry, inkMaterial(ECHO, { uColor: { value: color } })));
+    // Echoes go over the city and under the body, whatever is nearer.
+    this.body.mesh.renderOrder = 2;
+    for (const { mesh } of this.echoes) {
+      mesh.renderOrder = 1;
+      mesh.material.depthWrite = false;
+    }
+    this.group.add(this.body.mesh, ...this.echoes.map(echo => echo.mesh));
+    this.#makeScarf();
+  }
+
+  /**
+   * Moves the body part of the way (0..1) from one pose to another. `sway` is a phase that keeps limbs alive.
+   * `echoes` lists earlier amounts of the same move: sharp repeats left behind, where a camera would show blur.
+   */
+  pose(from, to, amount, sway, echoes = []) {
+    this.body.pose(from, to, amount, sway);
+    this.echoes.forEach((echo, i) => {
+      echo.mesh.visible = i < echoes.length;
+      if (!echo.mesh.visible) return;
+      echo.mesh.position.y = 0.16 * (i + 1);
+      echo.pose(from, to, echoes[i], sway);
+    });
   }
 
   /** World position of a joint, for aiming a camera. */

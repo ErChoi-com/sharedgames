@@ -26,6 +26,8 @@ float detailOf(vec2 grid) {
 
 const WALLS = /* glsl */`${HAZE}${DETAIL}
 void surface(inout vec3 color, inout float glow, inout float id) {
+  brushAt = vWorld - vec3(0.0, uFall, 0.0);
+  brushSize = 3.0;
   bool sideways = abs(n.x) > 0.5;
   float across = sideways ? vWorld.z : vWorld.x;
   float block = floor((vWorld.x + 400.0) / 30.0) + 17.0 * floor((vWorld.z + 400.0) / 28.0);

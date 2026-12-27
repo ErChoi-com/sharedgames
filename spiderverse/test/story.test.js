@@ -2,10 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { momentAt, BEAT } from '../src/story.js';
 
-test('the figure is drawn 12 times a second while the fall is smooth', () => {
-  const frames = Array.from({ length: 60 }, (_, i) => momentAt(5 + i / 60));
-  assert.equal(new Set(frames.map(f => f.figureTime)).size, 12);
-  assert.equal(new Set(frames.map(f => f.fallen)).size, 60);
+const drawingsBetween = (from, to) => {
+  const count = Math.round((to - from) * 240);
+  return new Set(Array.from({ length: count }, (_, i) => momentAt(from + i / 240).drawing)).size;
+};
+
+test('a new pose is drawn on ones, action on twos and a settled pose on threes', () => {
+  assert.equal(drawingsBetween(BEAT * 5 + 1 / 24, BEAT * 5 + 7 / 24), 6);
+  assert.equal(drawingsBetween(BEAT * 5 + 1, BEAT * 5 + 2), 12);
+  assert.ok([8, 9].includes(drawingsBetween(BEAT * 5 + 2.3, BEAT * 5 + 3.3)));
+});
+
+test('drawings never run backwards or ahead of time, while the fall stays smooth', () => {
+  let last = momentAt(0);
+  for (let i = 1; i < 60 * BEAT * 6; i++) {
+    const now = momentAt(i / 60);
+    assert.ok(now.drawing >= last.drawing && now.fallen > last.fallen);
+    assert.ok(now.figureTime <= i / 60 + 1 / 24);
+    last = now;
+  }
 });
 
 test('a pose starts where the last one ended', () => {

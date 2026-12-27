@@ -1,7 +1,8 @@
 // What happens when: pure functions of time, so any moment can be drawn or tested on its own.
-export const DRAWINGS_PER_SECOND = 12;   // the figure is animated "on twos"; camera and city run smoothly
+const FILM_RATE = 24;                    // frames per second; camera and city run smoothly instead
 export const BEAT = 3.4;                 // seconds per pose and camera shot
 const FALL_SPEED = 17;                   // metres per second
+const BURST = 0.125;                     // ink streaks: longer than this and they distract
 const SNAP = 0.34;                       // seconds to hit a new pose
 
 // Camera around the figure, in degrees and metres. `drift` is how far it turns during the shot.
@@ -12,8 +13,14 @@ const SHOTS = [
   { pose: 'tuck', azimuth: 14, elevation: 24, distance: 2.15, roll: -9, fov: 56, drift: -20, word: 'HUP!', panels: true },
 ];
 
+// The film frame whose drawing is shown. Fast moves are drawn on ones, normal action on twos, settled poses on threes.
 export function drawingAt(time) {
-  return Math.floor(time * DRAWINGS_PER_SECOND + 1e-6);
+  const beat = Math.floor(time / BEAT);
+  const start = Math.floor(beat * BEAT * FILM_RATE + 1e-6);
+  const frame = Math.max(0, Math.floor(time * FILM_RATE + 1e-6) - start);
+  const settled = Math.floor(frame / FILM_RATE / BEAT * 3);
+  const hold = frame / FILM_RATE < SNAP ? 1 : settled < 2 ? 2 : 3;
+  return start + Math.floor(frame / hold) * hold;
 }
 
 // Overshoots once and settles, like a pose hit by hand.
@@ -31,15 +38,17 @@ export function momentAt(time, { calm = false, onTwos = true } = {}) {
   const shot = SHOTS[beat % SHOTS.length];
   const before = SHOTS[(beat + SHOTS.length - 1) % SHOTS.length];
   const drawing = drawingAt(time);
-  const figureTime = onTwos ? drawing / DRAWINGS_PER_SECOND : time;
+  const figureTime = onTwos ? drawing / FILM_RATE : time;
   const snapped = Math.max(0, figureTime - beat * BEAT) / SNAP;
   const loud = !calm && beat > 0;
+  const moving = beat > 0 && snapped > 0.05 && snapped < 1;
   return {
     drawing, figureTime, beat,
     from: before.pose, to: shot.pose, amount: beat === 0 ? 1 : snap(snapped),
+    echoes: moving ? [0.25, 0.5].map(lag => snap(Math.max(0, snapped - lag))) : [],
     fallen: time * FALL_SPEED,
     camera: { ...shot, azimuth: shot.azimuth + shot.drift * (into / BEAT - 0.5), distance: shot.distance * (1 + 0.10 * into / BEAT) },
-    burst: loud && into < 0.42 ? 1 : 0,
+    burst: loud && into < BURST ? 1 : 0,
     word: loud && into > 0.08 && into < 1.25 ? shot.word : '',
     panels: loud && Boolean(shot.panels) && into > 0.75 && into < 2.9,
   };

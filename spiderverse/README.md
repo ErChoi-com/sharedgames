@@ -14,13 +14,25 @@ Drag to look around, double-click to go back to the directed camera. The buttons
 
 ## What makes the look
 
+Based on what the crew said in interviews and talks; the sources are in `research/`.
+
 | In the films | Here |
 |---|---|
-| Out-of-focus areas are misprinted, not blurred | The red and blue plates slip apart with distance from the figure |
-| Shading in Ben-Day dots and pen hatching | Dots grow from shade to light; deep shade gets strokes |
-| Drawn lines over the 3D | Lines from depth, folds and colour seams, wandering a little on every drawing |
-| Characters animated "on twos" | The figure changes 12 times a second, the camera every frame |
-| Impact frames, panels, sound words | On every new pose, see `src/story.js` |
+| Light, reflections and glows are dots, never soft gradients | Dots swell toward the light, and lamps get a field of dots around them |
+| Shadows are pen strokes that swell from thin to thick | Hatching over one flat step of tone |
+| Dots on rim light stick to the character | The rim pattern is fixed to the clothes |
+| Depth is misprinted colour plates, not lens blur | Red and blue slip apart with distance from the figure |
+| No motion blur: sharp, stepped repeats | Two flat echoes follow each fast move |
+| Timing mixes ones, twos and threes | Fast moves on ones, action on twos, settled poses on threes; the city moves smoothly |
+| Smears and ink bursts last one or two frames | The impact burst lasts 1/8 second |
+
+Under the print lies a painted base in the manner of *Arcane*: brush daubs that stick to the surface, break up the shadow edge and shift the paint from cool to warm.
+
+Known differences:
+
+- The films' artists drew lines by hand, and in the first film only on faces and hands. Here lines are detected from depth, folds and colour seams, all over the figure.
+- *Arcane*'s textures are painted by hand; here a formula makes the daubs.
+- No source gives numbers for dots, strokes or offsets, so all sizes are tuned by eye.
 
 ## Use the style on your own scene
 

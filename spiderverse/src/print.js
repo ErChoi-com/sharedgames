@@ -30,19 +30,24 @@ void main() {
   gl_Position = projectionMatrix * view;
 }`;
 
+// Shared by every ink material, so one switch turns the painted base on or off everywhere.
+const paintAmount = { value: 1 };
+
 /**
  * A material for scenes drawn by PrintRenderer.
  * `surface` is GLSL that defines:
  *   void surface(inout vec3 color, inout float glow, inout float id)
  * It may read vWorld, vRest (position before animation), n (world normal), vDepth and cameraPosition.
  * It may also set `key`, the direction to the light; cameraKey() gives one that follows the camera.
+ * Under the print lies a painted base: brush daubs that stick to the surface. `brushAt` is where on the surface
+ * the paint is looked up (metres) and `brushSize` how large a daub is.
  * color: the flat ink. glow: 0 is lit by the scene, 1 is a light source. id: 0..1, a line is drawn where it changes.
  */
 export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     side,
-    uniforms,
+    uniforms: { ...uniforms, uPaint: paintAmount },
     vertexShader,
     fragmentShader: /* glsl */`
       precision highp float;
@@ -54,6 +59,25 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       layout(location = 1) out vec4 outShape;
       ${Object.entries(uniforms).map(([name, u]) => `uniform ${glslType(u.value)} ${name};`).join('\n')}
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      uniform float uPaint;
+      float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float noise3(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        vec4 low = vec4(hash3(i), hash3(i + vec3(1, 0, 0)), hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)));
+        vec4 high = vec4(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)));
+        vec4 z = mix(low, high, f.z);
+        return mix(mix(z.x, z.y, f.x), mix(z.z, z.w, f.x), f.y);
+      }
+      // Flat daubs with firm edges, longer than wide, all pulled the same way like brush strokes.
+      float daub(vec3 p) {
+        const vec3 PULL = vec3(0.48, 0.80, 0.36);
+        p -= PULL * dot(p, PULL) * 0.68;
+        float v = noise3(p) * 0.65 + noise3(p * 2.3 + 7.0) * 0.35;
+        return floor(v * 6.0 + 0.5) / 6.0;
+      }
+      vec3 brushAt;
+      float brushSize = 1.6;
       vec3 n;
       vec3 key = normalize(vec3(0.75, 0.55, 0.45));
       // A light over the camera's shoulder: relights the subject for every shot.
@@ -62,11 +86,19 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       void main() {
         n = normalize(vNormalWorld);
         if (!gl_FrontFacing) n = -n;
+        brushAt = vWorld;
         vec3 color = vec3(1.0);
         float glow = 0.0;
         float id = 0.0;
         surface(color, glow, id);
         float light = dot(n, key) * 0.5 + 0.5;
+        // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
+        float edge = daub(brushAt / brushSize) - 0.5;
+        light = clamp(light + edge * 0.42 * uPaint, 0.0, 1.0);
+        float mottle = daub(brushAt / brushSize * 1.7 + 31.0) - 0.5;
+        vec3 tint = mix(vec3(0.84, 0.80, 1.16), vec3(1.10, 1.03, 0.90), smoothstep(0.25, 0.8, light));
+        vec3 painted = color * mix(vec3(1.0), tint, 0.7) * (1.0 + mottle * 0.38);
+        color = mix(color, painted, uPaint * (1.0 - glow));
         // Light 0..1 is shaded ink; above 1 marks a light source.
         outInk = vec4(color, mix(light, 2.0, glow));
         vec3 view = normalize((viewMatrix * vec4(n, 0.0)).xyz);
@@ -127,7 +159,11 @@ float lineAt(vec2 px, out float lineDepth) {
   px += wander * 1.6 * uPixel;
   vec4 c = shapeAt(px);
   float near = 1.0 - smoothstep(uFocus * 1.2, uFocus * 5.0, c.z);
-  float weight = mix(0.65, 1.25 + 1.3 * noise(px / (70.0 * uPixel)), near) * uPixel;
+  // Heavy on the shaded side, thin toward the light.
+  float toLight = smoothstep(0.25, 0.85, texture(tInk, clamp(px / uSize, 0.0, 1.0)).a);
+  float weight = mix(0.65, (1.0 + 1.3 * noise(px / (70.0 * uPixel))) * mix(1.5, 0.75, toLight), near) * uPixel;
+  // Lines inside a shape come and go between drawings, as if redrawn.
+  float drawn = step(0.24, noise(px / (48.0 * uPixel) + uStep * 1.7));
   float edge = 0.0;
   lineDepth = c.z;
   for (int i = 0; i < 4; i++) {
@@ -140,7 +176,7 @@ float lineAt(vec2 px, out float lineDepth) {
     float fold = max(distance(p.xy, c.xy), distance(q.xy, c.xy));
     float seam = max(abs(p.w - c.w), abs(q.w - c.w));
     edge = max(edge, smoothstep(0.05, 0.12, bend));
-    edge = max(edge, smoothstep(0.65, 0.95, fold));
+    edge = max(edge, smoothstep(0.65, 0.95, fold) * drawn);
     edge = max(edge, step(0.02, seam));
   }
   return edge;
@@ -155,24 +191,25 @@ vec3 printAt(vec2 px, float ownBlur) {
   float light = ink.a;
   float far = smoothstep(uFocus * 1.5, uFocus * 7.0, shape.z);
   vec3 color = base;
+  // The figure carries its dots along; otherwise it seems to swim behind a screen.
+  vec2 dotPx = shape.z < uFocus * 1.5 ? px - uCenter * uSize : px;
 
   if (light <= 1.0) {
     vec3 shade = base * vec3(0.36, 0.22, 0.62) + vec3(0.03, 0.0, 0.07);
-    vec3 bright = mix(base, vec3(1.0, 0.97, 0.86), 0.55);
-    float size = mix(5.5, 7.0, far) * uPixel;
-    // Shade to flat colour, with dots growing across the change.
-    float cover = smoothstep(0.34, 0.62, light);
-    float tone = mix(step(0.5, cover), max(dots(px, size, 0.5, cover), step(0.97, cover)), uDots);
-    color = mix(shade, base, tone);
-    // Highlights are dots of paper showing through.
-    float shine = smoothstep(0.80, 1.0, light) * 0.6 * (1.0 - far) * smoothstep(0.15, 0.5, max(base.r, max(base.g, base.b)));
-    color = mix(color, bright, dots(px, size, 0.5, shine) * uDots);
-    // Deep shade is hatched with a pen; strokes vary in length and weight.
-    vec2 h = turn(px / uPixel, -0.72);
-    float stroke = abs(fract(h.y / 5.0) - 0.5) * 2.0;
-    float width = (0.36 - light) * 2.1 + (noise(vec2(h.x / 34.0, floor(h.y / 5.0) * 9.1 + uStep)) - 0.5) * 0.7;
-    float hatch = smoothstep(1.0 - width - 0.15, 1.0 - width + 0.15, stroke) * step(0.02, width);
-    color = mix(color, uLineNear, hatch * uHatch * (1.0 - far) * 0.85);
+    vec3 bright = mix(base, vec3(1.0, 0.97, 0.86), 0.62);
+    // Light is dots: they swell toward the light. Never a smooth gradient.
+    float lit = smoothstep(0.60, 1.0, light) * 0.75 * (1.0 - far) * smoothstep(0.15, 0.5, max(base.r, max(base.g, base.b)));
+    float size = mix(6.5, 7.0, far) * uPixel;
+    color = mix(color, bright, mix(step(0.42, lit), dots(dotPx, size, 0.5, lit), uDots));
+    // Shadow is pen strokes that swell from thin to thick, over one flat step of tone.
+    float dark = smoothstep(0.56, 0.16, light);
+    vec2 h = turn(dotPx / uPixel, -0.72);
+    float row = floor(h.y / 6.0);
+    float stroke = abs(fract(h.y / 6.0) - 0.5) * 2.0;
+    float width = dark * 1.15 + (noise(vec2(h.x / 38.0, row * 9.1 + uStep)) - 0.5) * 0.45 * step(0.01, dark);
+    float hatch = smoothstep(1.0 - width - 0.14, 1.0 - width + 0.14, stroke) * step(0.03, width);
+    color = mix(color, mix(base, shade, 0.45), step(light, 0.40));
+    color = mix(color, shade, mix(step(light, 0.40), max(hatch, step(light, 0.10)), uHatch));
   } else {
     // Lights get dots of their own colour, one tone up.
     color = mix(color, min(color * 1.35 + 0.08, 1.0), dots(px, 5.0 * uPixel, 0.5, 0.35) * uDots);
@@ -182,6 +219,26 @@ vec3 printAt(vec2 px, float ownBlur) {
   float line = lineAt(px, lineDepth) * uLines;
   float lineFar = smoothstep(uFocus * 1.5, uFocus * 14.0, lineDepth);
   return mix(color, mix(uLineNear, uLineFar, lineFar), line * mix(1.0, 0.25, lineFar));
+}
+
+// Light spills as a field of dots around a lamp, never as a soft glow.
+vec3 addHalo(vec3 color, vec2 px) {
+  if (shapeAt(px).z < uFocus * 1.6 || texture(tInk, px / uSize).a > 1.0) return color;
+  const float ANGLE = 0.5;
+  float size = 7.0 * uPixel;
+  vec2 center = turn((floor(turn(px, ANGLE) / size) + 0.5) * size, -ANGLE);
+  vec3 sum = vec3(0.0);
+  float found = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 2.399963;
+    vec2 at = center + vec2(cos(a), sin(a)) * (6.0 + 2.6 * float(i)) * uPixel;
+    vec4 ink = texture(tInk, clamp(at / uSize, 0.0, 1.0));
+    float lamp = step(1.9, ink.a) * (1.0 - float(i) / 14.0);
+    sum += ink.rgb * lamp;
+    found += lamp;
+  }
+  if (found < 0.01) return color;
+  return mix(color, sum / found, dots(px, size, ANGLE, found * 0.11));
 }
 
 void main() {
@@ -197,6 +254,7 @@ void main() {
   } else {
     color = printAt(px, 0.0);
   }
+  if (uDots > 0.5) color = addHalo(color, px);
 
   // Impact frame: ink streaks rush to the centre and leave the figure clear.
   if (uBurst > 0.0) {
@@ -239,9 +297,10 @@ export class PrintRenderer {
     this.pageCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
 
-  /** Switch one part of the style: 'Dots', 'Hatch', 'Lines' or 'Misprint'. */
+  /** Switch one part of the style: 'Paint', 'Dots', 'Hatch', 'Lines' or 'Misprint'. */
   setLayer(name, on) {
-    this.uniforms[`u${name}`].value = on ? 1 : 0;
+    const uniform = name === 'Paint' ? paintAmount : this.uniforms[`u${name}`];
+    uniform.value = on ? 1 : 0;
   }
 
   /**

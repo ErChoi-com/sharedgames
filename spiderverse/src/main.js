@@ -69,7 +69,7 @@ function aimCamera(shot) {
 function draw() {
   const moment = momentAt(play.time, { calm: calm.matches, onTwos: play.onTwos });
   city.update(play.time, moment.fallen);
-  figure.pose(POSES[moment.from], POSES[moment.to], moment.amount, moment.figureTime * 5);
+  figure.pose(POSES[moment.from], POSES[moment.to], moment.amount, moment.figureTime * 5, moment.echoes);
   figure.drawScarf(moment.figureTime);
   const focus = aimCamera(moment.camera);
   const center = new THREE.Vector3(0, 0.05, 0).project(camera);
@@ -96,6 +96,7 @@ function frame(now) {
 }
 
 const TOGGLES = {
+  paint: on => print.setLayer('Paint', on),
   dots: on => print.setLayer('Dots', on),
   hatching: on => print.setLayer('Hatch', on),
   lines: on => print.setLayer('Lines', on),
