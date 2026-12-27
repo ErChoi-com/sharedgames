@@ -531,14 +531,19 @@ float hairAt(vec3 p, out vec4 strand) {
   }
   return best;
 }
-// Chunky strands: a few dark grooves, one broken band of light, and tips of another colour.
+// Locks made of fine hairs: a few dark grooves, thin lines that follow the lock, one broken band of light, and tips of another colour.
 void lockPaint(inout vec3 color, vec4 strand, vec3 body, vec3 shine, vec3 tip, float dipped) {
   float groove = noise3(strand.xyz * 1.7), fine = noise3(strand.xyz * 4.5);
   color = mix(body, deeper(body), falling(0.42, 0.50, groove) * 0.75);
+  // Each hair has a tone of its own. Too small to see, they would only flicker, so they fade out.
+  vec3 across = strand.xyz * 7.0;
+  float hairs = noise3(across), clear = falling(0.4, 1.3, length(fwidth(across)));
+  color = mix(color, deeper(color), falling(0.30, 0.42, hairs) * 0.75 * clear);
+  color = mix(color, mix(color, shine, 0.55), smoothstep(0.64, 0.74, hairs) * clear);
   float band = abs(strand.w - 0.34 - (fine - 0.5) * 0.30) - 0.09;
   color = mix(color, shine, falling(-0.01, 0.02, band) * step(0.44, groove));
   color = mix(color, tip, smoothstep(0.0, 0.03, strand.w - dipped - (fine - 0.5) * 0.20));
-  bump(groove * 0.004);
+  bump(groove * 0.004 + hairs * clear * 0.0008);
   gloss = 0.25;
 }`,
   };
@@ -656,7 +661,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     float patch_ = (oval(vec2(arm.x, p.y), vec2(0.462, 0.500), vec2(0.056, 0.050)) - 1.0) * 0.05;
     if (p.z < 0.02) { fill(color, patch_, RIB); stitches(color, patch_ + 0.006, turn + arm.x, PAPER); }
     if (arm.x > 0.655 && arm.x < 0.693) { color = cloth(RIB, 0.0); knit(color, arm.y * 6.0); }
-    if (arm.x > 0.693) {                                                 // gloves
+    if (arm.x > 0.693) { helped = 0.55;                                                 // gloves
       color = cloth(PINK, 0.2); id = 0.30; gloss = 0.55;
       if (arm.x < 0.727) { color = DARK; fill(color, max(abs(arm.x - 0.711) - 0.006, 0.03 - p.z), PAPER); }
       vec2 back = vec2(arm.x - 0.830, p.z);
@@ -855,7 +860,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
     color = cloth(COAT, 0.2);                                            // the collar, lined in mustard
     if (dot(p.xz, vRestNormal.xz) < 0.0) { color = cloth(MUSTARD, 0.0); gloss = 0.1; }
     else { seam(color, abs(p.y - 0.665)); stitches(color, p.y - 0.654, trunk.y * 0.13, MUSTARD); }
-  } else if (side > 0.605 && p.y > 0.3) {                                // ---- cuffs and gloves
+  } else if (side > 0.605 && p.y > 0.3) { helped = 0.55;                                // ---- cuffs and gloves
     if (arm.x < 0.698 && length(p.yz - vec2(${glsl(y)}, 0.0)) > 0.058) {
       color = cloth(MUSTARD, 0.4);
       seam(color, abs(arm.x - 0.676)); stitches(color, arm.x - 0.666, arm.y * 0.1, WINE);
@@ -1042,7 +1047,7 @@ void surface(inout vec3 color, inout float glow, inout float id) {
       id = 0.60;
       lockPaint(color, vec4(p.x * 22.0, p.y * 3.0, p.z * 9.0, 0.6), HAIR, vec3(0.42, 0.88, 1.0), CORAL, 2.0);
     }
-  } else if (side > 0.69 && p.y > 0.3) {                                 // ---- hands
+  } else if (side > 0.69 && p.y > 0.3) { helped = 0.55;                                 // ---- hands
     color = SKIN * mix(0.94, 1.05, noise3(p * 20.0)); id = 0.40; gloss = 0.3;
     float glove = arm.x - 0.832;
     if (glove < 0.0) {

@@ -89,11 +89,12 @@ export const SCENES = {
   portrait: {
     world: 'print', focus: [0, 1.62, 0.1],
     camera: { from: [-0.1, 1.5, 1.55], to: [0.02, 1.63, 0], fov: 36, roll: -3 },
-    script: { key: '#ffd9c4', shade: '#1c2a78', rim: '#6fdcff', rimSide: [-0.85, 0.2], airLow: '#2a1a5e', airHigh: '#0b0b2c', reach: 34, sun: [0.75, 0.35, 0.75], sunSize: 16,
+    script: { key: '#ffd9c4', shade: '#1c2a78', rim: '#6fdcff', rimSide: [-0.85, 0.2], airLow: '#17123e', airHigh: '#080820', reach: 13, sun: [0.75, 0.35, 0.75], sunSize: 16,
       fill: { from: [-0.9, 0.15, 0.35], color: '#2478e0' }, lamps: [{ at: [1.8, 1.0, 0.4], color: '#ff4a6e', reach: 4, power: 0.7 }, { at: [0, 2.4, -3.2], color: '#7a3cff', reach: 6, power: 1 }] },
+    // Almost black behind faces, as in the film: a few dim walls and far windows, nothing that competes.
     blocks: [
-      { surface: 'glass', size: [16, 50, 8], at: [-11, -20, -26], settings: { uLit: 0.12 } }, { surface: 'glass', size: [14, 60, 8], at: [9, -20, -36], settings: { uLit: 0.18 } },
-      { surface: 'concrete', size: [8, 60, 8], at: [-1, -20, -44], settings: { uBays: 3.4, uLit: 0.1, uCracks: 0 } },
+      { surface: 'concrete', size: [14, 60, 8], at: [-12, -20, -30], settings: { uBays: 3.4, uLit: 0.10, uCracks: 0 } },
+      { surface: 'concrete', size: [10, 60, 8], at: [7, -20, -42], settings: { uBays: 3.4, uLit: 0.12, uCracks: 0 } },
     ],
     cast: [{ who: 'courier', stance: 'stand', at: [-0.42, 0, 0], turn: 18 }, { who: 'skater', stance: 'stand', at: [0.42, 0, -0.12], turn: -26 }],
   },
@@ -155,7 +156,7 @@ export const SCENES = {
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3 } },
       { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } }, { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20], settings: { uBays: 3.4 } }, { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
     ],
-    props: [['taxi', [3.0, 0, -3.2], 28], ['corner-deli', [10.5, 0, -6], -90], ['city-bus', [-1.8, 0, -17], 4]],
+    props: [['taxi', [2.9, 0, -2.6], -32], ['corner-deli', [10.5, 0, -6], -90], ['city-bus', [-1.8, 0, -17], 4]],
     cast: [{ who: 'courier', stance: 'run', at: [-2.6, 0.95, -0.5], turn: 62, floating: true }],
   },
 };

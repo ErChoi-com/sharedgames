@@ -501,7 +501,8 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       air = clamp(air + stroke * 0.35 * air, 0.0, 1.0);
       air = mix(air, floor(air * 7.0 + 0.5) / 7.0, 0.7) * (m.light > 1.0 ? 0.35 : 1.0);
       m.base = mix(m.base, mix(uAirLow, uAirHigh, clamp(px.y / uSize.y + stroke * 0.4, 0.0, 1.0)), air);
-      m.light = mix(m.light, max(m.light, 0.5), step(0.6, air) * step(m.light, 1.0));
+      // Haze swallows light and shade alike; sunlight on a wall that is almost gone looked like grey dirt.
+      if (m.light <= 1.0) m.light = mix(m.light, 0.54, smoothstep(0.35, 0.85, air));
     }
   }
   m.tone = clamp(min(m.light, 1.0) * 0.6 + brightness(m.base) * 0.45 + step(1.9, m.light) * 0.3, 0.0, 1.0);
