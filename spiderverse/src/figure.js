@@ -124,6 +124,17 @@ export const POSES = {
   },
 };
 
+// Faces, as changes to each character's own: eyes [open, lower lid raised, look right, look up], brows [raised in metres,
+// outer end up], mouth [open, smile, width]. Glowing or cut-out faces have none of these and stay as they are.
+export const EXPRESSIONS = {
+  calm: { eyes: [1, 0, 0, 0], brows: [0, 0], mouth: [0, 0, 1] },
+  determined: { eyes: [0.78, 0.35, 0, 0], brows: [-0.006, 0.34], mouth: [0, -9, 0.95] },
+  shout: { eyes: [0.92, 0.35, 0, 0], brows: [-0.004, 0.40], mouth: [2.1, -10, 1.0] },
+  grin: { eyes: [0.86, 0.45, 0, 0], brows: [0.005, 0.05], mouth: [0.75, 14, 1.3] },
+  worried: { eyes: [1.08, 0, 0, 0.05], brows: [0.007, -0.38], mouth: [0.25, -16, 0.85] },
+  startled: { eyes: [1.25, -0.15, 0, 0], brows: [0.013, -0.05], mouth: [1.7, -6, 0.55] },
+};
+
 // Echoes are flat cut-outs of the body in one ink.
 const ECHO = /* glsl */`
 void surface(inout vec3 color, inout float glow, inout float id) {
@@ -250,7 +261,9 @@ export class Figure {
   constructor(character = CAST.courier) {
     this.group = new THREE.Group();
     const geometry = bodyGeometry(character);
-    this.body = new Body(character.joints, geometry, inkMaterial(character.clothes));
+    this.face = { uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
+    this.express('calm');
+    this.body = new Body(character.joints, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;
     this.echoes = ECHO_COLORS.map(color => new Body(character.joints, geometry, inkMaterial(ECHO, { uColor: { value: color } })));
     this.ribbons = (character.ribbons ?? []).map(spec => new Ribbon(spec));
@@ -275,6 +288,16 @@ export class Figure {
       echo.mesh.position.y = 0.16 * (i + 1);
       echo.pose(from, to, echoes[i], sway);
     });
+  }
+
+  /** Changes the face at once, like a new drawing. `blink` 0..1 closes the eyes; `look` [right, up] moves them, about -0.4..0.4. */
+  express(name, { blink = 0, look = [0, 0] } = {}) {
+    const expression = EXPRESSIONS[name];
+    if (!expression) throw new Error(`unknown expression: ${name}`);
+    const [open, raised, right, up] = expression.eyes;
+    this.face.uEyes.value.set(open * (1 - blink), raised, right + look[0], up + look[1]);
+    this.face.uBrows.value.set(...expression.brows);
+    this.face.uMouth.value.set(...expression.mouth);
   }
 
   /** World position of a joint, for aiming a camera. */

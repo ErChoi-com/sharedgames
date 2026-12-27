@@ -383,8 +383,9 @@ const ears = ({ at: [x, y, z], size }) => [1, -1].map(s =>
 const neck = ({ at: [x, y, z], size }, low, radius = 0.046) =>
   ['head', capsule(x, low, z - 0.030, x, y - 0.075 * size, z - 0.012, radius * 1.12, radius), 0.018];
 
-/** GLSL `face(color, glow, p)`: paints the design on the sculpture. p is the rest position. */
+/** GLSL `face(color, glow, p)`: paints the design on the sculpture. p is the rest position. Figure.express sets the uniforms. */
 const paintFace = ({ at, size, skin, blush, freckles, eye, brows, mouth, nose }) => /* glsl */`
+// Set by Figure.express: uEyes (open, lower lid raised, where it looks), uBrows (raised, outer end up), uMouth (open, smile, width).
 vec3 faceAt(vec3 p) { return (p - ${glslVector(at)}) / ${glsl(size)}; }
 // Below 1 on the front of the face, for telling it from whatever frames it.
 float faceEdge(vec3 p) { vec3 f = faceAt(p); return length(vec2(f.x / mix(0.060, 0.094, smoothstep(-0.12, 0.0, f.y)), (f.y - 0.005) / 0.128)); }
@@ -420,38 +421,40 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   fill(color, max(abs(f.x + 0.0030) - 0.0016, abs(f.y - 0.004) - 0.012), mix(SKIN, light, 0.7));
 
   // Mouth
-  float w = f.x / ${glsl(mouth.half)}, arc = ${glsl(mouth.y)} + f.x * f.x * ${glsl(mouth.curve)} + f.x * ${glsl(mouth.tilt)};
-  float full = 1.0 - w * w, open = ${glsl(mouth.open * 0.017)} * full;
+  float half_ = ${glsl(mouth.half)} * uMouth.z, curve = ${glsl(mouth.curve)} + uMouth.y, wide = ${glsl(mouth.open)} + uMouth.x;
+  float w = f.x / half_, arc = ${glsl(mouth.y)} + f.x * f.x * curve + f.x * ${glsl(mouth.tilt)};
+  float full = 1.0 - w * w, open = 0.017 * wide * max(full, 0.0);
   float bow = 0.0082 * ${glsl(mouth.full)} * pow(max(full, 0.0), 0.7) - 0.0030 * exp(-w * w * 40.0);
-  fill(color, oval(f.xy, vec2(0.0, ${glsl(mouth.y - 0.0205 - mouth.open * 0.014)}), vec2(0.016, 0.0040)) - 1.0, mix(SKIN, shade, 0.6));
-  if (m < ${glsl(mouth.half * 1.25)} && abs(f.y - arc) < 0.04) {
+  fill(color, oval(f.xy, vec2(0.0, ${glsl(mouth.y - 0.0205)} - wide * 0.014), vec2(0.016, 0.0040)) - 1.0, mix(SKIN, shade, 0.6));
+  if (m < half_ * 1.25 && abs(f.y - arc) < 0.04) {
     fill(color, max(f.y - arc - bow, arc - f.y), deeper(LIP));
     fill(color, max(arc - open - 0.0098 * ${glsl(mouth.full)} * max(full, 0.0) - f.y, f.y - arc + open), LIP);
-    fill(color, oval(f.xy, vec2(-0.005, ${glsl(mouth.y - 0.0055 - mouth.open * 0.019)}), vec2(0.0075, 0.0017)) - 1.0, paler(LIP));
+    fill(color, oval(f.xy, vec2(-0.005, ${glsl(mouth.y - 0.0055)} - wide * 0.019), vec2(0.0075, 0.0017)) - 1.0, paler(LIP));
     if (open > 0.0005) {
       float hole = max(f.y - arc, arc - open - f.y);
       fill(color, hole, vec3(0.24, 0.02, 0.12));
       fill(color, max(hole, oval(f.xy, vec2(0.0, arc - open * 1.15), vec2(0.014, 0.0055)) - 1.0), vec3(0.88, 0.26, 0.32));
-      fill(color, max(hole + 0.0005, arc - open * 0.52 - f.y), vec3(1.0, 0.98, 0.93));
+      fill(color, max(hole + 0.0005, arc - min(open * 0.52, 0.0065) - f.y), vec3(1.0, 0.98, 0.93));
     }
     float pen = 0.0013 * (0.6 + 0.8 * abs(w)) * falling(0.95, 1.22, abs(w));
     fill(color, abs(f.y - arc) - pen, INK);
   }
-  fill(color, max(abs(length(vec2(m - ${glsl(mouth.half * 1.0)}, f.y - ${glsl(mouth.y + mouth.half * mouth.half * mouth.curve)})) - 0.0072) - 0.0009, ${glsl(mouth.half * 1.0)} + 0.0045 - m), shade);
+  fill(color, max(abs(length(vec2(m - half_, f.y - ${glsl(mouth.y)} - half_ * half_ * curve)) - 0.0072) - 0.0009, half_ + 0.0045 - m), shade);
 
   // Eyes
   vec2 e = (vec2(m, f.y) - vec2(${glsl(eye.x)}, ${glsl(eye.y)})) / ${glsl(eye.half)};
   e.y -= e.x * ${glsl(eye.slant)};
   float bent = pow(min(abs(e.x), 1.0), 2.3);
-  float lid = ${glsl(eye.open)} * (1.0 - bent) + max(e.x - 1.0, 0.0) * 0.55, low = -${glsl(eye.low)} * (1.0 - bent);
+  float raised = ${glsl(eye.open)} * (1.0 - bent), low = -${glsl(eye.low)} * (1.0 - bent) * (1.0 - uEyes.y);
+  float lid = mix(low + 0.04, raised, uEyes.x) + max(e.x - 1.0, 0.0) * 0.55;
   float unit = ${glsl(eye.half)};
   fill(color, (oval(e, vec2(0.10, 0.30), vec2(1.32, 1.02)) - 1.0) * 0.02, mix(SKIN, shade, 0.40));
-  fill(color, max(max(e.y - lid - 0.40, lid - e.y), abs(e.x) - 1.0) * unit, ${eye.shadow ? glslVector(eye.shadow) : 'mix(SKIN, light, 0.35)'});
+  fill(color, max(max(e.y - max(lid, raised) - 0.40, lid - e.y), abs(e.x) - 1.0) * unit, ${eye.shadow ? glslVector(eye.shadow) : 'mix(SKIN, light, 0.35)'});
   float white = max(max(e.y - lid, low - e.y), abs(e.x) - 1.0) * unit;
   fill(color, white, vec3(0.99, 0.97, 0.93));
   float seen = inside(white);
   if (seen > 0.0) {
-    vec2 look = vec2(e.x * away, e.y) - vec2(${eye.gaze.map(glsl).join(', ')});
+    vec2 look = vec2(e.x * away, e.y) - vec2(${eye.gaze.map(glsl).join(', ')}) - uEyes.zw;
     float r = length(look) / ${glsl(eye.size)};
     const vec3 IRIS = ${glslVector(eye.iris)};
     float ray = 0.5 + 0.5 * sin(atan(look.x, look.y) * 15.0);
@@ -472,12 +475,12 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   float lash = max(max(lid - 0.02 - e.y, e.y - lid - mix(0.14, 0.32, corner) * ${glsl(eye.lash)} * falling(1.0, 1.42, e.x)), max(e.x - 1.40, -1.04 - e.x));
   fill(color, lash * unit, INK);
   fill(color, max(abs(e.y - low + 0.03) - 0.045 * corner, max(-0.2 - e.x, e.x - 1.0)) * unit, mix(shade, INK, 0.6));
-  fill(color, max(abs(e.y - lid - 0.42) - 0.045, abs(e.x - 0.05) - 0.92) * unit, mix(shade, INK, 0.25));
+  fill(color, max(abs(e.y - max(lid, raised) - 0.42) - 0.045, abs(e.x - 0.05) - 0.92) * unit, mix(shade, INK, 0.25));
   // Brows: a loaded brush, thick by the nose and lifted off at the end.
-  vec2 b = vec2(m - 0.037, f.y - ${glsl(brows.y)} - step(0.0, f.x) * ${glsl(brows.lift)});
+  vec2 b = vec2(m - 0.037, f.y - ${glsl(brows.y)} - step(0.0, f.x) * ${glsl(brows.lift)} - uBrows.x);
   float sweep = clamp((b.x + 0.027) / 0.060, 0.0, 1.0);
   float hairs = (noise3(vec3(f.xy * vec2(240.0, 60.0) + vec2(f.y * 500.0 * away, 0.0), 4.0)) - 0.5) * 0.0022;
-  float middle = b.x * ${glsl(brows.tilt)} - pow(b.x / 0.030, 2.0) * ${glsl(brows.arch)} + ${glsl(brows.arch * 0.5)};
+  float middle = b.x * (${glsl(brows.tilt)} + uBrows.y) - pow(b.x / 0.030, 2.0) * ${glsl(brows.arch)} + ${glsl(brows.arch * 0.5)};
   fill(color, max(abs(b.y - middle) - ${glsl(brows.thick)} * (1.0 - sweep * sweep * 0.85) + hairs, max(b.x - 0.034, -0.028 - b.x + hairs)), BROW);
 }`;
 

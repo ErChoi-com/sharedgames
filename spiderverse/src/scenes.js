@@ -39,7 +39,7 @@ export const SCENES = {
       { surface: 'concrete', size: [16, 80, 14], at: [1, 0, -95], settings: { uBays: 4 } },
     ],
     props: [['taxi', [2.6, 0, -2.4], -32], ['street-lamp', [-3.9, 0, -2.6], 60], ['hydrant', [-2.9, 0, -1.2], 0], ['corner-deli', [10.5, 0, -6], -90], ['traffic-light', [5.0, 0, -8], -20], ['city-bus', [-1.8, 0, -17], 4]],
-    cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 16, floating: true }],
+    cast: [{ who: 'courier', stance: 'leap', at: [0.05, 1.45, 0.1], turn: 16, face: 'shout', look: [0.1, -0.1], floating: true }],
   },
   rooftop: {
     world: 'print', focus: [0.5, 1.4, 0], lean: 0.002,
@@ -126,11 +126,11 @@ export const SCENES = {
     motion: {
       frames: 60,
       keys: [
-        { frame: 0, stance: 'run', at: [-1.9, 0.98, -0.8], turn: 62 },
-        { frame: 10, stance: 'crouch', at: [-1.0, 0.5, -0.3], turn: 58 },
-        { frame: 20, stance: 'leap', at: [0.05, 1.7, 0.1], turn: 38 },
-        { frame: 36, stance: 'leap', at: [0.7, 1.55, 0.4], turn: 30 },
-        { frame: 44, stance: 'crouch', at: [0.75, 0.5, 0.5], turn: -34 },
+        { frame: 0, stance: 'run', at: [-1.9, 0.98, -0.8], turn: 62, face: 'determined' },
+        { frame: 10, stance: 'crouch', at: [-1.0, 0.5, -0.3], turn: 58, face: 'determined' },
+        { frame: 20, stance: 'leap', at: [0.05, 1.7, 0.1], turn: 38, face: 'shout' },
+        { frame: 36, stance: 'leap', at: [0.7, 1.55, 0.4], turn: 30, face: 'startled' },
+        { frame: 44, stance: 'crouch', at: [0.75, 0.5, 0.5], turn: -34, face: 'grin', blinks: [4, 6] },
       ],
       impact: [44, 48],
       drift: [0.5, 0.12, -0.35],

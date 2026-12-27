@@ -218,9 +218,11 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
 
 function glslType(value) {
   if (typeof value === 'number') return 'float';
+  if (value.isVector2) return 'vec2';
   if (value.isColor || value.isVector3) return 'vec3';
+  if (value.isVector4) return 'vec4';
   if (value.isTexture) return 'sampler2D';
-  throw new Error('inkMaterial: only number, Color, Vector3 and Texture uniforms are supported');
+  throw new Error('inkMaterial: only number, Color, Vector2 to Vector4 and Texture uniforms are supported');
 }
 
 const printShader = (looks, effects) => /* glsl */`

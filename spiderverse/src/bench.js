@@ -35,11 +35,12 @@ function block({ surface, size, at, turn, settings = {} }) {
 }
 
 /** Stands a figure so that its lower foot touches `at`. */
-function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind = [-0.7, 0.25, 0.3] }) {
+function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind = [-0.7, 0.25, 0.3], face = 'calm', look }) {
   const figure = new Figure(CAST[who]);
   const pose = STANCES[stance];
   turned(figure.group, at, turn, size);
   figure.pose(pose, pose, 1, 0.4);
+  figure.express(face, { look });
   figure.group.updateMatrixWorld(true);
   if (!floating) {
     const feet = ['footL', 'footR'].map(joint => figure.locate(joint, new THREE.Vector3()).y);
@@ -81,6 +82,7 @@ function moveTo(frame, { keys, frames }, group) {
   group.rotation.y = mix(before.turn, now.turn, after.turn) * Math.PI / 180;
   const { figure } = group.userData;
   figure.pose(STANCES[before.stance], STANCES[now.stance], snapped, frame * 0.06);
+  figure.express(now.face, { look: now.look, blink: now.blinks?.includes(frame - now.frame) ? 1 : 0 });
   group.updateMatrixWorld(true);
   figure.drawScarf(1 + frame / 24, new THREE.Vector3(-0.8, 0.2, 0.2).normalize());
   return frame / frames;

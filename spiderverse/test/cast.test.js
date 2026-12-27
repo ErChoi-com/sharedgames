@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { CAST } from '../src/cast.js';
-import { Figure, POSES } from '../src/figure.js';
+import { EXPRESSIONS, Figure, POSES } from '../src/figure.js';
 
 const JOINTS = Object.keys(CAST.courier.joints);
 // The mechanic's glass bubble has an inner wall, which is a surface of its own.
@@ -67,4 +67,15 @@ for (const [key, character] of Object.entries(CAST)) test(`${key}: a whole body 
   }
   assert.ok(figure.locate('head', new THREE.Vector3()).length() > 0.1);
   assert.ok(Math.abs(figure.turnOf('head', new THREE.Quaternion()).length() - 1) < 1e-6);
+});
+
+test('expressions change the face, a blink closes the eyes, and unknown names are refused', () => {
+  const figure = new Figure(), { uEyes } = figure.face;
+  for (const name of Object.keys(EXPRESSIONS)) {
+    figure.express(name);
+    assert.ok(uEyes.value.x > 0.5, name);
+    figure.express(name, { blink: 1 });
+    assert.equal(uEyes.value.x, 0, name);
+  }
+  assert.throws(() => figure.express('nobody'), /unknown expression/);
 });
