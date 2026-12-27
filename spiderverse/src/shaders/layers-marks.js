@@ -31,7 +31,7 @@ export const MARK_LAYERS = {
     glsl: `${amountOf} float mark = hatching(q, angle, gap, amount); mark = max(mark, hatching(q, angle + cross, gap * 1.1, smoothstep(0.35, 1.1, amount)));
       mark = max(mark, hatching(q, angle + cross * 0.5, gap * 1.2, smoothstep(0.7, 1.3, amount))); color = mix(color, ink, mark);` },
   wrap: { group: 'pen', about: 'Fine strokes that run around each limb and swell into the shade', params: { gap: [6, 2, 40], ...DARK, own: [0.4, 0, 1] }, tints: { ink: '#1a0d3a' },
-    glsl: `${amountOf} color = mix(color, mix(ink, color * 0.45, own), wrapLines(m, gap, min(amount, 0.8) * (1.0 - 0.65 * m.small) * (1.0 - 0.85 * m.head)));` },
+    glsl: `${amountOf} color = mix(color, mix(ink, color * 0.45, own), wrapLines(m, gap, min(amount, 0.8) * (1.0 - 0.65 * m.small) * (1.0 - 0.85 * m.head) * (1.0 - m.flat_)));` },
   turnDots: { group: 'screen', about: 'Fine dots only where light turns into shade; clean paint on both sides', params: { size: [4.6, 2, 40], angle: [0.5, -1.6, 1.6], at: [0.6, 0, 1], width: [0.13, 0.02, 0.6], most: [0.42, 0, 1], own: [0.8, 0, 1] }, tints: { ink: '#fff2d0' },
     glsl: `float band = 1.0 - smoothstep(0.35, 1.0, abs(m.light - at) / width);
       // A flat wall has one light all over, so there dots belong only where a shadow ends.

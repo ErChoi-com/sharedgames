@@ -1,4 +1,5 @@
 // The live picture beside the graph: one subject on a disc, printed by the graph or painted with it.
+import { madeOf } from '../shaders/layers-made.js';
 import * as THREE from 'three';
 import { PrintRenderer, inkMaterial } from '../print.js';
 import { INKS } from '../kit/inks.js';
@@ -25,7 +26,7 @@ function kitMaterials() {
   const names = Object.keys(INKS);
   return Object.fromEntries(names.map((name, i) => [name, inkMaterial(/* glsl */`
     void surface(inout vec3 color, inout float glow, inout float id) { color = uInk; glow = uGlow; id = uOrder; key = cameraKey(); brushSize = 0.25; }`, {
-    uInk: { value: new THREE.Color(INKS[name].color) }, uGlow: { value: INKS[name].glow ? 1 : 0 }, uOrder: { value: (i + 1) / (names.length + 1) },
+    uInk: { value: new THREE.Color(INKS[name].color) }, uMade: { value: madeOf(INKS[name].made ?? 'paint') }, uGlow: { value: INKS[name].glow ? 1 : 0 }, uOrder: { value: (i + 1) / (names.length + 1) },
   })]));
 }
 

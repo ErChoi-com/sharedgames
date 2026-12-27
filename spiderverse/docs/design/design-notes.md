@@ -16,3 +16,8 @@
 - Heads are marked in the drawing data (`head`), so that they get a simpler drawing: no contour strokes or black pools from afar, finer dots up close, flat tones in an impact drawing. An expression must read at once.
 - Dots on walls appear only where a shadow ends. A flat wall has one light all over, so dots there are noise that competes with the figure.
 - The impact drawing is built from solid black masses, with no road texture and no far windows: a flash frame is read in a tenth of a second.
+- Every thing says what it is made of, and each material is drawn its own way: hard bands on metal, slanted sky on glass, warm blood in skin, twill in cloth. One recipe for all made steel, brick and cloth look alike. The number travels with every pixel (`made`, see `src/shaders/layers-made.js`), so any world and any node graph can use it (`where: 'metal'`, or the Made Of node).
+- A wall is stone but its windows are glass and a mural on it is paint. Stone grain over windows and murals looked like dirt on the page.
+- Stone grain stays faint. Strong pits read as noise from every distance.
+- Coloured lamps are added to the shade (`addLight`), never put in its place: replacing it turned every shadow blue.
+- Shadows and long lines on walls: no ruled pen strokes on flat walls. They stay on people and things near them.

@@ -48,7 +48,7 @@ export const SCENES = {
     city: { seed: 7, near: 62, far: 300, width: 420, low: 16, high: 95, downtown: 10, keep: [-5, 4] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
-      { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
+      { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0, uBrick: '#a0604e', uMortar: '#b8a69a' } },
       { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } },
       { surface: 'glass', size: [10, 44, 14], at: [-11, 0, -36] },
       { surface: 'stone', size: [10, 26, 14], at: [16, 0, -20], settings: { uBays: 3.4, uLit: 0.03 } },
@@ -60,12 +60,12 @@ export const SCENES = {
   rooftop: {
     world: 'print', focus: [0.5, 1.4, 0], lean: 0.002,
     camera: { from: [-0.5, 0.42, 2.25], to: [0.85, 1.62, -0.4], fov: 62, roll: 8 },
-    script: { key: '#ffb08a', shade: '#33278a', rim: '#ff4f9a', rimSide: [0.8, 0.35], airLow: '#ff7a86', airHigh: '#5a2fa8', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
-      fill: { from: [-0.8, 0.2, 0.5], color: '#2a5be0' }, lamps: [{ at: [3.4, 0.6, -3.2], color: '#22d8e6', reach: 5, power: 0.9 }] },
+    script: { key: '#ffb08a', shade: '#4d4a78', rim: '#ffb184', rimSide: [0.8, 0.35], airLow: '#f59a7e', airHigh: '#5d5596', reach: 200, sun: [0.9, 0.36, 0.35], sunSize: 40,
+      fill: { from: [-0.8, 0.2, 0.5], color: '#5f78bc' }, lamps: [{ at: [3.4, 0.6, -3.2], color: '#22d8e6', reach: 5, power: 0.9 }] },
     city: { seed: 5, near: 50, far: 380, width: 620, ground: -46, low: 18, high: 92, downtown: 40 },
     blocks: [
       { surface: 'concrete', size: [16, 1, 12], at: [0, -1, -3], settings: { uCracks: 0.25 } },
-      { surface: 'brick', size: [16, 0.62, 0.6], at: [0, 0, -0.05] },
+      { surface: 'brick', size: [16, 0.62, 0.6], at: [0, 0, -0.05], settings: { uBrick: '#8a5648', uMortar: '#a08c84', uCover: 0 } },
       { surface: 'glass', size: [12, 60, 12], at: [-24, -34, -30] }, { surface: 'concrete', size: [13, 44, 12], at: [-7, -34, -44], settings: { uBays: 3.2, uCracks: 0.2 } },
       { surface: 'brick', size: [14, 46, 14], at: [31, -34, -34], settings: { uBays: 3 } }, { surface: 'glass', size: [12, 76, 12], at: [36, -34, -58] },
       { surface: 'stone', size: [14, 58, 14], at: [6, -34, -84], settings: { uBays: 3.6 } }, { surface: 'glass', size: [14, 84, 14], at: [-28, -34, -84] },
@@ -96,7 +96,7 @@ export const SCENES = {
     script: { key: '#ffc58c', shade: '#6a6480', rim: '#ffe2b0', rimSide: [0.8, 0.4], airLow: '#e9b08e', airHigh: '#a99aa6', reach: 420, sun: [0.86, 0.36, -0.1], sunSize: 150,
       fill: { from: [-0.5, 0.6, 0.6], color: '#7f8fb0' } },
     city: { seed: 21, near: 30, far: 620, width: 860, ground: -58, low: 14, high: 128, downtown: 70 },
-    blocks: [{ surface: 'asphalt', size: [1400, 1, 1400], at: [0, -59, -500], settings: { uRoad: '#5c5560' } }, { surface: 'concrete', size: [2.2, 1, 5], at: [0.9, -1, 1.6], settings: { uConcrete: '#8d7f78', uCracks: 0.3, uBays: 0 } }],
+    blocks: [{ surface: 'asphalt', size: [1400, 1, 1400], at: [0, -59, -500], settings: { uRoad: '#5c5560' } }, { surface: 'concrete', size: [2.2, 1, 5], at: [0.9, -1, 1.6], settings: { uConcrete: '#8a807c', uStain: '#7a716e', uCracks: 0.12, uBays: 0 } }],
     props: [['water-tower', [9, -13, -17], 20]],
     cast: [{ who: 'courier', stance: 'crouch', at: [0.9, 0, -0.4], turn: 145 }],
   },
@@ -108,7 +108,7 @@ export const SCENES = {
     city: { seed: 11, near: 60, far: 260, width: 420, low: 12, high: 60, downtown: 60 },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 80], at: [0, -0.1, -20] },
-      { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3 } },
+      { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3, uBrick: '#9c5a4a', uMortar: '#b5a398' } },
       { surface: 'graffiti', size: [7, 5, 1], at: [6.4, 0, -7], settings: { uPieceX: 9.2, uPieceY: 3.7 } },
       { surface: 'concrete', size: [16, 40, 10], at: [9, 0, -34], settings: { uBays: 3.2, uCracks: 0.2 } },
     ],

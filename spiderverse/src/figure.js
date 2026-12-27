@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAST } from './cast.js';
 import { inkMaterial } from './print.js';
+import { madeOf } from './shaders/layers-made.js';
 import { surfaceNet } from './surface-net.js';
 
 const RAD = Math.PI / 180;
@@ -223,7 +224,7 @@ class Ribbon {
     geometry.setAttribute('along', new THREE.BufferAttribute(new Float32Array(RINGS * sides * 2).map((_, i) => i % 2 ? 1 : rest[(i >> 1) * 3]), 2));
     geometry.setAttribute('rest', new THREE.BufferAttribute(rest, 3));
     geometry.setIndex(indices);
-    const material = inkMaterial(spec.surface, { uRagged: { value: SMOOTH } }, THREE.DoubleSide);
+    const material = inkMaterial(spec.surface, { uRagged: { value: SMOOTH }, uMade: { value: madeOf(spec.made ?? 'cloth') } }, THREE.DoubleSide);
     material.vertexShader = material.vertexShader
       .replace('void main() {', 'in vec3 rest;\nvoid main() {')
       .replace('vRest = position', 'vRest = rest');
@@ -285,7 +286,7 @@ export class Figure {
   constructor(character = CAST.courier) {
     this.group = new THREE.Group();
     const geometry = bodyGeometry(character);
-    this.face = { uRagged: { value: SMOOTH }, uOwnShadow: { value: 1.3 }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
+    this.face = { uRagged: { value: SMOOTH }, uMade: { value: madeOf('cloth') }, uOwnShadow: { value: 1.3 }, uEyes: { value: new THREE.Vector4() }, uBrows: { value: new THREE.Vector2() }, uMouth: { value: new THREE.Vector3() } };
     this.express('calm');
     this.body = new Body(character, geometry, inkMaterial(character.clothes, this.face));
     this.joints = this.body.joints;
