@@ -29,10 +29,15 @@ const turned = (object, at, turn = 0, size = 1) => {
   return object;
 };
 
+const WALL_RAGGED = 0.5;
+
 function block({ surface, size, at, turn, settings = {} }) {
   const values = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, typeof value === 'string' ? color(value) : Array.isArray(value) ? vector(value) : value]));
   const geometry = new THREE.BoxGeometry(...size).translate(0, size[1] / 2, 0);
-  return turned(new THREE.Mesh(geometry, surfaceMaterial(surface, values)), at, turn);
+  const material = surfaceMaterial(surface, values);
+  // Walls are quieter than the road and the people in front of them.
+  if (surface !== 'asphalt') material.uniforms.uRagged.value = WALL_RAGGED;
+  return turned(new THREE.Mesh(geometry, material), at, turn);
 }
 
 /** Stands a figure so that its lower foot touches `at`. */

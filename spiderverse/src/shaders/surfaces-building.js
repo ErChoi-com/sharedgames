@@ -62,8 +62,8 @@ void facade(Face f, inout vec3 color, inout float glow, inout float id) {
         // Dark glass mirrors the sky in slanted steps.
         shine = 0.0;
         float slant = fract((w.x * 0.6 + w.y) * 0.45 + seed);
-        seen = mix(uPane, seen, 0.4);
-        if (slant < 0.30) seen = mix(seen, vec3(0.62, 0.78, 0.98), 0.34);
+        seen = mix(uPane, seen, 0.25);
+        if (slant < 0.22 && fract(seed * 7.0) < 0.4) seen = mix(seen, vec3(0.62, 0.78, 0.98), 0.34);
       }
       bool reveal = w.y > half_.y - 0.16 || w.x < -half_.x + 0.10;
       if (reveal) { seen = mix(seen, dark * 0.6, 0.8); shine *= 0.3; }
@@ -86,7 +86,8 @@ ${SURFACE} {
   Face f = findFace();
   brushSize = 0.7;
   id = uId;
-  float shown = shows(f, 0.25);
+  // Bricks are drawn in groups and left out between them, as a pen would.
+  float shown = shows(f, 0.25) * mix(0.25, 1.0, smoothstep(0.44, 0.52, clouds(f.at * 0.45 + 60.0)));
   vec4 b = blocks(f.at, vec2(0.5, 0.25), 0.5);
   float pick = hash(b.zw), wobble = (noise(f.at * 22.0) - 0.5) * 0.022;
   float d = boxAt(b.xy, vec2(0.236, 0.111), 0.025) + wobble;
@@ -141,7 +142,7 @@ ${SURFACE} {
   if (run > 0.46 + reach * 0.42) color = mix(color, uStain, 0.42);
   // The trowel and later coats of paint left broad strokes.
   vec3 coat = shows(f, 0.3) > 0.0 ? strokes(f.at + 9.0, 0.42, 3.2, 1.45, 0.25) : vec3(0.5);
-  color *= mix(1.0, coat.x > 0.72 ? 0.86 : coat.x < 0.25 ? 1.08 : 1.0, shows(f, 0.3));
+  color *= mix(1.0, coat.x > 0.72 ? 0.93 : coat.x < 0.25 ? 1.04 : 1.0, shows(f, 0.3));
   if (coat.x > 0.4 && coat.z > 0.68) color = mix(color, uStain, 0.18 * shows(f, 0.1));
   // Tie holes near the corners. Only walls are cast between boards; floors have none.
   vec2 h = abs(f.flat_.y) > 0.5 ? vec2(1.0) : abs(b.xy) - vec2(0.72, 0.28);

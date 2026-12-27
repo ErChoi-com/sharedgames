@@ -88,6 +88,7 @@ export function setLean(amount) {
  * Under the print lies a painted base: brush daubs that stick to the surface. `brushAt` is where on the surface
  * the paint is looked up (metres) and `brushSize` how large a daub is.
  * `gloss` (0..1, usually 0.35) is how strongly it shines where the light bounces to the eye.
+ * `head` (0 or 1) marks faces and hair: they get a simpler drawing than cloth.
  * `helped` (0..1, usually 0) is a light that follows the camera into the shade, so that a face can always be read.
  * The uniform `uRagged` (0..1, usually 1) is how much the brush tears the light's edge; people want far less than walls.
  * `uOwnShadow` (metres, usually 0) ignores whatever is nearer than this toward the sun, so that arms do not stripe a chest.
@@ -146,6 +147,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
       float brushSize = 1.6;
       float gloss = 0.35;
       float helped = 0.0;
+      float head = 0.0;
       vec3 n;
       vec3 key = normalize(vec3(0.75, 0.55, 0.45));
       // A light over the camera's shoulder: relights the subject for every shot.
@@ -209,7 +211,7 @@ export function inkMaterial(surface, ownUniforms = {}, side = THREE.FrontSide) {
         // Where this spot is on the object itself, so that pen strokes can stick to it. Repeats every 4 m to stay precise.
         vec3 side = abs(vRestNormal);
         vec2 place = side.y > max(side.x, side.z) ? vRest.xz : side.x > side.z ? vRest.zy : vRest.xy;
-        outPlace = vec4(mod(place, 4.0), sunEdge, fract(vAlong));
+        outPlace = vec4(mod(place, 4.0), head > 0.5 ? -1.0 : sunEdge, fract(vAlong));   // -1 marks a head
         // Light of other colours: a second light, and every lamp near by. The paint edge breaks it up like the sun's.
         vec3 toEye = normalize(cameraPosition - vWorld);
         float ragged = edge * 0.35 * uPaint;
@@ -279,6 +281,7 @@ struct Mark {
   float tone;     // how bright the finished drawing should feel, 0..1
   float far;      // 0 at the figure, 1 in the distance
   float figure;   // 1 on the figure
+  float head;     // 1 on faces and hair, which are drawn more simply than cloth
   float small;    // 1 where the figure is small on the page: fewer marks, or it falls apart
   float sky;      // 1 where nothing stands
   vec2 normal;    // where the surface faces, seen from the camera
@@ -473,7 +476,9 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
     m.base = d.base; m.light = d.light; m.line = d.line * uLines; m.normal = vec2(0.0);
     depth = lineDepth = place.w;
   }
-  m.edge = depth == shape.z && depth < SKY * 0.9 ? texture(tPlace, px / uSize).z : 0.0;
+  float mark = depth == shape.z && depth < SKY * 0.9 ? texture(tPlace, px / uSize).z : 0.0;
+  m.edge = max(mark, 0.0);
+  m.head = step(mark, -0.5);
   lightMark(m, px, depth == shape.z ? depth : SKY);
   bool figure = isFigure(depth);
   m.figure = float(figure);
@@ -509,7 +514,7 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
       air = mix(air, floor(air * 7.0 + 0.5) / 7.0, 0.7) * (m.light > 1.0 ? 0.35 : 1.0);
       m.base = mix(m.base, mix(uAirLow, uAirHigh, clamp(px.y / uSize.y + stroke * 0.08, 0.0, 1.0)), air);
       // Haze swallows light and shade alike; sunlight on a wall that is almost gone looked like grey dirt.
-      if (m.light <= 1.0) m.light = mix(m.light, 0.54, smoothstep(0.35, 0.85, air));
+      if (m.light <= 1.0) m.light = mix(m.light, 0.74, smoothstep(0.35, 0.85, air));   // clear of the turn into shade, where the brush would break it up
     }
   }
   m.tone = clamp(min(m.light, 1.0) * 0.6 + brightness(m.base) * 0.45 + step(1.9, m.light) * 0.3, 0.0, 1.0);
@@ -590,17 +595,34 @@ vec3 impactFrame(vec2 px) {
   Mark m; m.px = px;
   lightMark(m, px, shape.z);
   if (isFigure(shape.z)) {
+    vec4 ink = inkAt(px);
+    float ownTone = brightness(ink.rgb);
+    if (texture(tPlace, px / uSize).z < -0.5) {
+      // A head is one flat tone; hair, brows, eyes and mouth stay as solid shapes. It has to be read at once.
+      vec3 face_ = ownTone < 0.20 ? shade : kind == 3 && ownTone > 0.72 ? PAPER : lit_;
+      return mix(face_, pen, step(0.4, line));
+    }
+    if (kind == 1) {
+      // The road at the feet is as near as the figure, but stays paper.
+      if (dot(vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy)))), uUp) > 0.985) return PAPER;
+      // Dark against the light field, with one broken edge of light on the sunny side.
+      float side = dot(shape.xy, uRimSide) + (noise(turn(p, -0.8) / vec2(26.0, 4.0)) - 0.5) * 0.35;
+      return mix(shade, lit_, step(0.66, side) * step(0.45, light));
+    }
     vec3 body = mix(shade, lit_, step(0.52, light + (noise(turn(p, -0.8) / vec2(30.0, 4.0)) - 0.5) * 0.25));
     body = mix(body, shade, wrapLines(m, 9.0, falling(0.5, 0.9, light) * 0.8));
     body = mix(body, field, step(0.4, max(m.shine, step(0.9, light) * 0.0)));
     return mix(body, pen, step(0.4, line));
   }
   // The blow pushes a ragged ring of the second colour outward, broken into dots at its rim.
-  float ring = length(away) * 1.5 + (noise(vec2(atan(away.y, away.x + 1e-6) * 5.0, uStep)) - 0.5) * 0.5;
+  float ring = length(away) * (kind == 1 ? 1.15 : 1.5) + (noise(vec2(atan(away.y, away.x + 1e-6) * 5.0, uStep)) - 0.5) * 0.5;
   field = mix(second, field, max(step(ring, 0.62), 1.0 - dots(p, 13.0, 0.5, smoothstep(0.45, 1.05, ring))));
   // Masses, not wires: the shaded side of a building is one black shape, and the road and far windows are left out.
   vec3 facing = vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy))));
   bool ground = dot(facing, uUp) > 0.8;
+  // Nothing stands between a dark figure and the light field behind it.
+  if (kind == 1 && ring < 0.62) return field;
+  if (kind == 1 && dot(facing, uUp) > 0.8) return PAPER;
   if (shape.z < uFocus * 14.0 && light < 0.40) return INK;
   if (ground) return field;
   if (kind == 3 && shape.z < SKY * 0.9) return second;   // on black, lit walls are one flat colour

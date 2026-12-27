@@ -130,16 +130,14 @@ Every layer takes `where` (`figure`, `world`, `near`, `far`, `light`, `shade`, `
 
 ## The print world today
 
-Second look, 27 December, at stills and a 60-frame clip. Protect what works; change the open points in this order.
+Third look, 27 December, at stills and a contact sheet of the clip. The base is good enough to build on. Protect it; change only the open points, in this order.
 
-**Protect:** the low, tilted camera and cropped streets; the leap; quiet skies in a few torn bands; violet shade carried by strokes against warm light; dark ground with two coloured lights in the portrait; lettering that stands in the street; the camera moving on ones while the figure holds on twos; the figure as a solid shape in the first impact drawing.
+**Protect:** the low, tilted camera and cropped streets; the leaping silhouettes, the figure large in the frame; quiet skies in a few torn bands; one warm key against violet shade carried by strokes; the dark portrait with two coloured lights; hair as one shape with a few light strands; hands with fingers; lettering that stands in the street; the clip's arc of crouch, push, hang and fall; the second impact drawing's large blacks.
 
 **Open:**
-1. A small figure needs one lit mass, one shade mass and a readable face.
-2. The figure needs a clean ground behind its whole outline, and no edge that just touches another.
-3. Scenery needs large simple planes and paler, plainer distance. One place holds the detail.
-4. Faces and hair: calm planes, very fine dots, hair as a shape.
-5. Motion: an arc with weight, not one floating pose; impact drawings built from masses, not wires.
+1. Heads get their own, simpler drawing: at action size two clean tones, eyes, brows and mouth; close up, finer and paler dots. No strokes or stray dots across a face, also in an impact drawing.
+2. In the first impact drawing the figure is one dark shape on the bright field, with nothing black behind it.
+3. Walls and glass beside and behind the figure have too many streaks. Nearest wall: few marks. Second row: paler, with less contrast.
 
 ## What must never appear
 

@@ -43,14 +43,14 @@ export const SCENES = {
   corner: {
     world: 'print', focus: [0.05, 1.45, 0.1], lean: 0.008,
     camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
-    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 120, sun: [0.75, 0.62, 0.55], sunSize: 44,
+    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#86c2a8', reach: 88, sun: [0.75, 0.62, 0.55], sunSize: 44,
       fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' }, lamps: [{ at: [6.5, 2.4, -3.5], color: '#ff4f9a', reach: 7, power: 0.9 }, { at: [6.2, 1.2, -5], color: '#27d8e8', reach: 6, power: 0.8 }] },
     blocks: [
       { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] },
       { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3.0 } },
       { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } },
       { surface: 'glass', size: [10, 44, 14], at: [-11, 0, -36] },
-      { surface: 'stone', size: [10, 26, 14], at: [16, 0, -20], settings: { uBays: 3.4 } },
+      { surface: 'stone', size: [10, 26, 14], at: [16, 0, -20], settings: { uBays: 3.4, uLit: 0.03 } },
       { surface: 'glass', size: [10, 60, 14], at: [27, 0, -38] },
       { surface: 'concrete', size: [16, 60, 14], at: [-2, 0, -95], settings: { uBays: 6, uCracks: 0 } },
     ],

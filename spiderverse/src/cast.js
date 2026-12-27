@@ -421,7 +421,9 @@ float faceEdge(vec3 p) { vec3 f = faceAt(p); return length(vec2(f.x / mix(0.060,
 // A pen stroke from a to b, thickest in the middle.
 float stroke(vec2 p, vec2 a, vec2 b, float thick) {
   float t = clamp(dot(p - a, b - a) / dot(b - a, b - a), 0.0, 1.0);
-  return length(p - mix(a, b, t)) - thick * sin(3.14159 * mix(0.06, 0.94, t));
+  // From afar a pen presses harder, or the expression is lost.
+  float press = min(length(fwidth(p)) * 0.4, 0.004);
+  return length(p - mix(a, b, t)) - (thick + press) * sin(3.14159 * mix(0.06, 0.94, t));
 }
 void face(inout vec3 color, inout float glow, vec3 p) {
   const vec3 SKIN = ${glslVector(skin)}, BLUSH = ${glslVector(blush)}, LIP = ${glslVector(mouth.lip)}, BROW = ${glslVector(brows.color)};
@@ -429,7 +431,7 @@ void face(inout vec3 color, inout float glow, vec3 p) {
   vec3 shade = SKIN * vec3(0.66, 0.50, 0.60), light = SKIN + (vec3(1.0, 0.95, 0.84) - SKIN) * 0.38;
   vec3 f = faceAt(p);
   float m = abs(f.x), away = sign(f.x);
-  gloss = 0.10; helped = 0.85;
+  gloss = 0.10; helped = 0.85; head = 1.0;
   color = SKIN * mix(vec3(0.97, 0.93, 1.0), vec3(1.03), noise3(p * 16.0));
   if (abs(f.x) > 0.080 && f.z < 0.02) { fill(color, oval(f.zy, vec2(-0.010, -0.002), vec2(0.011, 0.018)) - 1.0, shade); return; }
   if (f.z < 0.0) return;
@@ -613,6 +615,7 @@ float litAt(vec3 p) {
 float hairEdge(vec4 strand) { return 0.0022 + 0.0022 * step(0.55, noise3(strand.xyz * 3.5 + floor(strand.w) * 5.0)); }
 // One flat mass, no shine. A few drawn strands follow the locks, and the ends may be dipped in another colour.
 void hairPaint(inout vec3 color, vec4 strand, vec3 body, vec3 light, vec3 tip, float dipped) {
+  head = 1.0;
   float lock = floor(strand.w), t = fract(strand.w);
   vec3 across = strand.xyz * 3.2 + lock * 5.0;
   float hairs = noise3(across), clear = falling(0.25, 0.9, length(fwidth(strand.xyz)) * 3.2);
@@ -1224,12 +1227,11 @@ void surface(inout vec3 color, inout float glow, inout float id) {
   prepare(0.07);
   brushAt = vRest * vec3(1.0, 0.1, 1.0);
   gloss = 0.0; id = 0.60;
-  const vec3 HAIR = vec3(0.06, 0.19, 0.58), STRAND = vec3(0.24, 0.62, 0.98), CORAL = vec3(1.0, 0.34, 0.22);
+  const vec3 HAIR = vec3(0.06, 0.19, 0.58), STRAND = vec3(0.24, 0.62, 0.98);
   float t = vRest.x / ${glsl(length)}, hairs = noise3(vec3(vRest.y * 5.0, vRest.x * 0.8, ${glsl(i * 3 + 2)}));
   color = mix(HAIR, HAIR * vec3(0.72, 0.68, 0.80), falling(0.38, 0.48, hairs) * 0.7);
   float swell = sin(clamp((t - 0.06) / 0.8, 0.0, 1.0) * 3.14159);
   fill(color, abs(vRest.y - ${glsl([0.35, -0.2, 0.3, 0, 0.2, -0.3][i])} - 0.12 * sin(t * 5.0)) - 0.10 * swell, STRAND);
-  color = mix(color, CORAL, smoothstep(0.0, 0.05, t - 0.80 - (hairs - 0.5) * 0.35));
 }`,
     })),
   };
