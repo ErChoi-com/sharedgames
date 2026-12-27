@@ -250,6 +250,7 @@ uniform vec2 uSmear;       // direction and length of a camera whip, in page hei
 
 uniform sampler2D tLayers;   // settings of every layer of every look
 uniform int uDrawnCount;
+uniform vec3 uUp;            // straight up, seen from the camera
 uniform vec4 uDrawn[${DRAWN_LIMIT}];      // page place, size on the page, depth
 uniform vec4 uDrawnMore[${DRAWN_LIMIT}];  // kind, age, seed, angle
 ${commonShader}
@@ -423,6 +424,8 @@ float wrapLines(Mark m, float gap, float dark) {
 ${looks}
 ${effects}
 
+bool effectHere = false;     // set by printAt: a drawn effect covers this pixel
+
 vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
   px = warpLook(isFigure(shapeAt(px).z) ? figureLook : worldLook, px);
   vec4 shape = shapeAt(px);
@@ -440,9 +443,14 @@ vec3 printAt(vec2 px, float ownBlur, int worldLook, int figureLook) {
   for (int i = 0; i < uDrawnCount; i++) {
     vec4 place = uDrawn[i], more = uDrawnMore[i];
     vec2 local = turn(px - place.xy, -more.w) / place.z;
-    if (max(abs(local.x), abs(local.y)) > 1.0 || place.w > depth) continue;
+    if (max(abs(local.x), abs(local.y)) > 1.0) continue;
+    // A drawing is flat and upright: the floor just before its feet must not cut it off in a straight line.
+    vec3 facing = vec3(shape.xy, sqrt(max(0.0, 1.0 - dot(shape.xy, shape.xy))));
+    bool floorBefore = dot(facing, uUp) > 0.8 && depth > place.w * 0.55;
+    if (place.w > depth && !floorBefore) continue;
     Drawn d = drawEffect(int(more.x), local, more.y, uStep, more.z);
     if (d.cover < 0.5) continue;
+    effectHere = true;
     m.base = d.base; m.light = d.light; m.line = d.line * uLines; m.normal = vec2(0.0);
     depth = lineDepth = place.w;
   }
@@ -632,7 +640,7 @@ void main() {
   } else {
     color = printAt(px, 0.0, worldLook, figureLook);
   }
-  if (uDots > 0.5 && haloOf(worldLook) > 0.5) color = addHalo(color, px);
+  if (uDots > 0.5 && haloOf(worldLook) > 0.5 && !effectHere) color = addHalo(color, px);
   if (uEnergy > 0.0) color = addEnergy(color, px);
 
   // A cut-out has a white paper edge and a hard shadow on the page behind it.
@@ -669,7 +677,7 @@ export class PrintRenderer {
     this.#effects = effects;
     this.uniforms = {
       tInk: { value: null }, tShape: { value: null }, tPlace: { value: null }, tLit: { value: null }, uMetre: { value: 1 }, tLayers: { value: null },
-      uDrawnCount: { value: 0 },
+      uDrawnCount: { value: 0 }, uUp: { value: new THREE.Vector3(0, 1, 0) },
       uDrawn: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
       uDrawnMore: { value: Array.from({ length: DRAWN_LIMIT }, () => new THREE.Vector4()) },
       uSize: { value: new THREE.Vector2() }, uPixel: { value: 1 },
@@ -745,6 +753,7 @@ export class PrintRenderer {
   // Drawn effects are placed in the scene but drawn on the page.
   #placeDrawn(drawn, camera, width, height) {
     const at = new THREE.Vector3();
+    this.uniforms.uUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
     const scale = height / 2 / Math.tan(camera.fov * Math.PI / 360);
     let count = 0;
     for (const { kind, at: place, size, age, seed = 0, angle = 0 } of drawn) {

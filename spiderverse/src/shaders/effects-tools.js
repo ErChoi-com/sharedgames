@@ -3,7 +3,7 @@
 export const effectTools = /* glsl */`
 const vec3 INKED = vec3(0.071, 0.039, 0.149), PAPERY = vec3(0.98, 0.94, 0.86), YELLOWY = vec3(1.0, 0.78, 0.06);
 const vec3 ORANGEY = vec3(1.0, 0.42, 0.12), PINKY = vec3(1.0, 0.10, 0.42), REDDISH = vec3(1.0, 0.16, 0.2);
-const vec3 CYANIC = vec3(0.10, 0.86, 0.96), TEALY = vec3(0.02, 0.60, 0.66), VIOLETY = vec3(0.42, 0.20, 0.72), GREENY = vec3(0.16, 0.74, 0.44);
+const vec3 CYANIC = vec3(0.10, 0.86, 0.96), TEALY = vec3(0.02, 0.60, 0.66), VIOLETY = vec3(0.42, 0.20, 0.72), GREENY = vec3(0.16, 0.74, 0.44), PLUMY = vec3(0.25, 0.10, 0.45);
 
 Drawn drawNone() { return Drawn(vec3(0.0), 0.5, 0.0, 0.0); }
 /** Lays a flat shape over what is there, with a pen line of the given width around it. Width 0 leaves the line out. */
@@ -18,9 +18,6 @@ void drawLay(inout Drawn d, float shape, vec3 paint, float light, float pen) {
 void drawInk(inout Drawn d, float shape) {
   if (shape < 0.0) { d.base = INKED; d.light = 0.5; d.line = 1.0; d.cover = 1.0; }
 }
-/** Pen pressure: heavier low and to the right, with a slow waver. */
-float drawPen(vec2 p, float width) { return width * (0.72 + 0.55 * noise(p * 3.1 + 9.0) + 0.3 * dot(p, vec2(0.45, -0.85))); }
-
 vec2 drawAt(float a, float r) { return vec2(cos(a), sin(a)) * r; }
 /** Random number for item i of a shape. */
 float drawPick(float i, float key) { return hash(vec2(i * 1.37 + 0.71, key * 7.31 + 2.3)); }
@@ -79,37 +76,125 @@ float drawRound(vec2 p, float r, float lump, float key) {
   float l = length(p);
   return l - r * (1.0 + lump * (noise(p / max(l, 1e-4) * 1.7 + key * 13.0 + 5.0) - 0.5) * 2.0);
 }
-/** A ring of uneven thickness, cut into tapered pieces. 'gap' 0..1 is how much is missing; 0 keeps it closed. */
-float drawRing(vec2 p, float r, float width, float pieces, float gap, float key) {
-  float a = atan(p.y, p.x + 1e-5) / (2.0 * PI) * pieces + pieces + drawPick(3.0, key), i = mod(floor(a), pieces), f = fract(a);
-  float off = abs(drawRound(p, r, 0.035, key));
-  if (gap <= 0.0) return off - width * (0.55 + 0.8 * noise(p / max(length(p), 1e-4) * 1.6 + key * 5.0));
-  float missing = clamp(gap * (0.35 + 1.3 * drawPick(i, key)), 0.04, 0.95), part = (f - missing) / (1.0 - missing);
-  if (part <= 0.0) return off + min(f, -part + 0.02) * 2.0 * PI * r / pieces * 0.6 + 0.012;
-  return off - width * (0.65 + 0.6 * drawPick(i, key + 2.0)) * (pow(sin(PI * min(part, 1.0)), 0.45) * 1.1 - 0.1);
-}
 /** A leaf outline from (-1,0) to (1,0), half as wide as 'fat'. */
 float drawLeaf(vec2 p, float fat) { p.y = abs(p.y); return (p.y - fat * (1.0 - p.x * p.x) * (1.0 - 0.35 * p.x)) * 0.75 + max(abs(p.x) - 1.0, 0.0); }
 
-/**
- * Billowing smoke. A heap collects puffs: distance to the mass (x), to the runner-up (y), how near the spot is to
- * the lit cap of its puff (z), and that puff's number (w). 'eaten' opens a puff into a sickle from the side at angle 'side'.
- */
-const vec4 EMPTY_HEAP = vec4(9.0, 9.0, 0.0, 0.0);
-void drawPuff(inout vec4 heap, vec2 p, vec2 middle, float r, float eaten, float side, float number) {
-  if (r < 0.006 || eaten >= 1.0) return;
-  vec2 q = p - middle;
-  float s = length(q) - r;
-  if (eaten > 0.0) s = max(s, r * mix(0.3, 1.0, eaten) - length(q - drawAt(side, r * mix(1.25, 0.2, eaten))));
-  if (s < heap.x) heap = vec4(s, heap.x, 1.0 - length(q / r - vec2(-0.26, 0.42)), number); else heap.y = min(heap.y, s);
-}
-/** Inks and paints a heap: one outline, broken pen lines where puffs roll over each other, a lit and a shaded side. */
-void drawHeap(inout Drawn d, vec4 heap, vec2 p, vec3 paint, vec3 lit, float pen) {
-  bool high = heap.z > 0.2;
-  drawLay(d, heap.x, high ? lit : paint, high ? 1.0 : heap.z < -0.22 ? 0.0 : 0.5, drawPen(p, pen));
-  float fold = (heap.y - heap.x) * 0.5 - pen * 0.42 * smoothstep(0.40, 0.68, noise(p * 5.0 + heap.w)) ;
-  if (heap.x < -pen * 0.2 && fold < 0.0) drawInk(d, fold);
-}
-/** Lumps for a heap: bends the page a little, anew every few drawings. */
+/** Lumps for a cloud: bends the page a little, anew every few drawings. */
 vec2 drawLumps(vec2 p, float amount, float key) { return p + (vec2(noise(p * 5.0 + key), noise(p * 5.0 + key + 40.0)) - 0.5) * amount; }
+
+/** A border that a dry brush would leave: -0.5..0.5, long streaks along 'angle' and lumps across it. */
+float drawBristle(vec2 p, float angle, float key) {
+  vec2 q = turn(p, -angle);
+  return (noise(vec2(q.x * 2.4, q.y * 24.0) + key) - 0.5) * 0.6 + (noise(q * 6.0 + key + 20.0) - 0.5) * 0.4;
+}
+/** A printer's screen of round dots, below 0 inside one. 'amount' 0 has no dots, 1 has dots that close up. */
+float drawScreen(vec2 p, float grid, float amount) {
+  vec2 q = turn(p, 0.42) / grid;
+  q.x += 0.5 * mod(floor(q.y), 2.0);
+  return (length(fract(q) - 0.5) - 0.74 * sqrt(clamp(amount, 0.0, 1.0))) * grid + (amount <= 0.02 ? grid : 0.0);
+}
+/** 0 well inside the square, 1 at its border: subtract it from a field of dots so that the field ends before the square does. */
+float drawFrame(vec2 p) { return smoothstep(0.74, 0.97, max(abs(p.x), abs(p.y))); }
+/** Pen strokes side by side, below 0 inside one. Each has its own start and end, so the patch has no straight border. */
+float drawHatch(vec2 p, float angle, float gap, float weight, float key) {
+  vec2 q = turn(p, -angle);
+  q.y += 0.12 * q.x * q.x;
+  float row = floor(q.y / gap), at = abs(fract(q.y / gap) - 0.5) * gap;
+  return at - gap * (0.46 * clamp(weight + (drawPick(row, key) - 0.5) * 0.7 * smoothstep(0.0, 0.3, weight), 0.0, 0.9) - 0.03);
+}
+/** An arc that rolls up into itself, thick in the middle: the pen mark for something that billows. dir is 1 or -1. */
+float drawCurl(vec2 p, float r, float start, float sweep, float width, float dir) {
+  float around = mod((atan(p.y, p.x + 1e-5) - start) * dir + 4.0 * PI, 2.0 * PI), l = length(p), s = 9.0;
+  for (int i = 0; i < 2; i++) {
+    float w = around + float(i) * 2.0 * PI, part = clamp(w / sweep, 0.0, 1.0);
+    if (w <= sweep) s = min(s, abs(l - r * (1.0 - 0.72 * pow(part, 1.4))) - width * (pow(sin(PI * sqrt(part)), 0.7) * 1.1 - 0.1));
+  }
+  return s;
+}
+/** Things thrown out from the middle, mostly into 'way': few large ones, many small ones. 'far' is how far they got, 'stretch' how fast they look. */
+float drawFlecks(vec2 p, float way, float spread, float near, float far, float size, float stretch, float key) {
+  float s = 9.0;
+  for (int i = 0; i < 16; i++) {
+    float k = float(i), pick_ = drawPick(k, key + 1.0), side = drawPick(k, key) - 0.5;
+    float a = way + side * spread * (0.35 + 1.3 * abs(side)), r = size * (0.14 + pick_ * pick_ * pick_);
+    vec2 at = drawAt(a, mix(near, far, drawPick(k, key + 2.0) * (1.0 - 0.3 * pick_)));
+    s = min(s, drawTaper(p, at, at - drawAt(a + (pick_ - 0.5) * 0.5, r * stretch), r));
+  }
+  return s;
+}
+
+/**
+ * Billows seen as one mass. Rolls are balls of very different size; the one that stands out most toward us wins, so
+ * small rolls show at the rim and the middle of a large one stays calm. edge: distance to the outline; top, next: the two
+ * highest heights; 'lift' brings a roll in front of the others. lean: where on its roll the spot lies, -1..1; number: which roll.
+ */
+struct Cloud { float edge; float top; float next; vec2 lean; float number; };
+Cloud drawClear() { return Cloud(9.0, -9.0, -9.0, vec2(0.0), 0.0); }
+void drawRoll(inout Cloud c, vec2 p, vec2 middle, float r, float lift, float number) {
+  if (r < 0.008) return;
+  vec2 q = (p - middle) / r;
+  float l = dot(q, q);
+  c.edge = min(c.edge, (sqrt(l) - 1.0) * r);
+  if (l >= 1.0) return;
+  float high = r * sqrt(1.0 - l) + lift;
+  if (high > c.top) c = Cloud(c.edge, high, c.top, q, number); else c.next = max(c.next, high);
+}
+const vec2 LIT_FROM = vec2(-0.55, 0.835);
+/** Light on a cloud, -1..1: the whole mass counts as much as each roll, which keeps the lights and the darks together. */
+float drawLit(Cloud c, vec2 p, vec2 middle, float size) { return dot(c.lean, LIT_FROM) * 0.5 + clamp(dot(p - middle, LIT_FROM) / size, -1.0, 1.0) * 0.62; }
+/** Paints a cloud in three flat tones with brushed borders, dots where light fades, pen strokes in the dark, and an outline that opens to the light. */
+void drawBillow(inout Drawn d, Cloud c, vec2 p, float lit, vec3 dark, vec3 middle, vec3 bright, float pen, float key) {
+  if (c.edge >= 0.0) return;
+  float brushed = lit + drawBristle(p, 0.5, key) * 0.34;
+  d.cover = 1.0; d.line = 0.0;
+  d.base = brushed > 0.26 ? bright : brushed > -0.24 ? middle : dark;
+  d.light = brushed > 0.26 ? 1.0 : brushed > -0.24 ? 0.5 : 0.0;
+  if (brushed <= 0.26 && drawScreen(p, 0.042, (brushed - 0.02) * 2.4) < 0.0) { d.base = bright; d.light = 1.0; }
+  float press = pen * falling(-0.75, 0.42, lit) * (0.55 + 0.9 * noise(p * 4.0 + key));
+  float strokes_ = drawHatch(p, -0.95 + 0.25 * c.lean.x, 0.040, falling(-0.62, -0.18, lit) * 0.75 * step(0.36, noise(p * 3.2 + key + 7.0)), c.number + key);
+  if (c.edge > -press || strokes_ < 0.0 || (c.top - c.next) < press * 1.5 * smoothstep(0.30, 0.62, noise(p * 3.6 + c.number + key))) { d.base = INKED; d.light = 0.5; d.line = 1.0; }
+}
+/** Eats a shape away in growing dots, from the side that 'way' points to. Returns the new distance. done runs 0..1. */
+float drawEaten(float s, vec2 p, vec2 way, float grid, float done, float key) {
+  if (done <= 0.0) return s;
+  float here = done * 2.1 - 0.75 + dot(p, way) * 0.45 + (noise(p * 3.1 + key) - 0.5) * 1.1;
+  return max(s, here > 0.62 ? 0.05 : -drawScreen(p, grid, here * 1.25));
+}
+
+/** A lightning bolt from a to b that bows upward by 'bow': straight pieces, kinks of every size, and forks (0 or 1) that die out in the air. */
+float drawBolt(vec2 p, vec2 a, vec2 b, float bow, float width, float forks, float key) {
+  vec2 run = b - a, side = vec2(-run.y, run.x) * 0.16;
+  float s = 9.0;
+  vec2 was = a;
+  for (int i = 1; i < 13; i++) {
+    float k = float(i), t = k / 12.0, kick = i == 12 ? 0.0 : (drawJag(t * 3.0, key) - 0.5) * 1.15 + (drawPick(k, key + 1.0) - 0.5) * 0.75;
+    vec2 now = mix(a, b, t + (i == 12 ? 0.0 : (drawPick(k, key + 2.0) - 0.5) * 0.09)) + side * kick * (0.35 + sin(PI * t)) + vec2(0, bow * sin(PI * t));
+    s = min(s, segment(p, was, now) - width * (0.30 + 0.75 * drawPick(k, key + 3.0)) * (1.05 - 0.45 * t) * min(0.35 + t * 3.0, 1.0));
+    if (forks > 0.5 && drawPick(k, key + 4.0) > 0.52 && i < 10) { // a fork goes on in the direction of the bolt, then splits once more
+      float turned = (drawPick(k, key + 5.0) > 0.5 ? 1.0 : -1.0) * (0.35 + 0.7 * drawPick(k, key + 6.0)), long_ = length(run) * (0.07 + 0.13 * drawPick(k, key + 7.0));
+      vec2 way = turn(normalize(run), turned), knee = now + turn(way, -0.5) * long_ * 0.6, elbow = knee + turn(way, 0.45) * long_ * 0.7;
+      s = min(s, min(segment(p, now, knee) - width * 0.40, segment(p, knee, elbow) - width * 0.25));
+      s = min(s, min(drawTaper(p, elbow, elbow + turn(way, -0.7) * long_ * 0.8, width * 0.25), drawTaper(p, knee, knee + turn(way, -1.0) * long_ * 0.7, width * 0.28)));
+    }
+    was = now;
+  }
+  return s;
+}
+/** Prints an electric shape: white core, cyan skin, a pink plate that missed its place, and round it light as dots up to 'reach'. */
+void drawElectric(inout Drawn d, vec2 p, float s, float reach, float key) {
+  float glow = 1.02 - s / reach + 0.35 * (noise(p * 5.0 + key) - 0.5) - drawFrame(p) * 1.5;
+  if (d.cover < 0.5) drawLay(d, drawScreen(p, 0.052, glow * 0.50), glow > 0.62 ? CYANIC : VIOLETY, 2.0, 0.0);
+  drawLay(d, s, CYANIC, 2.0, 0.026);
+  drawLay(d, s + 0.013, PAPERY, 2.0, 0.0);
+}
+/** What lies behind the page: beams of flat colour rushing out of one far point. Returns ink (xyz) and light (w). */
+vec4 drawBeyond(vec2 p, float drawing, float key) {
+  float l = length(p) + 0.001, a = (atan(p.y, p.x + 1e-5) + 0.35 * log(l)) / (2.0 * PI);
+  float lanes = 17.0, lane = mod(floor(a * lanes + lanes), lanes), split = drawPick(lane, key) > 0.45 ? step(0.5 * drawPick(lane, key + 1.0) + 0.25, fract(a * lanes + lanes)) : 0.0;
+  float number = lane + split * 20.0, far = log(l) * 1.1 - drawing * (0.30 + 0.45 * drawPick(number, key + 2.0)) + drawPick(number, key + 3.0) * 9.0;
+  float pick_ = hash(vec2(number * 1.7 + key, floor(far)));
+  if (l < 0.10 + 0.06 * drawPick(lane, key + 4.0 + drawing)) return vec4(PAPERY, 2.0);
+  if (pick_ < 0.44) return vec4(INKED, 0.5);
+  return pick_ < 0.62 ? vec4(VIOLETY, 1.0) : pick_ < 0.76 ? vec4(PINKY, 2.0) : pick_ < 0.87 ? vec4(CYANIC, 2.0) : pick_ < 0.94 ? vec4(YELLOWY, 2.0) : vec4(PAPERY, 2.0);
+}
 `;

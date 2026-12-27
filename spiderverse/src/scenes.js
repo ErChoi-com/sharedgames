@@ -105,18 +105,43 @@ export const SCENES = {
     blocks: [{ surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 24, 14], at: [-10, 0, -14], settings: { uBays: 3 } }, { surface: 'concrete', size: [9, 30, 14], at: [10, 0, -18], settings: { uBays: 3 } }],
     cast: [{ who: 'courier', stance: 'leap', at: [0, 1.4, 0], turn: 38, floating: true }],
   },
-  // A plain set for effects: four at a time, drawn by the world's own style.
+  // Effects staged as one picture: a large one behind the figure, small ones around it.
   effects: {
-    world: 'print', focus: [0, 1.2, 0],
-    camera: { from: [0, 1.6, 6], to: [0, 1.5, 0], fov: 50 },
-    script: { key: '#ffe0b0', shade: '#4a3a9a', rim: '#ffffff', airLow: '#5a3fa8', airHigh: '#2f2470', reach: 90, sun: [0.6, 0.8, 0.5], sunSize: 24 },
-    blocks: [{ surface: 'concrete', size: [30, 0.1, 14], at: [0, -0.1, -3] }],
-    cast: [{ who: 'skater', stance: 'leap', at: [0, 1.4, 0], turn: 35, floating: true }],
+    world: 'print', focus: [0, 1.6, 0],
+    camera: { from: [-0.6, 0.8, 5.4], to: [0.1, 1.75, 0], fov: 50, roll: -5 },
+    script: { key: '#ffe0b0', shade: '#3a2c96', rim: '#ff5aa8', rimSide: [0.7, 0.4], airLow: '#7a3fc0', airHigh: '#1f1a5c', reach: 90, sun: [0.6, 0.8, 0.5], sunSize: 24,
+      lamps: [{ at: [0, 2.2, -1.4], color: '#ff4f86', reach: 5, power: 1 }] },
+    blocks: [{ surface: 'asphalt', size: [40, 0.1, 60], at: [0, -0.1, -20] }, { surface: 'concrete', size: [10, 30, 10], at: [-13, 0, -26], settings: { uBays: 3 } }, { surface: 'glass', size: [10, 44, 10], at: [12, 0, -34] }],
+    cast: [{ who: 'skater', stance: 'leap', at: [0, 1.7, 0], turn: 35, floating: true }],
     drawn: [
-      { kind: 'explosion', at: [-3.1, 1.7, -1.5], size: 3.4, age: 0.38, seed: 0.3 },
-      { kind: 'dotSurge', at: [0.1, 1.6, -1.2], size: 4.2, age: 0.5, seed: 0.6 },
-      { kind: 'portal', at: [3.3, 1.9, -1.8], size: 3.6, age: 0.5, seed: 0.2 },
-      { kind: 'dustRing', at: [0, 1.0, 0.5], size: 2.2, age: 0.35, seed: 0.8 },
+      { kind: 'dotSurge', at: [-0.2, 2.2, -1.2], size: 7, age: 0.35, seed: 0.3 },
+      { kind: 'explosion', at: [3.3, 1.9, -2.5], size: 4.2, age: 0.36, seed: 0.6 },
+      { kind: 'groundBreak', at: [0.3, 1.0, -0.4], size: 3.6, age: 0.2, seed: 0.37 },
     ],
+  },
+  // Three seconds of motion on twos. Keys: film frame, stance, place and turn; the figure snaps between them and holds.
+  chase: {
+    world: 'print', focus: [0, 1.4, 0], lean: 0.008,
+    camera: { from: [-1.0, 0.42, 2.5], to: [0.65, 1.62, -0.6], fov: 66, roll: -7 },
+    motion: {
+      frames: 60,
+      keys: [
+        { frame: 0, stance: 'run', at: [-1.9, 0.98, -0.8], turn: 62 },
+        { frame: 10, stance: 'crouch', at: [-1.0, 0.5, -0.3], turn: 58 },
+        { frame: 20, stance: 'leap', at: [0.05, 1.7, 0.1], turn: 38 },
+        { frame: 36, stance: 'leap', at: [0.7, 1.55, 0.4], turn: 30 },
+        { frame: 44, stance: 'crouch', at: [0.75, 0.5, 0.5], turn: -34 },
+      ],
+      impact: [44, 47],
+      drift: [0.5, 0.12, -0.35],
+      effects: [{ kind: 'dustRing', from: 11, length: 14, at: [-1.0, 0.45, -0.5], size: 2.2, seed: 0.7 }, { kind: 'shockwave', from: 47, length: 13, at: [0.75, 0.9, -0.1], size: 4.2, seed: 0.3 }],
+    },
+    script: { key: '#ffd08a', shade: '#5a3f9a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ffc58a', airHigh: '#3f9fc4', reach: 190, sun: [0.75, 0.62, 0.55], sunSize: 44, fill: { from: [-0.8, 0.25, 0.5], color: '#3a4fd0' } },
+    blocks: [
+      { surface: 'asphalt', size: [60, 0.1, 160], at: [0, -0.1, -40] }, { surface: 'brick', size: [9, 20, 11], at: [-9.5, 0, -7], settings: { uBays: 3 } },
+      { surface: 'concrete', size: [9, 32, 12], at: [-10, 0, -20], settings: { uBays: 3.2 } }, { surface: 'stone', size: [10, 26, 14], at: [10, 0, -20], settings: { uBays: 3.4 } }, { surface: 'glass', size: [10, 60, 14], at: [11, 0, -38] },
+    ],
+    props: [['taxi', [3.0, 0, -3.2], 28], ['corner-deli', [10.5, 0, -6], -90], ['city-bus', [-1.8, 0, -17], 4]],
+    cast: [{ who: 'courier', stance: 'run', at: [-2.6, 0.95, -0.5], turn: 62, floating: true }],
   },
 };

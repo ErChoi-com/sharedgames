@@ -47,6 +47,7 @@ function standing({ who, stance, at, turn = 0, size = 1, floating = false, wind 
     figure.group.updateMatrixWorld(true);
   }
   figure.drawScarf(1.3, vector(wind).normalize());
+  figure.group.userData.figure = figure;
   return figure.group;
 }
 
@@ -65,22 +66,53 @@ function stageOf(name) {
   return stages.get(name);
 }
 
-/** Draws one scene once. Worlds default to the scene's own. */
-function show(name, asked, askedFigure) {
+const EASE_FRAMES = 6;   // how long a snap from one key to the next takes
+const smooth = x => x * x * (3 - 2 * x);
+
+/** Puts the moving figure where it belongs at a film frame. Returns how far the camera has drifted, 0..1. */
+function moveTo(frame, { keys, frames }, group) {
+  const next = keys.findIndex(key => key.frame > frame);
+  const now = keys[(next < 0 ? keys.length : next) - 1], before = keys[Math.max(0, keys.indexOf(now) - 1)];
+  const snapped = smooth(Math.min(1, (frame - now.frame + 2) / EASE_FRAMES)), after = next < 0 ? now : keys[next];
+  // After the snap it keeps creeping toward the next key, so a hold never looks frozen.
+  const creep = 0.12 * Math.min(1, (frame - now.frame) / Math.max(1, after.frame - now.frame));
+  const mix = (a, b, c) => { const at = a + (b - a) * snapped; return at + (c - at) * creep; };
+  group.position.set(...[0, 1, 2].map(i => mix(before.at[i], now.at[i], after.at[i])));
+  group.rotation.y = mix(before.turn, now.turn, after.turn) * Math.PI / 180;
+  const { figure } = group.userData;
+  figure.pose(STANCES[before.stance], STANCES[now.stance], snapped, frame * 0.06);
+  group.updateMatrixWorld(true);
+  figure.drawScarf(1 + frame / 24, new THREE.Vector3(-0.8, 0.2, 0.2).normalize());
+  return frame / frames;
+}
+
+const printers = new Map();   // one per pair of looks, so that a run of pictures compiles once
+function printerFor(world, figure) {
+  const name = `${world} ${figure}`;
+  if (!printers.has(name)) printers.set(name, new PrintRenderer(renderer, { looks: Object.fromEntries([...new Set([world, figure])].map(look => [look, LOOKS[look]])), effects }));
+  return printers.get(name);
+}
+
+/** Draws one scene once. Worlds default to the scene's own. `frame` is the film frame (24 a second) for scenes that move. */
+function show(name, asked, askedFigure, frame = Number(query.get('frame') ?? 0)) {
   const spec = SCENES[name];
   if (!spec) throw new Error(`unknown scene: ${name}`);
   const world = LOOKS[asked] ? asked : spec.world;
   const figure = LOOKS[askedFigure] ? askedFigure : LOOKS[asked] ? world : spec.figure ?? world;
-  const looks = Object.fromEntries([...new Set([world, figure])].map(look => [look, LOOKS[look]]));
-  const print = new PrintRenderer(renderer, { looks, effects });
+  const print = printerFor(world, figure);
 
   const scene = stageOf(name);
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   renderer.setSize(innerWidth, innerHeight, false);
-  const { from, to, fov, roll = 0 } = spec.camera;
+  const { from, to, fov, roll = 0 } = spec.camera, drift = [0, 0, 0];
   const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.1, 900);
-  camera.position.set(...from);
-  camera.lookAt(...to);
+  const { motion } = spec, drawing = Math.floor(frame / 2) * 2;   // the figure moves on twos, the camera on ones
+  if (motion) {
+    moveTo(drawing, motion, scene.children.find(child => child.userData.figure));
+    motion.drift.forEach((way, i) => { drift[i] = way * frame / motion.frames; });
+  }
+  camera.position.set(...from.map((value, i) => value + drift[i]));
+  camera.lookAt(...to.map((value, i) => value + drift[i] * 0.6));
   camera.rotateZ(roll * Math.PI / 180);
   camera.updateMatrixWorld();
   setLean(spec.lean ?? 0);
@@ -91,9 +123,9 @@ function show(name, asked, askedFigure) {
   const center = aim.clone().project(camera);
   print.render(scene, camera, {
     width: canvas.width, height: canvas.height, pixel: innerHeight / DESIGN_HEIGHT * renderer.getPixelRatio(),
-    step: Number(query.get('step') ?? 3), focus: camera.position.distanceTo(aim), center: { x: center.x / 2 + 0.5, y: center.y / 2 + 0.5 },
-    world, figure, mood: [color(script.shade), color(script.key)], effects: spec.effects,
-    drawn: (spec.drawn ?? []).map(item => ({ ...item, at: vector(item.at) })),
+    step: motion ? drawing / 2 : Number(query.get('step') ?? 3), focus: camera.position.distanceTo(aim), center: { x: center.x / 2 + 0.5, y: center.y / 2 + 0.5 },
+    world, figure, mood: [color(script.shade), color(script.key)], effects: motion && frame >= motion.impact[0] && frame < motion.impact[1] ? { impact: 1 + (frame - motion.impact[0]) * 2 % 5, burst: 0.8 } : spec.effects,
+    drawn: [...spec.drawn ?? [], ...(motion?.effects ?? []).filter(({ from, length }) => drawing >= from && drawing < from + length).map(({ from, length, ...item }) => ({ ...item, age: (drawing - from) / length }))].map(item => ({ ...item, at: vector(item.at) })),
     script: {
       strength: script.strength ?? 0.8, key: color(script.key), shade: color(script.shade), rim: color(script.rim), rimSide: script.rimSide ?? [0, 0],
       airLow: color(script.airLow), airHigh: color(script.airHigh), reach: script.reach ?? 60, sun: vector(script.sun), sunSize: script.sunSize ?? 40,

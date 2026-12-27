@@ -1,92 +1,106 @@
 // Water, ink, paint, glass and light things in the air, drawn live.
 export const MATTER_EFFECTS = {
   splash: { loop: false, seconds: 0.9, glsl: /* glsl */`
+/** The water that stands up: a low bowl and a handful of very unequal tongues, all thrown to one side. */
+float splash_water(vec2 p, float high, float wide, float fall, float key) {
+  float s = 9.0;
+  for (int i = 0; i < 9; i++) {
+    float k = float(i), luck = drawPick(k, key), across = (k - 4.0) / 4.0, giant = i == 5 ? 1.0 : i == 3 ? 0.62 : 0.10 + 0.34 * luck;
+    float tall = high * giant * 1.18, lean = across * 0.34 + 0.20 * giant;
+    vec2 foot = vec2(across * wide, -0.02), knee = foot + vec2(lean * 0.35 * high, tall * 0.55), tip = foot + vec2(lean * high, tall) + vec2(0.10, -0.10) * fall * giant;
+    float thick = 0.060 + 0.12 * giant;
+    vec2 u = drawAlong(p, foot, knee), v = drawAlong(p, knee, tip);
+    float tongue = min(u.y - mix(thick * 1.5, thick * 0.80, sqrt(u.x)), v.y - mix(thick * 0.80, 0.016, v.x));
+    tongue = drawMelt(tongue, length(p - tip) - (0.022 + 0.055 * giant * drawPick(k, key + 1.0)), 0.04); // a bead at the lip
+    s = drawMelt(s, tongue, 0.10);
+  }
+  return s;
+}
 Drawn fx_splash(vec2 p, float age, float drawing, float seed) {
   Drawn d = drawNone();
-  float f = age * 11.0, key = seed * 50.0 + 79.0;
-  p.y += 0.62; // the surface
-  vec2 flat_ = p * vec2(1.0, 4.5);
-  if (f < 0.99) {
-    float a = clamp(atan(p.y + 0.05, p.x), 0.06, PI - 0.06) / PI * 9.0, i = floor(a);
-    vec2 q = turn(p, -(i + 0.5) / 9.0 * PI);
-    drawLay(d, min(drawDash(q, vec2(0.06, 0), vec2(0.55 + 0.32 * drawPick(i, key), 0), 0.07, 0.35), (length(flat_) - 0.6) * 0.35), PAPERY, 1.0, 0.04);
-    drawLay(d, (length(flat_) - 0.32) * 0.35, CYANIC, 0.5, 0.0);
+  float f = age * 11.0, key = floor(seed * 50.0) + 79.0;
+  p.x *= seed < 0.5 ? 1.0 : -1.0;
+  p += vec2(0.10, 0.64); // the surface
+  vec2 flat_ = p * vec2(1.0, 4.2);
+  if (f < 0.99) { // the surface dents, black, with one spike of light
+    drawInk(d, drawStar(flat_, 12.0, 0.26, 0.72, 0.6, key) * 0.35);
+    drawLay(d, min(drawDash(p, vec2(-0.02, 0.0), vec2(0.18, 0.62), 0.055, 0.2), (length(flat_) - 0.24) * 0.3), PAPERY, 2.0, 0.024);
     return d;
   }
-  if (f < 9.0) drawLay(d, drawRing(flat_, min(0.42 + f * 0.055, 0.86), 0.10 - f * 0.009, 6.0, f * 0.095, key) * 0.4, PAPERY, 1.0, 0.02);
-  if (f > 4.0) drawLay(d, drawRing(flat_, 0.18 + (f - 4.0) * 0.075, 0.09 - (f - 4.0) * 0.011, 5.0, (f - 4.0) * 0.12, key + 1.0) * 0.4, PAPERY, 1.0, 0.018);
-  float high = f < 2.0 ? 0.85 : f < 3.0 ? 1.12 : f < 4.0 ? 1.06 : f < 5.0 ? 0.78 : f < 6.0 ? 0.40 : f < 7.0 ? 0.14 : 0.0, rim = min(0.26 + f * 0.075, 0.70);
-  if (high > 0.0) {
-    float wall = high * 0.36, back = 9.0, front = 9.0;
-    for (int i = 0; i < 12; i++) {
-      float k = float(i), behind = step(6.5, k), n = behind > 0.5 ? (k - 6.0 - 0.5) / 5.0 : (k + 0.5) / 7.0, across = mix(-1.0, 1.0, n) * (behind > 0.5 ? 0.75 : 1.0);
-      float tall = high * (behind > 0.5 ? 0.42 : 0.58) * (0.62 + 0.45 * drawPick(k, key));
-      float lip = 0.26 * rim * sqrt(max(1.0 - across * across * 0.86, 0.0)); // the mouth is seen from above
-      vec2 foot = vec2(across * rim * 0.93, wall + (behind > 0.5 ? lip * 0.8 : -lip)), tip = foot + vec2(across * tall * 0.42, tall);
-      vec2 bow = foot + (tip - foot) * vec2(0.35, 0.55);
-      vec2 u = drawAlong(p, foot, bow), v = drawAlong(p, bow, tip);
-      float s = min(u.y - mix(rim * 0.15, 0.048, u.x), min(v.y - mix(0.052, 0.022, v.x), length(p - tip) - 0.045 * (0.7 + 0.6 * drawPick(k, key + 1.0)) * min(high + 0.2, 1.0)));
-      if (behind > 0.5) back = drawMelt(back, s, 0.06); else front = drawMelt(front, s, 0.06);
-    }
-    float mouth = (length((p - vec2(0, wall)) * vec2(1.0, 3.8)) - rim) * 0.45;
-    drawLay(d, min(back, mouth), TEALY, 0.0, 0.034);
-    float bowl = max(abs(p.x) - rim * mix(0.52, 1.0, pow(clamp(p.y / wall, 0.0, 1.0), 1.7)), max(-p.y - 0.10 * sqrt(max(1.0 - p.x * p.x / (rim * rim), 0.0)), p.y - wall + 0.26 * rim * sqrt(max(1.0 - p.x * p.x / (rim * rim), 0.0))));
-    front = drawMelt(front, bowl, 0.05);
-    // The bowl stays open: its far wall shows above the front lip.
-    drawLay(d, front, CYANIC, p.x > rim * 0.35 ? 0.0 : 0.5, 0.036);
-    float glint = min(drawDash(p, vec2(-0.40 * rim, 0.02), vec2(-0.74 * rim, wall * 0.95), 0.035, 0.6), drawDash(p, vec2(-0.15 * rim, -0.02), vec2(-0.26 * rim, wall * 0.66), 0.02, 0.5));
-    if (front < -0.01) drawLay(d, glint, PAPERY, 2.0, 0.0);
+  float t = f - 1.0, high = t < 1.0 ? 0.70 : t < 2.0 ? 1.06 : t < 3.0 ? 1.10 : t < 4.0 ? 0.92 : t < 5.0 ? 0.58 : t < 6.0 ? 0.26 : 0.0, wide = min(0.20 + t * 0.045, 0.42);
+  // Rings on the surface: open brush arcs, heavier in front.
+  float ring = 0.52 + t * 0.026, l = length(flat_);
+  vec2 way_ = flat_ / max(l, 1e-4); // noise read round a circle has no seam
+  float wave = abs(l - ring - 0.05 * noise(way_ * 1.6 + key)) - (0.115 - t * 0.010) * smoothstep(0.30, 0.62, noise(way_ * 1.5 + key + 2.0) + (p.y < 0.0 ? 0.12 : -0.04) - t * 0.018);
+  if (l > 0.3) drawLay(d, wave * 0.32, PAPERY, 1.0, 0.014);
+  if (t > 3.0) { float in_ = abs(l - 0.12 - (t - 3.0) * 0.055) - 0.06 * smoothstep(0.35, 0.6, noise(way_ * 1.5 + key + 4.0)); drawLay(d, in_ * 0.32, CYANIC, 1.0, 0.012); }
+  for (int i = 0; i < 15; i++) { // drops: two or three big ones, the rest spray
+    float k = float(i), luck = drawPick(k, key + 4.0), late = t - 0.8 - 1.6 * drawPick(k, key + 5.0), vx = 0.025 + (fract(k * 0.618 + drawPick(2.0, key)) - 0.45) * 0.20, vy = 0.19 + 0.09 * drawPick(k, key + 3.0);
+    if (late < 0.0) continue;
+    vec2 at = vec2(vx * (late + 1.5), 0.42 + vy * late - 0.046 * late * late), way = normalize(vec2(vx, vy - 0.092 * late));
+    if (at.y < 0.02 || abs(at.x) > 0.78 || at.y > 1.50) continue;
+    float r = 0.010 + 0.062 * luck * luck * luck;
+    drawLay(d, drawTaper(p, at, at - way * r * 3.4, r), CYANIC, 1.0, r > 0.03 ? 0.022 : 0.012);
+    if (r > 0.03) drawLay(d, length(p - at - vec2(-0.3, 0.3) * r) - r * 0.36, PAPERY, 2.0, 0.0);
   }
-  for (int i = 0; i < 12; i++) {
-    float k = float(i), t = f - 2.0 - mod(k, 3.0), vx = (fract(k * 0.618) - 0.5) * 0.17 + (drawPick(k, key + 2.0) - 0.5) * 0.03, vy = 0.22 + 0.09 * drawPick(k, key + 3.0);
-    if (t < 0.0) continue;
-    vec2 at = vec2(vx * (t + 1.6), 0.5 + vy * t - 0.052 * t * t), way = normalize(vec2(vx, vy - 0.104 * t));
-    if (at.y < 0.02) continue;
-    float r = 0.022 + 0.034 * drawPick(k, key + 4.0);
-    drawLay(d, drawTaper(p, at, at - way * r * 3.2, r), CYANIC, 1.0, 0.024);
+  if (high > 0.0) {
+    vec2 q = p + (vec2(noise(p * 5.0 + key + drawing), noise(p * 5.0 + key + drawing + 40.0)) - 0.5) * 0.030;
+    float s = max(splash_water(q, high, wide, max(t - 2.0, 0.0), key), -p.y - 0.10 * sqrt(max(1.0 - p.x * p.x / 0.36, 0.0)));
+    float behind = max(splash_water((q - vec2(0.03, -0.02)) * vec2(-1.0, 1.0), high * 0.55, wide, 0.0, key + 3.0), -p.y - 0.02);
+    drawLay(d, behind, TEALY, 0.0, 0.024);
+    if (behind < -0.01 && drawHatch(p, 1.25, 0.034, 0.55, key) < 0.0) drawInk(d, -1.0);
+    // Body colour, a dark belly in the shade, and light that breaks up along the left of every tongue.
+    drawLay(d, s, CYANIC, 1.0, 0.030);
+    if (s < 0.0) {
+      float lit = (splash_water(q + vec2(-0.05, 0.035), high, wide, max(t - 2.0, 0.0), key) - s) * 14.0 + drawBristle(p, 1.35, key) * 0.8, low = 0.42 - p.y * 0.9;
+      if (lit < -0.12) { d.base = TEALY; d.light = 0.5; }
+      if (lit > 0.42 && s < -0.012) { d.base = PAPERY; d.light = 2.0; }
+      else if (lit > -0.12 && drawScreen(p, 0.044, low * 1.1) < 0.0) { d.base = TEALY; d.light = 0.5; }
+    }
   }
   return d;
 }` },
 
   inkSplash: { loop: false, seconds: 1.2, glsl: /* glsl */`
+/** The blot: an uneven body thrown to one side, fingers with beads, spatter, and runs that crawl down. */
+float inkSplash_blot(vec2 p, float f, float way, float key) {
+  float dry = clamp((f - 8.0) / 6.0, 0.0, 1.0), body = (f < 1.0 ? 0.17 : f < 2.0 ? 0.33 : 0.29), burst = f < 1.0 ? 0.62 : f < 2.0 ? 1.0 : mix(0.95, 0.74, clamp((f - 2.0) / 6.0, 0.0, 1.0));
+  float s = drawRound(p, body, 0.26, key);
+  for (int i = 0; i < 4; i++) { // lobes make it lopsided
+    float k = float(i);
+    s = drawMelt(s, drawRound(p - drawAt(way + (drawPick(k, key + 13.0) - 0.5) * 2.0, body * (0.75 + 0.7 * drawPick(k, key + 14.0))), body * (0.24 + 0.42 * drawPick(k, key + 15.0)), 0.2, k), 0.09);
+  }
+  float slots = 17.0, n = atan(p.y, p.x + 1e-5) / (2.0 * PI) * slots + slots, near = floor(n);
+  for (int j = -1; j <= 1; j++) {
+    float i = mod(near + float(j), slots), luck = drawPick(i, key + 1.0), turned = (i + 0.1 + 0.8 * drawPick(i, key)) / slots * 2.0 * PI, ahead = 0.5 + 0.5 * cos(turned - way);
+    float far = min(body + burst * (0.10 + 0.62 * luck * luck * (0.35 + 0.85 * ahead)), 0.74);
+    vec2 q = turn(p, -turned), k = drawAlong(q, vec2(body * 0.6, 0), vec2(far, 0));
+    s = drawMelt(s, k.y - mix(0.075, 0.006 + 0.012 * luck, pow(k.x, 0.45)), 0.05);
+    if (f > 0.99) s = min(s, drawTaper(q, vec2(far, 0), vec2(far - 0.12, 0), 0.012 + 0.050 * luck * drawPick(i, key + 2.0)));
+    if (f > 0.99 && luck > 0.4) s = min(s, length(q - vec2(min(far * 1.12 + 0.05, 0.79), 0.02)) - 0.028 * drawPick(i, key + 3.0));
+  }
+  for (int i = 0; i < 6; i++) { // two long runs, the others stay short
+    float k = float(i), luck = drawPick(k, key + 6.0), x = (k - 2.5) * 0.105 + (drawPick(k, key + 5.0) - 0.5) * 0.10, t = f - 1.8 - 2.0 * drawPick(k, key + 8.0), wide = 0.014 + 0.030 * luck;
+    if (t < 0.0) continue;
+    float low = max(-body * 0.7 - (0.10 + 0.80 * luck * luck) * (1.0 - exp(-t * 0.30)), -0.88);
+    vec2 u = drawAlong(p, vec2(x, -body * 0.5), vec2(x + 0.01 * sin(k * 5.0), low));
+    s = drawMelt(s, min(u.y - wide * mix(1.5, 0.45, min(u.x * 1.6, 1.0)), length(p - vec2(x, low)) - wide * 1.25), 0.05);
+  }
+  return drawEaten(s, p, vec2(0.3, 0.95), 0.060, dry, key);
+}
 Drawn fx_inkSplash(vec2 p, float age, float drawing, float seed) {
   Drawn d = drawNone();
-  float f = age * 14.0, key = seed * 50.0 + 83.0;
-  p.y -= 0.16;
-  float dry = clamp((f - 9.0) / 5.0, 0.0, 1.0);
-  float body = (f < 1.0 ? 0.20 : f < 2.0 ? 0.42 : 0.38) * (1.0 - dry * 1.0), reach = f < 1.0 ? 0.62 : f < 2.0 ? 0.70 : mix(0.64, 0.34, clamp((f - 2.0) / 9.0, 0.0, 1.0));
-  float s = f < 10.0 ? drawRound(p, body, 0.22, key) : 9.0;
-  float a = atan(p.y, p.x + 1e-5) / (2.0 * PI) * 13.0 + 13.0, near = floor(a);
-  for (int n = -1; n <= 1; n++) { // flung fingers with a bead at the end
-    float i = mod(near + float(n), 13.0), way = (i + 0.2 + 0.6 * drawPick(i, key)) / 13.0 * 2.0 * PI, far = reach * (0.62 + 0.42 * drawPick(i, key + 1.0)) * (1.0 - dry);
-    vec2 q = turn(p, -way), k = drawAlong(q, vec2(body * 0.7, 0), vec2(far, 0));
-    float neck = f < 1.0 ? 0.05 * (1.0 - k.x) : mix(0.085, 0.018, sqrt(k.x)) * (1.0 - dry);
-    if (f < 11.0) s = drawMelt(s, k.y - neck, 0.07);
-    if (f > 0.99 && f < 11.0) s = drawMelt(s, length(q - vec2(far, 0)) - 0.055 * (0.5 + 0.7 * drawPick(i, key + 2.0)) * (1.0 - dry), 0.03);
-    // Drops thrown clear.
-    float clear_ = min(0.70 + f * 0.02, 0.78), bead = 0.05 * (1.0 - f / 7.0) * drawPick(i, key + 3.0);
-    if (f > 0.99 && bead > 0.006) s = min(s, length(q - vec2(clear_ * (0.85 + 0.15 * drawPick(i, key + 4.0)), 0.05)) - bead);
+  float f = age * 14.0, key = floor(seed * 50.0) + 83.0, way = 0.7 + (seed - 0.5) * 1.6;
+  p -= vec2(-0.05, 0.12);
+  float s = inkSplash_blot(p, f, way, key), slip = f < 3.0 ? 0.040 : 0.020;
+  if (s > 0.0) { // the coloured plates peep out on either side
+    drawLay(d, inkSplash_blot(p + vec2(slip, -slip * 0.7), f, way, key), CYANIC, 2.0, 0.0);
+    drawLay(d, inkSplash_blot(p - vec2(slip, -slip * 0.7), f, way, key), PINKY, 2.0, 0.0);
   }
-  for (int i = 0; i < 6; i++) {
-    float k = float(i), x = (k - 2.5) * 0.125 + (drawPick(k, key + 5.0) - 0.5) * 0.06, t = f - 1.6 - 3.0 * drawPick(k, key + 6.0), wide = 0.030 + 0.026 * drawPick(k, key + 7.0);
-    if (t < 0.0) continue;
-    float low = max(-0.24 - (0.055 + 0.04 * drawPick(k, key + 8.0)) * pow(t, 1.15), -1.04), cut = 8.5 + 1.8 * drawPick(k, key + 9.0);
-    if (f < cut) { // a thread with a swelling bead
-      vec2 u = drawAlong(p, vec2(x, -0.12), vec2(x, low));
-      s = drawMelt(s, min(u.y - wide * mix(1.3, 0.45, min(u.x * 1.7, 1.0)), length(p - vec2(x, low)) - wide * 1.15), 0.05);
-    } else s = min(s, drawTaper(p, vec2(x, low), vec2(x, low + wide * 4.0), wide * 1.1 * (1.0 - clamp((f - 11.0) / 3.3, 0.0, 1.0))));
-  }
-  if (f > 9.99) for (int i = 0; i < 6; i++) { // what is left of the blot
-    float k = float(i);
-    s = min(s, drawRound(p - drawAt(k * 1.1 + key, 0.10 + 0.16 * drawPick(k, key + 11.0)), 0.13 * (1.0 - (f - 9.5) / 4.6) * (0.5 + 0.7 * drawPick(k, key + 12.0)), 0.2, k));
-  }
-  // Coloured edges of the printing plates: cyan above left, pink below right.
-  float slip = 0.022, edge = noise(p * 4.0 + key) * 0.014;
-  drawLay(d, s - slip - edge, dot(p, vec2(-0.6, 0.8)) > 0.0 ? CYANIC : PINKY, 1.0, 0.0);
-  drawLay(d, s, INKED, 0.5, 0.0);
-  if (f < 10.0 && s < -0.03) {
-    float up = atan(p.y, p.x), l = length(p) - body * 0.68;
-    drawLay(d, min(abs(l) - body * 0.09 * sin(clamp((up - 1.7) / 1.2, 0.0, 1.0) * PI) + (up < 1.7 || up > 2.9 ? 0.1 : 0.0), length(p - drawAt(1.35, body * 0.68)) - body * 0.07), PAPERY, 2.0, 0.0);
+  drawInk(d, s);
+  if (f < 9.0 && s < -0.035) { // wet light: a broken brush mark along the upper left
+    float a = atan(p.y, p.x), part = clamp((a - 1.5) / 1.4, 0.0, 1.0);
+    drawLay(d, abs(length(p) - 0.215) - 0.030 * sin(PI * part) * step(0.40, noise(vec2(a * 6.0, key))), PAPERY, 2.0, 0.0);
   }
   return d;
 }` },
@@ -208,19 +222,38 @@ Drawn fx_feathers(vec2 p, float age, float drawing, float seed) {
   rainRing: { loop: false, seconds: 0.65, glsl: /* glsl */`
 Drawn fx_rainRing(vec2 p, float age, float drawing, float seed) {
   Drawn d = drawNone();
-  float f = age * 8.0, key = seed * 50.0 + 103.0;
-  p.y += 0.45;
+  float f = age * 8.0, key = floor(seed * 50.0) + 103.0;
+  p += vec2(0.06, 0.48);
   vec2 ground = p * vec2(1.0, 3.0);
-  if (f < 0.99) { drawLay(d, drawTaper(p, vec2(0.0, 0.10), vec2(0.10, 1.25), 0.06), PAPERY, 1.0, 0.032); return d; }
-  float t = f - 1.0;
-  drawLay(d, drawRing(ground, 0.84 - 0.62 * exp(-t * 0.45), 0.085 - t * 0.010, 5.0, t < 2.0 ? 0.0 : (t - 1.0) * 0.14, key) * 0.5, PAPERY, 1.0, 0.026 - t * 0.0015);
-  if (t > 1.0) drawLay(d, drawRing(ground, 0.52 - 0.5 * exp(-(t - 1.0) * 0.4), 0.06 - t * 0.006, 4.0, (t - 1.0) * 0.15, key + 1.0) * 0.5, CYANIC, 1.0, 0.02);
-  if (t < 4.0) for (int i = 0; i < 6; i++) { // a small crown, then its beads
-    float k = float(i), side = (k - 2.5) / 2.5;
-    vec2 at = vec2(side * (0.14 + t * 0.10), (0.42 + 0.3 * drawPick(k, key)) * (t + 0.6) * 0.62 * (1.0 - t * 0.23));
-    if (t < 0.99) drawLay(d, drawTaper(p, vec2(side * 0.10, 0.0), at * 1.35, 0.055), CYANIC, 1.0, 0.026);
-    else drawLay(d, drawTaper(p, at, at + vec2(-side * 0.05, t < 2.0 ? -0.10 : 0.10), 0.036 - t * 0.004), CYANIC, 1.0, 0.022);
+  if (f < 0.99) { // the drop, a slanted stroke with its weight at the bottom
+    drawLay(d, drawDash(p, vec2(0.30, 1.32), vec2(0.0, 0.03), 0.060, 0.90), PAPERY, 2.0, 0.026);
+    drawInk(d, (length(ground) - 0.20) * 0.33);
+    return d;
   }
+  float t = f - 1.0, l = length(ground);
+  vec2 way = ground / max(l, 1e-4);
+  // Two wave rims, each a brush line that swells in front and breaks behind; black under them, paper on top.
+  for (int i = 0; i < 2; i++) {
+    float late = t - float(i) * 1.4, r = 0.84 - 0.62 * exp(-late * 0.55);
+    if (late < 0.0) continue;
+    float press = 0.125 * exp(-late * 0.26) * smoothstep(0.18, 0.60, noise(way * 1.5 + key + float(i) * 7.0) - 0.24 * way.y - late * 0.045);
+    float rim = abs(l - r * (1.0 + 0.05 * (noise(way * 1.9 + key) - 0.5))) - press;
+    if (press > 0.004) { drawInk(d, (abs(l - r - 0.055) - press * 1.1) * 0.33); drawLay(d, rim * 0.33, i == 0 ? PAPERY : CYANIC, 1.0, 0.0); }
+  }
+  if (t < 3.99) { // the water answers: a crooked crown, then one tall bead on a neck
+    float s = 9.0;
+    if (t < 1.99) for (int i = 0; i < 7; i++) {
+      float k = float(i), side = (k - 3.0) / 3.0, luck = drawPick(k, key), tall = (i == 4 ? 0.62 : 0.14 + 0.28 * luck) * (t < 1.0 ? 0.8 : 1.0);
+      s = drawMelt(s, drawTaper(p, vec2(side * 0.15, 0.0), vec2(side * (0.30 + 0.06 * t), tall), 0.070), 0.05);
+      if (t > 0.99) s = min(s, length(p - vec2(side * 0.42, tall + 0.08)) - 0.034 * luck);
+    } else {
+      float tall = t < 3.0 ? 0.50 : 0.26;
+      s = drawMelt(drawTaper(p, vec2(0, -0.02), vec2(0.02, tall), 0.10), length(p - vec2(0.03, tall + (t < 3.0 ? 0.02 : 0.34))) - 0.062, t < 3.0 ? 0.10 : 0.01);
+    }
+    drawLay(d, max(s, -p.y - 0.04), CYANIC, p.x > 0.02 ? 0.5 : 1.0, 0.026);
+    drawLay(d, max(s + 0.022, p.x + 0.02 - 0.12 * p.y), PAPERY, 2.0, 0.0);
+  }
+  if (t > 1.0) drawInk(d, drawFlecks(p - vec2(0, 0.10), PI * 0.5, 2.4, 0.20, 0.34 + 0.08 * t, 0.036 * (1.0 - t / 7.4), 2.0, key + 3.0));
   return d;
 }` },
 
@@ -246,47 +279,56 @@ Drawn fx_confetti(vec2 p, float age, float drawing, float seed) {
 }` },
 
   sprayTag: { loop: false, seconds: 2.4, glsl: /* glsl */`
-/** Corners of the tag, a crooked mark sprayed in one go. */
-vec2 sprayTag_corner(float i, float key) {
-  vec2 c = i < 1.0 ? vec2(-0.56, 0.12) : i < 2.0 ? vec2(-0.32, 0.52) : i < 3.0 ? vec2(-0.12, 0.02) : i < 4.0 ? vec2(0.10, 0.54) : i < 5.0 ? vec2(0.30, 0.04) : i < 6.0 ? vec2(0.56, 0.48) : vec2(-0.52, -0.22);
-  return c + (vec2(drawPick(i, key), drawPick(i, key + 1.0)) - 0.5) * 0.14;
-}
-float sprayTag_blob(vec2 p, float done, float key) {
-  float s = 9.0;
-  for (int i = 0; i < 6; i++) {
-    float k = float(i), part = clamp(done - k, 0.0, 1.0);
-    if (part <= 0.0) break;
-    vec2 a = i == 5 ? vec2(0.50, -0.13) : sprayTag_corner(k, key), b = sprayTag_corner(k + 1.0, key);
-    s = drawMelt(s, segment(p, a, mix(a, b, part)) - (i == 5 ? 0.045 : 0.105), 0.05);
+/** The arm's path: a wave that gathers speed and shoots up to the right. A gesture, not a letter. */
+vec2 sprayTag_arm(float u) { return vec2(-0.76 + 1.22 * u + 0.10 * sin(u * 6.3), -0.12 + 0.75 * u * u * u - 0.27 * sin(u * 6.6 + 0.4) * (1.0 - 0.6 * u)); }
+/** Distance to the sprayed line up to 'done' (x) and where on the path that is (y). */
+vec2 sprayTag_line(vec2 p, float done) {
+  vec2 best = vec2(9.0, 0.0);
+  for (int half_ = 0; half_ < 2; half_++) for (int i = 0; i < 12; i++) {
+    float u = (float(i) + 12.0 * float(half_)) / 24.0, v = min(u + 1.0 / 24.0, done);
+    if (u >= done) break;
+    vec2 k = drawAlong(p, sprayTag_arm(u), sprayTag_arm(v));
+    if (k.y < best.x) best = vec2(k.y, mix(u, v, k.x));
   }
-  return s;
+  if (done > 0.93) { // it ends in an arrowhead, two hard strokes
+    vec2 tip = sprayTag_arm(1.0) + vec2(0.13, 0.13);
+    float barbs = min(segment(p, tip, tip + vec2(-0.40, -0.03)), segment(p, tip, tip + vec2(-0.03, -0.42)));
+    if (barbs < best.x) best = vec2(barbs, 0.90);
+  }
+  return best;
 }
 Drawn fx_sprayTag(vec2 p, float age, float drawing, float seed) {
   Drawn d = drawNone();
-  float f = age * 29.0, key = floor(seed * 50.0) + 109.0, done = min(f + 1.0, 7.0), gone = clamp((f - 23.0) / 6.0, 0.0, 1.0);
-  float s = sprayTag_blob(p, done, key) + (noise(p * 26.0 + key) - 0.5) * 0.022, drip = 9.0;
-  for (int i = 0; i < 7; i++) {
-    float k = float(i), x = -0.54 + k * 0.17 + 0.06 * drawPick(k, key + 2.0), t = f - 4.0 - 6.0 * drawPick(k, key + 3.0), wide = 0.020 + 0.016 * drawPick(k, key + 4.0);
-    if (t < 0.0) continue;
-    float top = mod(k, 2.0) < 0.5 ? 0.08 : 0.0, low = max(top - 0.62 * (1.0 - exp(-t * 0.13)) * (0.6 + 0.6 * drawPick(k, key + 5.0)) - 0.1, -0.86);
-    vec2 u = drawAlong(p, vec2(x, mix(top, low, gone)), vec2(x, low));
-    drip = min(drip, min(u.y - wide * mix(1.0, 0.6, u.x), length(p - vec2(x, low)) - wide * 1.25 * (1.0 - gone)));
+  float f = age * 29.0, key = floor(seed * 50.0) + 109.0;
+  float done = clamp((f + 1.0) / 6.0, 0.0, 1.0), worn = clamp((f - 20.0) / 9.0, 0.0, 1.0);
+  vec2 q = turn(p, -0.10) + vec2(0.02, -0.06), k = sprayTag_line(q, done);
+  // The can is held close in the loop and far away in the tail: a fat hard line turns into a wide soft mist.
+  float fat = 0.135 * (0.70 + 0.45 * sin(PI * clamp(k.y * 1.25, 0.0, 1.0))) * (1.0 - 0.35 * smoothstep(0.7, 1.0, k.y)), s = k.x - fat;
+  float under = sprayTag_line(q + vec2(-0.050, 0.060), done).x - fat; // a hard black block behind
+  float grain_ = noise(p * 60.0 + key) * 0.6 + noise(p * 27.0 + key) * 0.4;
+  if (s < 0.16 && s > 0.0 && max(abs(p.x), abs(p.y)) < 0.95 && grain_ > 0.56 + s * 2.2 - 0.06 * smoothstep(0.5, 1.0, k.y)) drawLay(d, -1.0, PINKY, 1.0, 0.0);
+  drawInk(d, under);
+  for (int i = 0; i < 7; i++) { // paint runs where the can lingered, each run at its own pace
+    float n = float(i), luck = drawPick(n, key + 2.0), u = 0.04 + 0.13 * n + 0.05 * luck, late = f - 5.0 - 5.0 * drawPick(n, key + 3.0);
+    if (late < 0.0 || luck < 0.25) continue;
+    vec2 a = sprayTag_arm(u) - vec2(0, 0.08);
+    float long_ = min((0.10 + 0.55 * luck * luck) * (1.0 - exp(-late * 0.28)), a.y + 0.86), r = 0.012 + 0.020 * luck;
+    vec2 o = drawAlong(q, a, a - vec2(0.0, max(long_, 0.0)));
+    s = drawMelt(s, min(o.y - r * (1.2 - 0.5 * o.x), length(q - a + vec2(0, long_)) - r * 1.4), 0.035);
   }
-  s = drawMelt(s, drip, 0.045);
-  // Loose spray lands around the line as specks; at the end only specks are left.
-  vec2 g = p * 17.0, c = floor(g);
-  float speck = length(g - c - 0.5 - (hash2(c + key) - 0.5) * 0.9) / 17.0, chance = hash(c + key + 9.0), size = 0.024 * chance;
-  if (gone > 0.0) s = max(s, (noise(p * 7.0 + key) - 1.05 + gone * 1.15) * 0.14);
-  bool loose = s > 0.0 && s < 0.17 * chance && chance > 0.35 + 0.65 * gone && speck < size;
-  if (loose) { d.cover = 1.0; d.base = PINKY; d.light = 0.5; }
-  drawLay(d, s, PINKY, 0.5, 0.0);
-  if (s < 0.0 && s > -0.03 && drip > 0.012) { d.base = VIOLETY; d.light = 0.0; }
-  float lit = sprayTag_blob(p + vec2(0.028, -0.034), done, key) + 0.078 + 0.03 * noise(p * 12.0);
-  if (s < -0.035) drawLay(d, lit, YELLOWY, 1.0, 0.0);
-  if (f < 5.99) { // the can's cone of mist at the point it has reached
-    vec2 tip = mix(sprayTag_corner(floor(f + 0.99), key), sprayTag_corner(min(floor(f + 0.99) + 1.0, 6.0), key), 0.0);
-    drawLay(d, drawStar(p - tip, 12.0, 0.10, 0.21, 0.4, key + drawing), PAPERY, 2.0, 0.0);
+  if (s < 0.0) {
+    // Two colours fade into each other through dots, and a dry highlight follows the arm.
+    float up = (q.y + 0.10) * 1.5 + 0.5;
+    d.cover = 1.0; d.line = 0.0; d.light = 1.0; d.base = PINKY;
+    if (drawScreen(p, 0.055, up - 0.15) < 0.0) d.base = YELLOWY;
+    if (abs(k.x - fat * 0.42) < 0.020 && q.y > -0.12 && noise(vec2(k.y * 30.0, 2.0) + key) > 0.36) { d.base = PAPERY; d.light = 2.0; }
+    if (s > -0.020) drawInk(d, -1.0);
   }
+  if (done < 1.0) { // the mist at the nozzle
+    vec2 tip = sprayTag_arm(done);
+    drawLay(d, drawScreen(p, 0.050, 0.75 - length(q - tip) * 3.2), PAPERY, 2.0, 0.0);
+  }
+  if (worn > 0.0 && d.cover > 0.5 && drawEaten(-1.0, p, vec2(0.4, -0.9), 0.060, worn, key) > 0.0) d = drawNone(); // scrubbed off the wall
   return d;
 }` },
 
@@ -311,6 +353,61 @@ Drawn fx_bubbles(vec2 p, float age, float drawing, float seed) {
       vec2 o = turn(q, -(floor(a) + 0.5) / 7.0 * 2.0 * PI);
       drawLay(d, drawDash(o, vec2(r * 0.95, 0), vec2(r * 1.45, 0), 0.022, 0.6), PAPERY, 1.0, 0.018);
     }
+  }
+  return d;
+}` },
+
+  groundBreak: { loop: false, seconds: 1.5, glsl: /* glsl */`
+Drawn fx_groundBreak(vec2 p, float age, float drawing, float seed) {
+  Drawn d = drawNone();
+  float f = age * 18.0, key = floor(seed * 50.0) + 233.0;
+  p *= 1.27;
+  p.y += 0.42;
+  vec2 ground = p * vec2(1.0, 2.7);
+  float a = atan(ground.y, ground.x + 1e-5), l = length(ground);
+  vec2 way = ground / max(l, 1e-4);
+  if (f < 0.99) {
+    drawInk(d, drawStar(ground, 15.0, 0.20, 0.88, 0.7, key) * 0.4);
+    drawLay(d, drawStar(ground, 9.0, 0.10, 0.50, 0.6, key + 1.0) * 0.4, PAPERY, 2.0, 0.0);
+    return d;
+  }
+  float t = f - 1.0, sink = clamp((t - 10.0) / 5.6, 0.0, 1.0), rise = (t < 1.0 ? 0.75 : t < 2.0 ? 1.18 : t < 3.0 ? 0.94 : 1.0) * (1.0 - sink);
+  // Cracks: crooked wedges that run out from the middle, few long, many short.
+  float slots = 15.0, crooked = a + 0.16 * (drawJag(l * 7.0 + 3.0, key + floor(a * 2.4)) - 0.5) * min(l * 2.0, 1.0), n = crooked / (2.0 * PI) * slots + slots, slot = mod(floor(n), slots), luck = drawPick(slot, key);
+  float far = min(0.34 + 0.62 * luck, 0.94) * (t < 1.0 ? 0.8 : 1.0) * (1.0 - 0.95 * sink);
+  drawInk(d, max((abs(fract(n) - 0.5) - 0.20 * (1.0 - l / far)) * l * 0.42, l - far));
+  drawInk(d, (l - 0.26 * rise * (0.9 + 0.3 * noise(way * 2.0 + key))) * 0.37);
+  // Slabs of road tip up round the hole, far ones first. Each has a lit face, a thick dark side, and hatching.
+  for (int i = 0; i < 11; i++) {
+    float k = float(i), pick_ = drawPick(k, key + 2.0), order = k / 10.0, side = mod(k, 2.0) * 2.0 - 1.0;
+    float around = PI * 0.5 + side * PI * (order * 0.86 + 0.06 + 0.07 * pick_), size = (0.11 + 0.17 * pick_ * pick_) * (i == 7 ? 1.5 : 1.0);
+    vec2 out_ = vec2(cos(around), sin(around) * 0.37), at = out_ * (0.42 + 0.18 * drawPick(k, key + 3.0));
+    float up = rise * (0.75 + 0.9 * pick_) * size * 1.5;
+    vec2 along = vec2(size * (0.70 + 0.35 * drawPick(k, key + 4.0)), (drawPick(k, key + 9.0) - 0.5) * size * 0.7), tip = vec2(out_.x * size * 1.3 * min(rise, 1.0), up);
+    vec2 A = at - along, B = at + along, C = B + tip * (0.70 + 0.45 * drawPick(k, key + 5.0)) - along * 0.3, D = A + tip * (0.70 + 0.45 * drawPick(k, key + 6.0)) + along * 0.2;
+    vec2 thick = vec2(0.035 * side, -0.055) * min(rise, 1.0);
+    if (rise < 0.08) continue;
+    float face = max(max(dot(p - A, normalize(vec2((B - A).y, -(B - A).x))), dot(p - B, normalize(vec2((C - B).y, -(C - B).x)))), max(dot(p - C, normalize(vec2((D - C).y, -(D - C).x))), dot(p - D, normalize(vec2((A - D).y, -(A - D).x)))));
+    vec2 o = p - thick;
+    float back = max(max(dot(o - A, normalize(vec2((B - A).y, -(B - A).x))), dot(o - B, normalize(vec2((C - B).y, -(C - B).x)))), max(dot(o - C, normalize(vec2((D - C).y, -(D - C).x))), dot(o - D, normalize(vec2((A - D).y, -(A - D).x)))));
+    drawLay(d, back, PLUMY, 0.0, 0.020);
+    if (back < 0.0 && drawHatch(p, 1.3, 0.028, 0.6, k) < 0.0) drawInk(d, -1.0);
+    bool lit = out_.x > -0.02; // light from the upper left falls on faces turned to it
+    drawLay(d, face, lit ? PAPERY : VIOLETY, lit ? 1.0 : 0.5, 0.020);
+    if (face < 0.0 && drawScreen(p, 0.042, (at.y + size * 0.9 - p.y) * (lit ? 2.0 : 0.0)) < 0.0) { d.base = VIOLETY; d.light = 0.5; }
+    if (face < 0.0 && !lit && drawHatch(p, 0.9, 0.032, 0.8 - (p.y - at.y) * 4.0, k) < 0.0) drawInk(d, -1.0);
+  }
+  for (int i = 0; i < 12; i++) { // rubble goes up, turns over and falls back
+    float k = float(i), pick_ = drawPick(k, key + 7.0), vx = (drawPick(k, key + 8.0) - 0.5) * 0.16, vy = 0.15 + 0.16 * drawPick(k, key + 9.0), late = t + 0.5;
+    vec2 at = vec2(vx * late, 0.10 + vy * late - 0.0165 * late * late);
+    if (at.y < 0.0 || abs(at.x) > 1.05 || at.y > 1.45) continue;
+    vec2 o = turn(p - at, k + late * (pick_ - 0.4) * 1.5);
+    float size = 0.018 + 0.085 * pick_ * pick_ * pick_, s = drawPolygon(o, 5.0, size, key + k);
+    drawLay(d, s, o.x + o.y < size * 0.1 ? PAPERY : VIOLETY, 1.0, size > 0.04 ? 0.020 : 0.012);
+  }
+  if (t < 7.0) { // dust breathes out along the ground
+    float puff = drawScreen(p, 0.060, (1.0 - abs(l - 0.45 - t * 0.055) * 2.6) * (0.62 - t * 0.085) * smoothstep(0.30, 0.65, noise(way * 1.6 + key)) - drawFrame(p));
+    if (d.cover < 0.5) drawLay(d, puff, ORANGEY, 1.0, 0.0);
   }
   return d;
 }` },
