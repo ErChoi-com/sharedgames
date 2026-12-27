@@ -11,8 +11,8 @@
 //   glsl:    text, or ({ options, used, stage, data }) => text. It reads inputs and sets outputs by their code names.
 import { LAYERS, PLACES } from '../shaders/layers.js';
 
-/** Vector units on the page: 1 is this many design units, so Blender's usual scales look right. */
-export const PAGE_UNIT = 100;
+/** Vector units on the page: 1 is this many design units, so Blender's usual scales look right. A power of two loses no digits. */
+export const PAGE_UNIT = 128;
 export const TYPES = ['float', 'vector', 'color'];
 export const CATEGORIES = ['Input', 'Texture', 'Color', 'Vector', 'Converter', 'Comic', 'Group', 'Layout', 'Output'];
 export const MAX_POINTS = 8;    // on a curve

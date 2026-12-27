@@ -21,7 +21,8 @@ const PARTS = 'xyzw';
 
 /** Checks a look from a person or a file. Returns a complete copy, or throws with the reason. */
 export function checkLook(look) {
-  if (!look || !Array.isArray(look.layers) || !look.layers.length) throw new Error('a look needs a list of layers');
+  if (look?.graph) look = { ...look, layers: [] };   // the graph itself is checked when it is compiled
+  else  if (!look || !Array.isArray(look.layers) || !look.layers.length) throw new Error('a look needs a list of layers');
   const number = (value, fallback, name) => {
     const result = value ?? fallback;
     if (!Number.isFinite(result)) throw new Error(`${name} must be a number`);
@@ -43,7 +44,7 @@ export function checkLook(look) {
       })),
     };
   });
-  return { layers, line: number(look.line, 1, 'line'), slip: number(look.slip, 0, 'slip'), slipFar: number(look.slipFar, 1, 'slipFar'), cutout: look.cutout ? 1 : 0, stick: look.stick ? 1 : 0, halo: look.halo ?? true ? 1 : 0 };
+  return { ...(look.graph && { graph: look.graph }), layers, line: number(look.line, 1, 'line'), slip: number(look.slip, 0, 'slip'), slipFar: number(look.slipFar, 1, 'slipFar'), cutout: look.cutout ? 1 : 0, stick: look.stick ? 1 : 0, halo: look.halo ?? true ? 1 : 0 };
 }
 
 function functionOf(name) {
@@ -56,11 +57,19 @@ function functionOf(name) {
 }
 
 /** GLSL for the given looks (checked, by name). `look` numbers follow their order; settings come from tLayers. */
-export function compileLooks(looks) {
+export function compileLooks(looks, compileGraph) {
   const names = Object.keys(looks);
   const used = new Set(names.flatMap(name => looks[name].layers.map(({ layer }) => layer)));
   let column = 0;
+  const functions = {}, nooks = new Set();
   const bodies = names.map((name, number) => {
+    if (looks[name].graph) {
+      const { functions: own, warp, body, columns, readsNook } = compileGraph(looks[name].graph, { firstColumn: column });
+      column += columns;
+      Object.assign(functions, own);
+      if (readsNook) nooks.add(name);
+      return { number, warps: warp, draws: body };
+    }
     const warps = [], draws = [];
     for (const { layer, where } of looks[name].layers) {
       const settings = `settings(${column++})`;
@@ -78,10 +87,11 @@ float lineScale(int look) { return ${pick('line')}; }
 float slipOf(int look) { return ${pick('slip')}; }
 float slipFarOf(int look) { return ${pick('slipFar')}; }
 float stickOf(int look) { return ${pick('stick')}; }
-float nookOf(int look) { return ${names.map((name, i) => `${i === names.length - 1 ? '' : `look == ${i} ? `}${looks[name].layers.some(({ layer }) => LAYERS[layer].glsl.includes('m.nook')) ? '1.0' : '0.0'}`).join(' : ')}; }
+float nookOf(int look) { return ${names.map((name, i) => `${i === names.length - 1 ? '' : `look == ${i} ? `}${nooks.has(name) || looks[name].layers.some(({ layer }) => LAYERS[layer].glsl.includes('m.nook')) ? '1.0' : '0.0'}`).join(' : ')}; }
 float haloOf(int look) { return ${pick('halo')}; }
 float cutoutOf(int look) { return ${pick('cutout')}; }
 ${[...used].map(functionOf).join('\n')}
+${Object.values(functions).join('\n')}
 vec2 warpLook(int look, vec2 px) { vec2 p = px / uPixel; ${branch('warps', '')}
  return p * uPixel; }
 vec3 drawLook(int look, Mark m) { vec3 color = m.base; ${branch('draws', 'mat4 s; ')}
@@ -92,11 +102,17 @@ vec3 drawLook(int look, Mark m) { vec3 color = m.base; ${branch('draws', 'mat4 s
 const channel = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
 
 /** The settings of all layers as one image: a column per layer. Returns { data, width, height }. */
-export function layerSettings(looks) {
-  const layers = Object.values(looks).flatMap(look => look.layers);
+export function layerSettings(looks, compileGraph) {
+  // A graph brings finished columns of 16 numbers; a layer is written into one.
+  const layers = Object.values(looks).flatMap(look => {
+    if (!look.graph) return look.layers;
+    const { data, columns } = compileGraph(look.graph);
+    return Array.from({ length: columns }, (_, i) => ({ column: data.subarray(i * 16, i * 16 + 16) }));
+  });
   const data = new Float32Array(layers.length * ROWS * 4);
-  layers.forEach(({ params, tints, strength }, x) => {
+  layers.forEach(({ column, params, tints, strength }, x) => {
     const put = (row, i, value) => { data[(row * layers.length + x) * 4 + i] = value; };
+    if (column) { column.forEach((value, i) => put(i >> 2, i & 3, value)); return; }
     Object.values(params).forEach((value, i) => put(i >> 2, i & 3, value));
     Object.values(tints).forEach((tint, i) => [0, 1, 2].forEach(c => put(2 + i, c, channel(tint, c))));
     put(2, 3, strength);

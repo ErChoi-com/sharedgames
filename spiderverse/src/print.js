@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { LOOKS } from './looks.js';
 import { commonShader } from './shaders/common.js';
 import { checkLook, compileLooks, layerSettings } from './shaders/layers.js';
+import { compilePageGraph } from './nodes/compile.js';
 
 const SHADOW_SIZE = 2048;
 const DRAWN_LIMIT = 8;       // effects drawn at once
@@ -610,7 +611,7 @@ export class PrintRenderer {
     this.#compile();
   }
 
-  /** Changes settings of one layer without compiling. */
+  /** Changes settings of one layer without compiling. A look made of nodes is changed with setLook. */
   tune(name, layerIndex, { params = {}, tints = {}, strength } = {}) {
     this.#lookNumber(name);
     const look = this.#looks[name], old = look.layers[layerIndex];
@@ -623,14 +624,18 @@ export class PrintRenderer {
   }
 
   #compile() {
-    this.page.material.fragmentShader = printShader(compileLooks(this.#looks), this.#effects.effectShader);
-    this.page.material.needsUpdate = true;
+    const shader = printShader(compileLooks(this.#looks, compilePageGraph), this.#effects.effectShader);
+    // New numbers alone need no new shader.
+    if (shader !== this.page.material.fragmentShader) {
+      this.page.material.fragmentShader = shader;
+      this.page.material.needsUpdate = true;
+    }
     this.#writeSettings();
   }
 
   #writeSettings() {
     this.uniforms.tLayers.value?.dispose();
-    const { data, width, height } = layerSettings(this.#looks);
+    const { data, width, height } = layerSettings(this.#looks, compilePageGraph);
     const settings = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType);
     settings.needsUpdate = true;
     this.uniforms.tLayers.value = settings;

@@ -1,5 +1,5 @@
 // Graphs that show what a stack of layers cannot do. Each is
-// { title, about, kind: 'page' | 'surface', graph, scene? }; scene: { subject, city? } suits it in the preview.
+// { title, about, kind: 'page' | 'surface', graph, scene }; scene: { subject, city? } suits it in the preview.
 import { graphFromLook } from './compile.js';
 import { checkGraph } from './check.js';
 import { arrangeGraph } from './layout.js';
@@ -29,7 +29,7 @@ function lookGroup(look, takesColor = false) {
 }
 
 const windHatching = {
-  title: 'Hatching in the wind', about: 'A noise texture turns the pen strokes, so shade flows like hair', scene: { subject: 'cast:courier' }, kind: 'page',
+  title: 'Hatching in the wind', about: 'A noise texture turns the pen strokes, so shade flows like hair', kind: 'page',
   graph: {
     nodes: [
       node('texCoord', 'place'), node('noise', 'wind', { Scale: 0.7, Detail: 0, Distortion: 0.3 }, { dimensions: '2D' }),
@@ -138,11 +138,11 @@ const graffiti = {
   graph: {
     nodes: [
       node('texCoord', 'place'), node('separateXyz', 'parts'), node('math', 'round', {}, { operation: 'Add' }), node('combineXyz', 'wall'),
-      node('brick', 'bricks', { Color1: '#a83a4c', Color2: '#6e2444', Mortar: '#d9b9a0', Scale: 0.55, 'Mortar Size': 0.02 }),
+      node('brick', 'bricks', { Color1: '#a83a4c', Color2: '#6e2444', Mortar: '#d9b9a0', Scale: 0.32, 'Mortar Size': 0.025 }),
       node('noise', 'cloud', { Scale: 0.2, Detail: 1, Distortion: 0.8 }), node('colorRamp', 'tags', {}, { interpolation: 'Constant', stops: stops([0, '#12d8f0'], [0.42, '#ff1a6b'], [0.55, '#ffd21f']) }),
       node('noise', 'where', { Scale: 0.14, Detail: 2, Roughness: 0.5 }), node('math', 'sprayed', { B: 0.52 }, { operation: 'Greater Than' }),
       node('mix', 'paint'), node('mix', 'joints', { Factor: 0.35 }, { blend: 'Multiply' }), node('mapRange', 'line', { 'To Min': 0.2, 'To Max': 0.6 }),
-      node('invert', 'low'), node('bump', 'relief', { Strength: 0.8, Distance: 0.1 }), node('surfaceOutput', 'out', { 'Brush Size': 0.25 }),
+      node('invert', 'low'), node('bump', 'relief', { Strength: 0.2, Distance: 0.1 }), node('surfaceOutput', 'out', { 'Brush Size': 0.25 }),
     ],
     links: wires('place.Object > parts.Vector', 'parts.X > round.A', 'parts.Z > round.B', 'round.Value > wall.X', 'parts.Y > wall.Y', 'wall.Vector > bricks.Vector', 'place.Object > cloud.Vector', 'cloud.Factor > tags.Factor',
       'place.Object > where.Vector', 'where.Factor > sprayed.A', 'bricks.Color > paint.A', 'tags.Color > paint.B', 'sprayed.Value > paint.Factor', 'paint.Result > joints.A', 'bricks.Color > joints.B', 'joints.Result > out.Color',
@@ -163,4 +163,4 @@ const rust = {
 };
 
 export const EXAMPLES = Object.fromEntries(Object.entries({ windHatching, twoWorlds, distantDots, lightInk, glitch, cosmic, graffiti, rust })
-  .map(([name, example]) => [name, { ...example, graph: arrangeGraph(checkGraph(example.graph, example.kind)) }]));
+  .map(([name, example]) => [name, { scene: { subject: 'cast:courier' }, ...example, graph: arrangeGraph(checkGraph(example.graph, example.kind)) }]));

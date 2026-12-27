@@ -135,7 +135,7 @@ ${SURFACE} {
   float reach = (0.5 - b.y) / 1.0;
   if (run > 0.46 + reach * 0.42) color = mix(color, uStain, 0.42);
   // The trowel and later coats of paint left broad strokes.
-  vec3 coat = strokes(f.at + 9.0, 0.42, 3.2, 1.45, 0.25);
+  vec3 coat = shows(f, 0.3) > 0.0 ? strokes(f.at + 9.0, 0.42, 3.2, 1.45, 0.25) : vec3(0.5);
   color *= mix(1.0, coat.x > 0.72 ? 0.86 : coat.x < 0.25 ? 1.08 : 1.0, shows(f, 0.3));
   if (coat.x > 0.4 && coat.z > 0.68) color = mix(color, uStain, 0.18 * shows(f, 0.1));
   // Tie holes near the corners.

@@ -1,0 +1,158 @@
+<?xml version="1.0"?>
+<materialx version="1.39">
+  <nodegraph name="NG_comic_ink">
+    <input name="paint" type="color3" value="1, 0.0103298, 0.147027" uiname="Paint" />
+    <input name="shadow" type="color3" value="0.104616, 0.0395462, 0.351533" uiname="Shadow colour" />
+    <input name="dot_ink" type="color3" value="1, 0.930111, 0.708376" uiname="Dot colour" />
+    <input name="sun" type="vector3" value="0.55, 0.62, 0.56" uiname="Direction to the light" />
+    <input name="edge" type="float" value="0.4" uiname="Shadow edge" />
+    <input name="dot_size" type="float" value="0.0138" uiname="Dot spacing in metres" />
+    <normal name="normal" type="vector3">
+      <input name="space" type="string" value="world" />
+    </normal>
+    <normalize name="normalize" type="vector3">
+      <input name="in" type="vector3" interfacename="sun" />
+    </normalize>
+    <dotproduct name="dotproduct" type="float">
+      <input name="in1" type="vector3" nodename="normal" />
+      <input name="in2" type="vector3" nodename="normalize" />
+    </dotproduct>
+    <multiply name="multiply" type="float">
+      <input name="in1" type="float" nodename="dotproduct" />
+      <input name="in2" type="float" value="0.5" />
+    </multiply>
+    <add name="add" type="float">
+      <input name="in1" type="float" nodename="multiply" />
+      <input name="in2" type="float" value="0.5" />
+    </add>
+    <position name="position" type="vector3">
+      <input name="space" type="string" value="object" />
+    </position>
+    <extract name="extract" type="float">
+      <input name="in" type="vector3" nodename="position" />
+      <input name="index" type="integer" value="0" />
+    </extract>
+    <extract name="extract2" type="float">
+      <input name="in" type="vector3" nodename="position" />
+      <input name="index" type="integer" value="1" />
+    </extract>
+    <extract name="extract3" type="float">
+      <input name="in" type="vector3" nodename="position" />
+      <input name="index" type="integer" value="2" />
+    </extract>
+    <normal name="normal2" type="vector3">
+      <input name="space" type="string" value="object" />
+    </normal>
+    <extract name="extract4" type="float">
+      <input name="in" type="vector3" nodename="normal2" />
+      <input name="index" type="integer" value="0" />
+    </extract>
+    <absval name="absval" type="float">
+      <input name="in" type="float" nodename="extract4" />
+    </absval>
+    <extract name="extract5" type="float">
+      <input name="in" type="vector3" nodename="normal2" />
+      <input name="index" type="integer" value="1" />
+    </extract>
+    <absval name="absval2" type="float">
+      <input name="in" type="float" nodename="extract5" />
+    </absval>
+    <extract name="extract6" type="float">
+      <input name="in" type="vector3" nodename="normal2" />
+      <input name="index" type="integer" value="2" />
+    </extract>
+    <absval name="absval3" type="float">
+      <input name="in" type="float" nodename="extract6" />
+    </absval>
+    <max name="max" type="float">
+      <input name="in1" type="float" nodename="absval" />
+      <input name="in2" type="float" nodename="absval3" />
+    </max>
+    <max name="max2" type="float">
+      <input name="in1" type="float" nodename="absval2" />
+      <input name="in2" type="float" nodename="absval3" />
+    </max>
+    <ifgreatereq name="ifgreatereq" type="float">
+      <input name="value1" type="float" nodename="absval" />
+      <input name="value2" type="float" nodename="max2" />
+      <input name="in1" type="float" nodename="extract3" />
+      <input name="in2" type="float" nodename="extract" />
+    </ifgreatereq>
+    <ifgreatereq name="ifgreatereq2" type="float">
+      <input name="value1" type="float" nodename="absval2" />
+      <input name="value2" type="float" nodename="max" />
+      <input name="in1" type="float" nodename="extract3" />
+      <input name="in2" type="float" nodename="extract2" />
+    </ifgreatereq>
+    <combine2 name="combine2" type="vector2">
+      <input name="in1" type="float" nodename="ifgreatereq" />
+      <input name="in2" type="float" nodename="ifgreatereq2" />
+    </combine2>
+    <rotate2d name="rotate2d" type="vector2">
+      <input name="in" type="vector2" nodename="combine2" />
+      <input name="amount" type="float" value="28.6479" />
+    </rotate2d>
+    <divide name="divide" type="vector2">
+      <input name="in1" type="vector2" nodename="rotate2d" />
+      <input name="in2" type="float" interfacename="dot_size" />
+    </divide>
+    <floor name="floor" type="vector2">
+      <input name="in" type="vector2" nodename="divide" />
+    </floor>
+    <subtract name="subtract" type="vector2">
+      <input name="in1" type="vector2" nodename="divide" />
+      <input name="in2" type="vector2" nodename="floor" />
+    </subtract>
+    <subtract name="subtract2" type="vector2">
+      <input name="in1" type="vector2" nodename="subtract" />
+      <input name="in2" type="float" value="0.5" />
+    </subtract>
+    <magnitude name="magnitude" type="float">
+      <input name="in" type="vector2" nodename="subtract2" />
+    </magnitude>
+    <smoothstep name="smoothstep" type="float">
+      <input name="in" type="float" nodename="add" />
+      <input name="low" type="float" value="0.6" />
+      <input name="high" type="float" value="1" />
+    </smoothstep>
+    <multiply name="multiply2" type="float">
+      <input name="in1" type="float" nodename="smoothstep" />
+      <input name="in2" type="float" value="0.5" />
+    </multiply>
+    <sqrt name="sqrt" type="float">
+      <input name="in" type="float" nodename="multiply2" />
+    </sqrt>
+    <multiply name="multiply3" type="float">
+      <input name="in1" type="float" nodename="sqrt" />
+      <input name="in2" type="float" value="0.72" />
+    </multiply>
+    <multiply name="multiply4" type="color3">
+      <input name="in1" type="color3" interfacename="paint" />
+      <input name="in2" type="color3" interfacename="shadow" />
+    </multiply>
+    <ifgreatereq name="ifgreatereq3" type="color3">
+      <input name="value1" type="float" nodename="add" />
+      <input name="value2" type="float" interfacename="edge" />
+      <input name="in1" type="color3" interfacename="paint" />
+      <input name="in2" type="color3" nodename="multiply4" />
+    </ifgreatereq>
+    <mix name="mix" type="color3">
+      <input name="fg" type="color3" interfacename="paint" />
+      <input name="bg" type="color3" interfacename="dot_ink" />
+      <input name="mix" type="float" value="0.55" />
+    </mix>
+    <ifgreatereq name="ifgreatereq4" type="color3">
+      <input name="value1" type="float" nodename="magnitude" />
+      <input name="value2" type="float" nodename="multiply3" />
+      <input name="in1" type="color3" nodename="ifgreatereq3" />
+      <input name="in2" type="color3" nodename="mix" />
+    </ifgreatereq>
+    <output name="out" type="color3" nodename="ifgreatereq4" />
+  </nodegraph>
+  <surface_unlit name="SR_comic_ink" type="surfaceshader">
+    <input name="emission_color" type="color3" nodegraph="NG_comic_ink" output="out" />
+  </surface_unlit>
+  <surfacematerial name="comic_pink" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_comic_ink" />
+  </surfacematerial>
+</materialx>

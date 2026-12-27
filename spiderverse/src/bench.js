@@ -3,13 +3,16 @@ import * as THREE from 'three';
 import { CAST } from './cast.js';
 import { Figure } from './figure.js';
 import { propModel } from './kit/material.js';
-import { LOOKS } from './looks.js';
+import { LOOKS as STACKS } from './looks.js';
+import { EXAMPLES } from './nodes/examples.js';
 import { PrintRenderer, setLean } from './print.js';
 import { SCENES, STANCES } from './scenes.js';
 import * as effects from './shaders/effects.js';
 import { setSurfaceTime, surfaceMaterial } from './shaders/surfaces.js';
 
 const DESIGN_HEIGHT = 800;
+// The node examples can be asked for like any world.
+const LOOKS = { ...STACKS, ...Object.fromEntries(Object.entries(EXAMPLES).filter(([, { kind }]) => kind === 'page').map(([name, { graph }]) => [name, { graph }])) };
 const query = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas');
 THREE.ColorManagement.enabled = false;

@@ -1,0 +1,1558 @@
+#usda 1.0
+(
+    defaultPrim = "city_block"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "city_block" (
+    kind = "assembly"
+)
+{
+    def Xform "ground"
+    {
+        def Mesh "road" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-16, -0.1, -4.5), (16, 0, 4.5)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/navy>
+            point3f[] points = [(-16, -0.1, -4.5), (-16, -0.1, 4.5), (-16, 0, -4.5), (-16, 0, 4.5), (16, -0.1, -4.5), (16, -0.1, 4.5), (16, 0, -4.5), (16, 0, 4.5)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "pavement" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-16, -0.1, 4.4), (16, 0.15, 19.4)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/steel>
+            point3f[] points = [(-16, -0.1, 4.4), (-16, -0.1, 19.4), (-16, 0.15, 4.4), (-16, 0.15, 19.4), (16, -0.1, 4.4), (16, -0.1, 19.4), (16, 0.15, 4.4), (16, 0.15, 19.4)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-15, -0.005, -0.09), (-13, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(-15, -0.005, -0.09), (-15, -0.005, 0.09), (-15, 0.015, -0.09), (-15, 0.015, 0.09), (-13, -0.005, -0.09), (-13, -0.005, 0.09), (-13, 0.015, -0.09), (-13, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-11, -0.005, -0.09), (-9, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(-11, -0.005, -0.09), (-11, -0.005, 0.09), (-11, 0.015, -0.09), (-11, 0.015, 0.09), (-9, -0.005, -0.09), (-9, -0.005, 0.09), (-9, 0.015, -0.09), (-9, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-7, -0.005, -0.09), (-5, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(-7, -0.005, -0.09), (-7, -0.005, 0.09), (-7, 0.015, -0.09), (-7, 0.015, 0.09), (-5, -0.005, -0.09), (-5, -0.005, 0.09), (-5, 0.015, -0.09), (-5, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-3, -0.005, -0.09), (-1, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(-3, -0.005, -0.09), (-3, -0.005, 0.09), (-3, 0.015, -0.09), (-3, 0.015, 0.09), (-1, -0.005, -0.09), (-1, -0.005, 0.09), (-1, 0.015, -0.09), (-1, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(1, -0.005, -0.09), (3, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(1, -0.005, -0.09), (1, -0.005, 0.09), (1, 0.015, -0.09), (1, 0.015, 0.09), (3, -0.005, -0.09), (3, -0.005, 0.09), (3, 0.015, -0.09), (3, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_5" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(5, -0.005, -0.09), (7, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(5, -0.005, -0.09), (5, -0.005, 0.09), (5, 0.015, -0.09), (5, 0.015, 0.09), (7, -0.005, -0.09), (7, -0.005, 0.09), (7, 0.015, -0.09), (7, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_6" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(9, -0.005, -0.09), (11, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(9, -0.005, -0.09), (9, -0.005, 0.09), (9, 0.015, -0.09), (9, 0.015, 0.09), (11, -0.005, -0.09), (11, -0.005, 0.09), (11, 0.015, -0.09), (11, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "lane_7" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(13, -0.005, -0.09), (15, 0.015, 0.09)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+            rel material:binding = </city_block/Looks/paper>
+            point3f[] points = [(13, -0.005, -0.09), (13, -0.005, 0.09), (13, 0.015, -0.09), (13, 0.015, 0.09), (15, -0.005, -0.09), (15, -0.005, 0.09), (15, 0.015, -0.09), (15, 0.015, 0.09)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def "Looks"
+    {
+        def Material "navy"
+        {
+            token outputs:surface.connect = </city_block/Looks/navy/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.013702083, 0.013702083, 0.107023105)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:surface.connect = </city_block/Looks/steel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.21223076, 0.23839757, 0.47932017)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "paper"
+        {
+            token outputs:surface.connect = </city_block/Looks/paper/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9559733, 0.8713671, 0.70837575)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "brick"
+        {
+            token outputs:surface.connect = </city_block/Looks/brick/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.2541521, 0.023153367, 0.059511237)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "plum"
+        {
+            token outputs:surface.connect = </city_block/Looks/plum/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.08437621, 0.006048833, 0.14126329)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "lampYellow"
+        {
+            token outputs:surface.connect = </city_block/Looks/lampYellow/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 0.70837575, 0.099898726)
+                color3f inputs:emissiveColor = (1, 0.70837575, 0.099898726)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:surface.connect = </city_block/Looks/glass/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.010960094, 0.023153367, 0.14702727)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+
+        def Material "lampCyan"
+        {
+            token outputs:surface.connect = </city_block/Looks/lampCyan/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.019382361, 0.8307699, 1)
+                color3f inputs:emissiveColor = (0.019382361, 0.8307699, 1)
+                float inputs:roughness = 1
+                token outputs:surface
+            }
+        }
+    }
+
+    def Scope "buildings"
+    {
+        def Xform "building_1"
+        {
+            def Mesh "walls" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-14.5, 0.075, 8.75), (-3.5, 15.075, 19.25)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/brick>
+                point3f[] points = [(-14.5, 0.075, 8.75), (-14.5, 0.075, 19.25), (-14.5, 15.075, 8.75), (-14.5, 15.075, 19.25), (-3.5, 0.075, 8.75), (-3.5, 0.075, 19.25), (-3.5, 15.075, 8.75), (-3.5, 15.075, 19.25)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "roof_edge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-14.75, 14.95, 8.5), (-3.25, 15.15, 19.5)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/plum>
+                point3f[] points = [(-14.75, 14.95, 8.5), (-14.75, 14.95, 19.5), (-14.75, 15.15, 8.5), (-14.75, 15.15, 19.5), (-3.25, 14.95, 8.5), (-3.25, 14.95, 19.5), (-3.25, 15.15, 8.5), (-3.25, 15.15, 19.5)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.45, 1.15, 8.69), (-12.55, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampYellow>
+                point3f[] points = [(-13.45, 1.15, 8.69), (-13.45, 1.15, 8.81), (-13.45, 2.65, 8.69), (-13.45, 2.65, 8.81), (-12.55, 1.15, 8.69), (-12.55, 1.15, 8.81), (-12.55, 2.65, 8.69), (-12.55, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.575, 1.015, 8.54), (-12.425, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-13.575, 1.015, 8.54), (-13.575, 1.015, 8.84), (-13.575, 1.145, 8.54), (-13.575, 1.145, 8.84), (-12.425, 1.015, 8.54), (-12.425, 1.015, 8.84), (-12.425, 1.145, 8.54), (-12.425, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.45, 1.15, 8.69), (-10.55, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-11.45, 1.15, 8.69), (-11.45, 1.15, 8.81), (-11.45, 2.65, 8.69), (-11.45, 2.65, 8.81), (-10.55, 1.15, 8.69), (-10.55, 1.15, 8.81), (-10.55, 2.65, 8.69), (-10.55, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.575, 1.015, 8.54), (-10.425, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-11.575, 1.015, 8.54), (-11.575, 1.015, 8.84), (-11.575, 1.145, 8.54), (-11.575, 1.145, 8.84), (-10.425, 1.015, 8.54), (-10.425, 1.015, 8.84), (-10.425, 1.145, 8.54), (-10.425, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.45, 1.15, 8.69), (-8.55, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(-9.45, 1.15, 8.69), (-9.45, 1.15, 8.81), (-9.45, 2.65, 8.69), (-9.45, 2.65, 8.81), (-8.55, 1.15, 8.69), (-8.55, 1.15, 8.81), (-8.55, 2.65, 8.69), (-8.55, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.575, 1.015, 8.54), (-8.425, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-9.575, 1.015, 8.54), (-9.575, 1.015, 8.84), (-9.575, 1.145, 8.54), (-9.575, 1.145, 8.84), (-8.425, 1.015, 8.54), (-8.425, 1.015, 8.84), (-8.425, 1.145, 8.54), (-8.425, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.45, 1.15, 8.69), (-6.55, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-7.45, 1.15, 8.69), (-7.45, 1.15, 8.81), (-7.45, 2.65, 8.69), (-7.45, 2.65, 8.81), (-6.55, 1.15, 8.69), (-6.55, 1.15, 8.81), (-6.55, 2.65, 8.69), (-6.55, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.575, 1.015, 8.54), (-6.425, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-7.575, 1.015, 8.54), (-7.575, 1.015, 8.84), (-7.575, 1.145, 8.54), (-7.575, 1.145, 8.84), (-6.425, 1.015, 8.54), (-6.425, 1.015, 8.84), (-6.425, 1.145, 8.54), (-6.425, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.45, 1.15, 8.69), (-4.55, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-5.45, 1.15, 8.69), (-5.45, 1.15, 8.81), (-5.45, 2.65, 8.69), (-5.45, 2.65, 8.81), (-4.55, 1.15, 8.69), (-4.55, 1.15, 8.81), (-4.55, 2.65, 8.69), (-4.55, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.575, 1.015, 8.54), (-4.425, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-5.575, 1.015, 8.54), (-5.575, 1.015, 8.84), (-5.575, 1.145, 8.54), (-5.575, 1.145, 8.84), (-4.425, 1.015, 8.54), (-4.425, 1.015, 8.84), (-4.425, 1.145, 8.54), (-4.425, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.45, 4.15, 8.69), (-12.55, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-13.45, 4.15, 8.69), (-13.45, 4.15, 8.81), (-13.45, 5.65, 8.69), (-13.45, 5.65, 8.81), (-12.55, 4.15, 8.69), (-12.55, 4.15, 8.81), (-12.55, 5.65, 8.69), (-12.55, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.575, 4.015, 8.54), (-12.425, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-13.575, 4.015, 8.54), (-13.575, 4.015, 8.84), (-13.575, 4.145, 8.54), (-13.575, 4.145, 8.84), (-12.425, 4.015, 8.54), (-12.425, 4.015, 8.84), (-12.425, 4.145, 8.54), (-12.425, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.45, 4.15, 8.69), (-10.55, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-11.45, 4.15, 8.69), (-11.45, 4.15, 8.81), (-11.45, 5.65, 8.69), (-11.45, 5.65, 8.81), (-10.55, 4.15, 8.69), (-10.55, 4.15, 8.81), (-10.55, 5.65, 8.69), (-10.55, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.575, 4.015, 8.54), (-10.425, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-11.575, 4.015, 8.54), (-11.575, 4.015, 8.84), (-11.575, 4.145, 8.54), (-11.575, 4.145, 8.84), (-10.425, 4.015, 8.54), (-10.425, 4.015, 8.84), (-10.425, 4.145, 8.54), (-10.425, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.45, 4.15, 8.69), (-8.55, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampYellow>
+                point3f[] points = [(-9.45, 4.15, 8.69), (-9.45, 4.15, 8.81), (-9.45, 5.65, 8.69), (-9.45, 5.65, 8.81), (-8.55, 4.15, 8.69), (-8.55, 4.15, 8.81), (-8.55, 5.65, 8.69), (-8.55, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.575, 4.015, 8.54), (-8.425, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-9.575, 4.015, 8.54), (-9.575, 4.015, 8.84), (-9.575, 4.145, 8.54), (-9.575, 4.145, 8.84), (-8.425, 4.015, 8.54), (-8.425, 4.015, 8.84), (-8.425, 4.145, 8.54), (-8.425, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.45, 4.15, 8.69), (-6.55, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-7.45, 4.15, 8.69), (-7.45, 4.15, 8.81), (-7.45, 5.65, 8.69), (-7.45, 5.65, 8.81), (-6.55, 4.15, 8.69), (-6.55, 4.15, 8.81), (-6.55, 5.65, 8.69), (-6.55, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.575, 4.015, 8.54), (-6.425, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-7.575, 4.015, 8.54), (-7.575, 4.015, 8.84), (-7.575, 4.145, 8.54), (-7.575, 4.145, 8.84), (-6.425, 4.015, 8.54), (-6.425, 4.015, 8.84), (-6.425, 4.145, 8.54), (-6.425, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.45, 4.15, 8.69), (-4.55, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-5.45, 4.15, 8.69), (-5.45, 4.15, 8.81), (-5.45, 5.65, 8.69), (-5.45, 5.65, 8.81), (-4.55, 4.15, 8.69), (-4.55, 4.15, 8.81), (-4.55, 5.65, 8.69), (-4.55, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.575, 4.015, 8.54), (-4.425, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-5.575, 4.015, 8.54), (-5.575, 4.015, 8.84), (-5.575, 4.145, 8.54), (-5.575, 4.145, 8.84), (-4.425, 4.015, 8.54), (-4.425, 4.015, 8.84), (-4.425, 4.145, 8.54), (-4.425, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.45, 7.15, 8.69), (-12.55, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-13.45, 7.15, 8.69), (-13.45, 7.15, 8.81), (-13.45, 8.65, 8.69), (-13.45, 8.65, 8.81), (-12.55, 7.15, 8.69), (-12.55, 7.15, 8.81), (-12.55, 8.65, 8.69), (-12.55, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.575, 7.015, 8.54), (-12.425, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-13.575, 7.015, 8.54), (-13.575, 7.015, 8.84), (-13.575, 7.145, 8.54), (-13.575, 7.145, 8.84), (-12.425, 7.015, 8.54), (-12.425, 7.015, 8.84), (-12.425, 7.145, 8.54), (-12.425, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.45, 7.15, 8.69), (-10.55, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-11.45, 7.15, 8.69), (-11.45, 7.15, 8.81), (-11.45, 8.65, 8.69), (-11.45, 8.65, 8.81), (-10.55, 7.15, 8.69), (-10.55, 7.15, 8.81), (-10.55, 8.65, 8.69), (-10.55, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.575, 7.015, 8.54), (-10.425, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-11.575, 7.015, 8.54), (-11.575, 7.015, 8.84), (-11.575, 7.145, 8.54), (-11.575, 7.145, 8.84), (-10.425, 7.015, 8.54), (-10.425, 7.015, 8.84), (-10.425, 7.145, 8.54), (-10.425, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.45, 7.15, 8.69), (-8.55, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-9.45, 7.15, 8.69), (-9.45, 7.15, 8.81), (-9.45, 8.65, 8.69), (-9.45, 8.65, 8.81), (-8.55, 7.15, 8.69), (-8.55, 7.15, 8.81), (-8.55, 8.65, 8.69), (-8.55, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.575, 7.015, 8.54), (-8.425, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-9.575, 7.015, 8.54), (-9.575, 7.015, 8.84), (-9.575, 7.145, 8.54), (-9.575, 7.145, 8.84), (-8.425, 7.015, 8.54), (-8.425, 7.015, 8.84), (-8.425, 7.145, 8.54), (-8.425, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.45, 7.15, 8.69), (-6.55, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-7.45, 7.15, 8.69), (-7.45, 7.15, 8.81), (-7.45, 8.65, 8.69), (-7.45, 8.65, 8.81), (-6.55, 7.15, 8.69), (-6.55, 7.15, 8.81), (-6.55, 8.65, 8.69), (-6.55, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.575, 7.015, 8.54), (-6.425, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-7.575, 7.015, 8.54), (-7.575, 7.015, 8.84), (-7.575, 7.145, 8.54), (-7.575, 7.145, 8.84), (-6.425, 7.015, 8.54), (-6.425, 7.015, 8.84), (-6.425, 7.145, 8.54), (-6.425, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.45, 7.15, 8.69), (-4.55, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(-5.45, 7.15, 8.69), (-5.45, 7.15, 8.81), (-5.45, 8.65, 8.69), (-5.45, 8.65, 8.81), (-4.55, 7.15, 8.69), (-4.55, 7.15, 8.81), (-4.55, 8.65, 8.69), (-4.55, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.575, 7.015, 8.54), (-4.425, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-5.575, 7.015, 8.54), (-5.575, 7.015, 8.84), (-5.575, 7.145, 8.54), (-5.575, 7.145, 8.84), (-4.425, 7.015, 8.54), (-4.425, 7.015, 8.84), (-4.425, 7.145, 8.54), (-4.425, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.45, 10.15, 8.69), (-12.55, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(-13.45, 10.15, 8.69), (-13.45, 10.15, 8.81), (-13.45, 11.65, 8.69), (-13.45, 11.65, 8.81), (-12.55, 10.15, 8.69), (-12.55, 10.15, 8.81), (-12.55, 11.65, 8.69), (-12.55, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.575, 10.015, 8.54), (-12.425, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-13.575, 10.015, 8.54), (-13.575, 10.015, 8.84), (-13.575, 10.145, 8.54), (-13.575, 10.145, 8.84), (-12.425, 10.015, 8.54), (-12.425, 10.015, 8.84), (-12.425, 10.145, 8.54), (-12.425, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.45, 10.15, 8.69), (-10.55, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-11.45, 10.15, 8.69), (-11.45, 10.15, 8.81), (-11.45, 11.65, 8.69), (-11.45, 11.65, 8.81), (-10.55, 10.15, 8.69), (-10.55, 10.15, 8.81), (-10.55, 11.65, 8.69), (-10.55, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.575, 10.015, 8.54), (-10.425, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-11.575, 10.015, 8.54), (-11.575, 10.015, 8.84), (-11.575, 10.145, 8.54), (-11.575, 10.145, 8.84), (-10.425, 10.015, 8.54), (-10.425, 10.015, 8.84), (-10.425, 10.145, 8.54), (-10.425, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.45, 10.15, 8.69), (-8.55, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-9.45, 10.15, 8.69), (-9.45, 10.15, 8.81), (-9.45, 11.65, 8.69), (-9.45, 11.65, 8.81), (-8.55, 10.15, 8.69), (-8.55, 10.15, 8.81), (-8.55, 11.65, 8.69), (-8.55, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.575, 10.015, 8.54), (-8.425, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-9.575, 10.015, 8.54), (-9.575, 10.015, 8.84), (-9.575, 10.145, 8.54), (-9.575, 10.145, 8.84), (-8.425, 10.015, 8.54), (-8.425, 10.015, 8.84), (-8.425, 10.145, 8.54), (-8.425, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.45, 10.15, 8.69), (-6.55, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-7.45, 10.15, 8.69), (-7.45, 10.15, 8.81), (-7.45, 11.65, 8.69), (-7.45, 11.65, 8.81), (-6.55, 10.15, 8.69), (-6.55, 10.15, 8.81), (-6.55, 11.65, 8.69), (-6.55, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.575, 10.015, 8.54), (-6.425, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-7.575, 10.015, 8.54), (-7.575, 10.015, 8.84), (-7.575, 10.145, 8.54), (-7.575, 10.145, 8.84), (-6.425, 10.015, 8.54), (-6.425, 10.015, 8.84), (-6.425, 10.145, 8.54), (-6.425, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.45, 10.15, 8.69), (-4.55, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-5.45, 10.15, 8.69), (-5.45, 10.15, 8.81), (-5.45, 11.65, 8.69), (-5.45, 11.65, 8.81), (-4.55, 10.15, 8.69), (-4.55, 10.15, 8.81), (-4.55, 11.65, 8.69), (-4.55, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.575, 10.015, 8.54), (-4.425, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-5.575, 10.015, 8.54), (-5.575, 10.015, 8.84), (-5.575, 10.145, 8.54), (-5.575, 10.145, 8.84), (-4.425, 10.015, 8.54), (-4.425, 10.015, 8.84), (-4.425, 10.145, 8.54), (-4.425, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_4_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.45, 13.15, 8.69), (-12.55, 14.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(-13.45, 13.15, 8.69), (-13.45, 13.15, 8.81), (-13.45, 14.65, 8.69), (-13.45, 14.65, 8.81), (-12.55, 13.15, 8.69), (-12.55, 13.15, 8.81), (-12.55, 14.65, 8.69), (-12.55, 14.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_4_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-13.575, 13.015, 8.54), (-12.425, 13.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-13.575, 13.015, 8.54), (-13.575, 13.015, 8.84), (-13.575, 13.145, 8.54), (-13.575, 13.145, 8.84), (-12.425, 13.015, 8.54), (-12.425, 13.015, 8.84), (-12.425, 13.145, 8.54), (-12.425, 13.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_4_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.45, 13.15, 8.69), (-10.55, 14.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-11.45, 13.15, 8.69), (-11.45, 13.15, 8.81), (-11.45, 14.65, 8.69), (-11.45, 14.65, 8.81), (-10.55, 13.15, 8.69), (-10.55, 13.15, 8.81), (-10.55, 14.65, 8.69), (-10.55, 14.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_4_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-11.575, 13.015, 8.54), (-10.425, 13.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-11.575, 13.015, 8.54), (-11.575, 13.015, 8.84), (-11.575, 13.145, 8.54), (-11.575, 13.145, 8.84), (-10.425, 13.015, 8.54), (-10.425, 13.015, 8.84), (-10.425, 13.145, 8.54), (-10.425, 13.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_4_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.45, 13.15, 8.69), (-8.55, 14.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-9.45, 13.15, 8.69), (-9.45, 13.15, 8.81), (-9.45, 14.65, 8.69), (-9.45, 14.65, 8.81), (-8.55, 13.15, 8.69), (-8.55, 13.15, 8.81), (-8.55, 14.65, 8.69), (-8.55, 14.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_4_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-9.575, 13.015, 8.54), (-8.425, 13.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-9.575, 13.015, 8.54), (-9.575, 13.015, 8.84), (-9.575, 13.145, 8.54), (-9.575, 13.145, 8.84), (-8.425, 13.015, 8.54), (-8.425, 13.015, 8.84), (-8.425, 13.145, 8.54), (-8.425, 13.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_4_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.45, 13.15, 8.69), (-6.55, 14.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-7.45, 13.15, 8.69), (-7.45, 13.15, 8.81), (-7.45, 14.65, 8.69), (-7.45, 14.65, 8.81), (-6.55, 13.15, 8.69), (-6.55, 13.15, 8.81), (-6.55, 14.65, 8.69), (-6.55, 14.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_4_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-7.575, 13.015, 8.54), (-6.425, 13.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-7.575, 13.015, 8.54), (-7.575, 13.015, 8.84), (-7.575, 13.145, 8.54), (-7.575, 13.145, 8.84), (-6.425, 13.015, 8.54), (-6.425, 13.015, 8.84), (-6.425, 13.145, 8.54), (-6.425, 13.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_4_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.45, 13.15, 8.69), (-4.55, 14.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(-5.45, 13.15, 8.69), (-5.45, 13.15, 8.81), (-5.45, 14.65, 8.69), (-5.45, 14.65, 8.81), (-4.55, 13.15, 8.69), (-4.55, 13.15, 8.81), (-4.55, 14.65, 8.69), (-4.55, 14.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_4_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(-5.575, 13.015, 8.54), (-4.425, 13.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(-5.575, 13.015, 8.54), (-5.575, 13.015, 8.84), (-5.575, 13.145, 8.54), (-5.575, 13.145, 8.84), (-4.425, 13.015, 8.54), (-4.425, 13.015, 8.84), (-4.425, 13.145, 8.54), (-4.425, 13.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "building_2"
+        {
+            def Mesh "walls" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4, 0.075, 8.75), (14, 12.075, 19.25)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/navy>
+                point3f[] points = [(4, 0.075, 8.75), (4, 0.075, 19.25), (4, 12.075, 8.75), (4, 12.075, 19.25), (14, 0.075, 8.75), (14, 0.075, 19.25), (14, 12.075, 8.75), (14, 12.075, 19.25)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "roof_edge" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(3.75, 11.95, 8.5), (14.25, 12.15, 19.5)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/plum>
+                point3f[] points = [(3.75, 11.95, 8.5), (3.75, 11.95, 19.5), (3.75, 12.15, 8.5), (3.75, 12.15, 19.5), (14.25, 11.95, 8.5), (14.25, 11.95, 19.5), (14.25, 12.15, 8.5), (14.25, 12.15, 19.5)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.55, 1.15, 8.69), (5.45, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(4.55, 1.15, 8.69), (4.55, 1.15, 8.81), (4.55, 2.65, 8.69), (4.55, 2.65, 8.81), (5.45, 1.15, 8.69), (5.45, 1.15, 8.81), (5.45, 2.65, 8.69), (5.45, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.425, 1.015, 8.54), (5.575, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(4.425, 1.015, 8.54), (4.425, 1.015, 8.84), (4.425, 1.145, 8.54), (4.425, 1.145, 8.84), (5.575, 1.015, 8.54), (5.575, 1.015, 8.84), (5.575, 1.145, 8.54), (5.575, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.55, 1.15, 8.69), (7.45, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(6.55, 1.15, 8.69), (6.55, 1.15, 8.81), (6.55, 2.65, 8.69), (6.55, 2.65, 8.81), (7.45, 1.15, 8.69), (7.45, 1.15, 8.81), (7.45, 2.65, 8.69), (7.45, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.425, 1.015, 8.54), (7.575, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(6.425, 1.015, 8.54), (6.425, 1.015, 8.84), (6.425, 1.145, 8.54), (6.425, 1.145, 8.84), (7.575, 1.015, 8.54), (7.575, 1.015, 8.84), (7.575, 1.145, 8.54), (7.575, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.55, 1.15, 8.69), (9.45, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(8.55, 1.15, 8.69), (8.55, 1.15, 8.81), (8.55, 2.65, 8.69), (8.55, 2.65, 8.81), (9.45, 1.15, 8.69), (9.45, 1.15, 8.81), (9.45, 2.65, 8.69), (9.45, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.425, 1.015, 8.54), (9.575, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(8.425, 1.015, 8.54), (8.425, 1.015, 8.84), (8.425, 1.145, 8.54), (8.425, 1.145, 8.84), (9.575, 1.015, 8.54), (9.575, 1.015, 8.84), (9.575, 1.145, 8.54), (9.575, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.55, 1.15, 8.69), (11.45, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(10.55, 1.15, 8.69), (10.55, 1.15, 8.81), (10.55, 2.65, 8.69), (10.55, 2.65, 8.81), (11.45, 1.15, 8.69), (11.45, 1.15, 8.81), (11.45, 2.65, 8.69), (11.45, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.425, 1.015, 8.54), (11.575, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(10.425, 1.015, 8.54), (10.425, 1.015, 8.84), (10.425, 1.145, 8.54), (10.425, 1.145, 8.84), (11.575, 1.015, 8.54), (11.575, 1.015, 8.84), (11.575, 1.145, 8.54), (11.575, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_0_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.55, 1.15, 8.69), (13.45, 2.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(12.55, 1.15, 8.69), (12.55, 1.15, 8.81), (12.55, 2.65, 8.69), (12.55, 2.65, 8.81), (13.45, 1.15, 8.69), (13.45, 1.15, 8.81), (13.45, 2.65, 8.69), (13.45, 2.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_0_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.425, 1.015, 8.54), (13.575, 1.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(12.425, 1.015, 8.54), (12.425, 1.015, 8.84), (12.425, 1.145, 8.54), (12.425, 1.145, 8.84), (13.575, 1.015, 8.54), (13.575, 1.015, 8.84), (13.575, 1.145, 8.54), (13.575, 1.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.55, 4.15, 8.69), (5.45, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(4.55, 4.15, 8.69), (4.55, 4.15, 8.81), (4.55, 5.65, 8.69), (4.55, 5.65, 8.81), (5.45, 4.15, 8.69), (5.45, 4.15, 8.81), (5.45, 5.65, 8.69), (5.45, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.425, 4.015, 8.54), (5.575, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(4.425, 4.015, 8.54), (4.425, 4.015, 8.84), (4.425, 4.145, 8.54), (4.425, 4.145, 8.84), (5.575, 4.015, 8.54), (5.575, 4.015, 8.84), (5.575, 4.145, 8.54), (5.575, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.55, 4.15, 8.69), (7.45, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(6.55, 4.15, 8.69), (6.55, 4.15, 8.81), (6.55, 5.65, 8.69), (6.55, 5.65, 8.81), (7.45, 4.15, 8.69), (7.45, 4.15, 8.81), (7.45, 5.65, 8.69), (7.45, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.425, 4.015, 8.54), (7.575, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(6.425, 4.015, 8.54), (6.425, 4.015, 8.84), (6.425, 4.145, 8.54), (6.425, 4.145, 8.84), (7.575, 4.015, 8.54), (7.575, 4.015, 8.84), (7.575, 4.145, 8.54), (7.575, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.55, 4.15, 8.69), (9.45, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(8.55, 4.15, 8.69), (8.55, 4.15, 8.81), (8.55, 5.65, 8.69), (8.55, 5.65, 8.81), (9.45, 4.15, 8.69), (9.45, 4.15, 8.81), (9.45, 5.65, 8.69), (9.45, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.425, 4.015, 8.54), (9.575, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(8.425, 4.015, 8.54), (8.425, 4.015, 8.84), (8.425, 4.145, 8.54), (8.425, 4.145, 8.84), (9.575, 4.015, 8.54), (9.575, 4.015, 8.84), (9.575, 4.145, 8.54), (9.575, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.55, 4.15, 8.69), (11.45, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(10.55, 4.15, 8.69), (10.55, 4.15, 8.81), (10.55, 5.65, 8.69), (10.55, 5.65, 8.81), (11.45, 4.15, 8.69), (11.45, 4.15, 8.81), (11.45, 5.65, 8.69), (11.45, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.425, 4.015, 8.54), (11.575, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(10.425, 4.015, 8.54), (10.425, 4.015, 8.84), (10.425, 4.145, 8.54), (10.425, 4.145, 8.84), (11.575, 4.015, 8.54), (11.575, 4.015, 8.84), (11.575, 4.145, 8.54), (11.575, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_1_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.55, 4.15, 8.69), (13.45, 5.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(12.55, 4.15, 8.69), (12.55, 4.15, 8.81), (12.55, 5.65, 8.69), (12.55, 5.65, 8.81), (13.45, 4.15, 8.69), (13.45, 4.15, 8.81), (13.45, 5.65, 8.69), (13.45, 5.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_1_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.425, 4.015, 8.54), (13.575, 4.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(12.425, 4.015, 8.54), (12.425, 4.015, 8.84), (12.425, 4.145, 8.54), (12.425, 4.145, 8.84), (13.575, 4.015, 8.54), (13.575, 4.015, 8.84), (13.575, 4.145, 8.54), (13.575, 4.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.55, 7.15, 8.69), (5.45, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampYellow>
+                point3f[] points = [(4.55, 7.15, 8.69), (4.55, 7.15, 8.81), (4.55, 8.65, 8.69), (4.55, 8.65, 8.81), (5.45, 7.15, 8.69), (5.45, 7.15, 8.81), (5.45, 8.65, 8.69), (5.45, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.425, 7.015, 8.54), (5.575, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(4.425, 7.015, 8.54), (4.425, 7.015, 8.84), (4.425, 7.145, 8.54), (4.425, 7.145, 8.84), (5.575, 7.015, 8.54), (5.575, 7.015, 8.84), (5.575, 7.145, 8.54), (5.575, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.55, 7.15, 8.69), (7.45, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampCyan>
+                point3f[] points = [(6.55, 7.15, 8.69), (6.55, 7.15, 8.81), (6.55, 8.65, 8.69), (6.55, 8.65, 8.81), (7.45, 7.15, 8.69), (7.45, 7.15, 8.81), (7.45, 8.65, 8.69), (7.45, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.425, 7.015, 8.54), (7.575, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(6.425, 7.015, 8.54), (6.425, 7.015, 8.84), (6.425, 7.145, 8.54), (6.425, 7.145, 8.84), (7.575, 7.015, 8.54), (7.575, 7.015, 8.84), (7.575, 7.145, 8.54), (7.575, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.55, 7.15, 8.69), (9.45, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(8.55, 7.15, 8.69), (8.55, 7.15, 8.81), (8.55, 8.65, 8.69), (8.55, 8.65, 8.81), (9.45, 7.15, 8.69), (9.45, 7.15, 8.81), (9.45, 8.65, 8.69), (9.45, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.425, 7.015, 8.54), (9.575, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(8.425, 7.015, 8.54), (8.425, 7.015, 8.84), (8.425, 7.145, 8.54), (8.425, 7.145, 8.84), (9.575, 7.015, 8.54), (9.575, 7.015, 8.84), (9.575, 7.145, 8.54), (9.575, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.55, 7.15, 8.69), (11.45, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(10.55, 7.15, 8.69), (10.55, 7.15, 8.81), (10.55, 8.65, 8.69), (10.55, 8.65, 8.81), (11.45, 7.15, 8.69), (11.45, 7.15, 8.81), (11.45, 8.65, 8.69), (11.45, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.425, 7.015, 8.54), (11.575, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(10.425, 7.015, 8.54), (10.425, 7.015, 8.84), (10.425, 7.145, 8.54), (10.425, 7.145, 8.84), (11.575, 7.015, 8.54), (11.575, 7.015, 8.84), (11.575, 7.145, 8.54), (11.575, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_2_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.55, 7.15, 8.69), (13.45, 8.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(12.55, 7.15, 8.69), (12.55, 7.15, 8.81), (12.55, 8.65, 8.69), (12.55, 8.65, 8.81), (13.45, 7.15, 8.69), (13.45, 7.15, 8.81), (13.45, 8.65, 8.69), (13.45, 8.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_2_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.425, 7.015, 8.54), (13.575, 7.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(12.425, 7.015, 8.54), (12.425, 7.015, 8.84), (12.425, 7.145, 8.54), (12.425, 7.145, 8.84), (13.575, 7.015, 8.54), (13.575, 7.015, 8.84), (13.575, 7.145, 8.54), (13.575, 7.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.55, 10.15, 8.69), (5.45, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(4.55, 10.15, 8.69), (4.55, 10.15, 8.81), (4.55, 11.65, 8.69), (4.55, 11.65, 8.81), (5.45, 10.15, 8.69), (5.45, 10.15, 8.81), (5.45, 11.65, 8.69), (5.45, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(4.425, 10.015, 8.54), (5.575, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(4.425, 10.015, 8.54), (4.425, 10.015, 8.84), (4.425, 10.145, 8.54), (4.425, 10.145, 8.84), (5.575, 10.015, 8.54), (5.575, 10.015, 8.84), (5.575, 10.145, 8.54), (5.575, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.55, 10.15, 8.69), (7.45, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/lampYellow>
+                point3f[] points = [(6.55, 10.15, 8.69), (6.55, 10.15, 8.81), (6.55, 11.65, 8.69), (6.55, 11.65, 8.81), (7.45, 10.15, 8.69), (7.45, 10.15, 8.81), (7.45, 11.65, 8.69), (7.45, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(6.425, 10.015, 8.54), (7.575, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(6.425, 10.015, 8.54), (6.425, 10.015, 8.84), (6.425, 10.145, 8.54), (6.425, 10.145, 8.84), (7.575, 10.015, 8.54), (7.575, 10.015, 8.84), (7.575, 10.145, 8.54), (7.575, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.55, 10.15, 8.69), (9.45, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(8.55, 10.15, 8.69), (8.55, 10.15, 8.81), (8.55, 11.65, 8.69), (8.55, 11.65, 8.81), (9.45, 10.15, 8.69), (9.45, 10.15, 8.81), (9.45, 11.65, 8.69), (9.45, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(8.425, 10.015, 8.54), (9.575, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(8.425, 10.015, 8.54), (8.425, 10.015, 8.84), (8.425, 10.145, 8.54), (8.425, 10.145, 8.84), (9.575, 10.015, 8.54), (9.575, 10.015, 8.84), (9.575, 10.145, 8.54), (9.575, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.55, 10.15, 8.69), (11.45, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(10.55, 10.15, 8.69), (10.55, 10.15, 8.81), (10.55, 11.65, 8.69), (10.55, 11.65, 8.81), (11.45, 10.15, 8.69), (11.45, 10.15, 8.81), (11.45, 11.65, 8.69), (11.45, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(10.425, 10.015, 8.54), (11.575, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(10.425, 10.015, 8.54), (10.425, 10.015, 8.84), (10.425, 10.145, 8.54), (10.425, 10.145, 8.84), (11.575, 10.015, 8.54), (11.575, 10.015, 8.84), (11.575, 10.145, 8.54), (11.575, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "window_3_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.55, 10.15, 8.69), (13.45, 11.65, 8.81)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/glass>
+                point3f[] points = [(12.55, 10.15, 8.69), (12.55, 10.15, 8.81), (12.55, 11.65, 8.69), (12.55, 11.65, 8.81), (13.45, 10.15, 8.69), (13.45, 10.15, 8.81), (13.45, 11.65, 8.69), (13.45, 11.65, 8.81)]
+                uniform token subdivisionScheme = "none"
+            }
+
+            def Mesh "sill_3_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float3[] extent = [(12.425, 10.015, 8.54), (13.575, 10.145, 8.84)]
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
+                rel material:binding = </city_block/Looks/paper>
+                point3f[] points = [(12.425, 10.015, 8.54), (12.425, 10.015, 8.84), (12.425, 10.145, 8.54), (12.425, 10.145, 8.84), (13.575, 10.015, 8.54), (13.575, 10.015, 8.84), (13.575, 10.145, 8.54), (13.575, 10.145, 8.84)]
+                uniform token subdivisionScheme = "none"
+            }
+        }
+    }
+
+    def Scope "props"
+    {
+        def Xform "taxi_1" (
+            prepend references = @./props/taxi.usdc@
+        )
+        {
+            float xformOp:rotateY = 90
+            double3 xformOp:translate = (-3.4, 0, 1.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "taxi_2" (
+            prepend references = @./props/taxi.usdc@
+        )
+        {
+            float xformOp:rotateY = -90
+            double3 xformOp:translate = (6.5, 0, -1.6)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "street_lamp_1" (
+            prepend references = @./props/street-lamp.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (-9, 0.15, 4.6)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "street_lamp_2" (
+            prepend references = @./props/street-lamp.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (1, 0.15, 4.6)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "street_lamp_3" (
+            prepend references = @./props/street-lamp.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (11, 0.15, 4.6)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "traffic_light_1" (
+            prepend references = @./props/traffic-light.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (-13.5, 0.15, 4.8)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "hydrant_1" (
+            prepend references = @./props/hydrant.usdc@
+        )
+        {
+            float xformOp:rotateY = 200
+            double3 xformOp:translate = (3.6, 0.15, 5.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "newsstand_1" (
+            prepend references = @./props/newsstand.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (-5.6, 0.15, 7.4)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "arrow_sign_1" (
+            prepend references = @./props/arrow-sign.usdc@
+        )
+        {
+            float xformOp:rotateY = 200
+            double3 xformOp:translate = (13.3, 0.15, 6.4)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "fire_escape_1" (
+            prepend references = @./props/fire-escape.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (-9, 3.2, 8.6)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "water_tower_1" (
+            prepend references = @./props/water-tower.usdc@
+        )
+        {
+            float xformOp:rotateY = 25
+            double3 xformOp:translate = (8.5, 12.15, 14)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "water_tower_2" (
+            prepend references = @./props/water-tower.usdc@
+        )
+        {
+            float xformOp:rotateY = 70
+            double3 xformOp:translate = (-9.5, 15.15, 15)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "rooftop_vent_1" (
+            prepend references = @./props/rooftop-vent.usdc@
+        )
+        {
+            float xformOp:rotateY = 0
+            double3 xformOp:translate = (5.6, 12.15, 11.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "rooftop_vent_2" (
+            prepend references = @./props/rooftop-vent.usdc@
+        )
+        {
+            float xformOp:rotateY = 40
+            double3 xformOp:translate = (-6, 15.15, 12)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "ring_housing_1" (
+            prepend references = @./props/ring-housing.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (0, 0.15, 13.5)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "hover_engine_1" (
+            prepend references = @./props/hover-engine.usdc@
+        )
+        {
+            float xformOp:rotateY = 30
+            double3 xformOp:translate = (-1.6, 0.15, 6.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+
+        def Xform "tower_valve_1" (
+            prepend references = @./props/tower-valve.usdc@
+        )
+        {
+            float xformOp:rotateY = 180
+            double3 xformOp:translate = (2.6, 0.15, 9.4)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        }
+    }
+
+    def DistantLight "sun"
+    {
+        float inputs:angle = 0.5
+        float inputs:intensity = 3
+        float3 xformOp:rotateXYZ = (-48, 145, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def DomeLight "sky"
+    {
+        color3f inputs:color = (0.62, 0.55, 0.95)
+        float inputs:intensity = 0.6
+    }
+
+    def Camera "camera"
+    {
+        float focalLength = 26
+        matrix4d xformOp:transform = ( (-0.9007686813688953, 0, 0.4342991856600031, 0), (0.01256911831665219, 0.9995811171576274, 0.026069282434537877, -0), (-0.43411726518267363, 0.028941151012178253, -0.9003913648233232, 0), (-13, 6.499999999999999, -19, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+

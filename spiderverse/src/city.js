@@ -20,6 +20,9 @@ vec3 haze(vec3 color, inout float glow) {
   glow = max(glow, amount * 0.9);
   return mix(color, air, amount);
 }`;
+// Painted shops are loud, so they sink halfway into the light of the street.
+const SHED_FINISH = `${HAZE}
+void finish(inout vec3 color, inout float glow, inout float id) { color = haze(mix(color, vec3(0.42, 0.08, 0.44), 0.45), glow); }`;
 const HAZE_FINISH = `${HAZE}
 void finish(inout vec3 color, inout float glow, inout float id) { color = haze(color, glow); }`;
 
@@ -128,7 +131,7 @@ export class City {
       this.group.add(this.#boxes(cube, material, towers.filter(tower => tower.kind === kind)));
     }
     for (const kind of SHED_KINDS) {
-      const material = surfaceMaterial(kind, { ...fixed, uScale: 2.5, uId: 0.3 }, { finish: HAZE_FINISH });
+      const material = surfaceMaterial(kind, { ...fixed, uScale: 4, uId: 0.3 }, { finish: SHED_FINISH });
       this.group.add(this.#boxes(cube, material, sheds.filter(shed => shed.kind === kind)));
     }
     this.ledges = ledges;
@@ -139,7 +142,7 @@ export class City {
 
     const road = ink(0.55, 0.06, 0.46);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), surfaceMaterial('wetStreet', {
-      ...fixed, uScale: 6, uRain: 0, uRoad: road, uPaintInk: road, uMirror: ink(0.42, 0.04, 0.48), uLampA: ink(0.95, 0.16, 0.50), uLampB: ink(0.62, 0.14, 0.66), uLampC: ink(0.98, 0.36, 0.42),
+      ...fixed, uScale: 6, uRain: 0, uWet: 0.4, uRoad: road, uPaintInk: road, uMirror: ink(0.42, 0.04, 0.48), uLampA: ink(0.95, 0.16, 0.50), uLampB: ink(0.62, 0.14, 0.66), uLampC: ink(0.98, 0.36, 0.42),
     }, { finish: TRAFFIC }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = STREET;

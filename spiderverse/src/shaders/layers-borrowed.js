@@ -40,28 +40,30 @@ export const BORROWED_LAYERS = {
   // 1 / (1 + (hardness * 1000 * variance)^(sharpness / 2)). Changed: one pass instead of four, 4 reads per sector
   // instead of every pixel, flow from 4 slopes instead of a blurred tensor, light filtered along with colour,
   // strokes follow slow noise where the picture is even, bristles added. 41 reads.
-  kuwahara: { group: 'brush', about: 'Paint gathers into flat strokes along every edge', params: { size: [9, 2, 30], stretch: [1, 0, 2], sharpness: [8, 1, 18], hardness: [8, 1, 100], shade: [0.4, 0, 1], bristle: [0.16, 0, 0.6] }, tints: { shadow: '#5a4a9a' },
+  kuwahara: { group: 'brush', about: 'Paint gathers into flat strokes along every edge', params: { size: [7, 2, 20], stretch: [1, 0, 2], sharpness: [8, 1, 18], hardness: [8, 1, 100], shade: [0.4, 0, 1], bristle: [0.16, 0, 0.6] }, tints: { shadow: '#5a4a9a' },
     glsl: `float reach = size * uPixel;
       ${flowFrom('reach * 0.6', 'vec4 gap = vec4(one.rgb - two.rgb, min(one.a, 1.0) - min(two.a, 1.0)); d = dot(gap, gap);')}
       float drift = clouds(q / 150.0) * 12.0; bend += vec2(cos(drift), sin(drift)) * 0.25;
       float along = 0.5 * atan(bend.y, bend.x) + PI * 0.5; vec2 dir = vec2(cos(along), sin(along));
       float longer = 1.0 + strong * stretch; vec4 sum = vec4(0.0); float weights = 0.0;
       for (int k = 0; k < 8; k++) {
-        vec4 mean = vec4(0.0), square = vec4(0.0);
+        vec4 mean = vec4(0.0), square = vec4(0.0); float count = 0.0;
         for (int i = 0; i < 4; i++) {
           float a = float(k) * PI / 4.0 + (i == 1 ? -0.26 : i == 2 ? 0.26 : 0.0), r = i == 0 ? 0.32 : i == 3 ? 1.0 : 0.68;
           vec2 o = vec2(cos(a) * longer, sin(a) / longer) * r * reach;
           vec4 c = inkAt(m.px + dir * o.x + vec2(-dir.y, dir.x) * o.y); c.a = min(c.a, 1.0);
-          mean += c * 0.25; square += c * c * 0.25;
+          float drawn = step(1e-5, c.r + c.g + c.b);   // pure black is empty sky
+          mean += c * drawn; square += c * c * drawn; count += drawn;
         }
-        float w = 1.0 / (1.0 + pow(hardness * 1000.0 * dot(abs(square - mean * mean), vec4(1.0)) + 1e-4, 0.5 * sharpness));
+        mean /= max(count, 1.0); square /= max(count, 1.0);
+        float w = 1.0 / (1.0 + pow(min(hardness * 1000.0 * dot(abs(square - mean * mean), vec4(1.0)) + 1e-4, 3000.0), 0.5 * sharpness)) * count * 0.25;
         sum += mean * w; weights += w;
       }
-      sum /= weights;
+      sum /= max(weights, 1e-36);
       vec3 raw = inkAt(m.px).rgb, air = clamp(m.base / max(raw, vec3(0.04)), 0.0, 1.6);   // the scene's light colours
       vec3 painted = (color + (sum.rgb - raw) * air) * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.3, 0.5, sum.a)), shade);
       vec2 s = turn(q, -along); painted *= 1.0 + bristle * (noise(vec2(s.x / size * 0.7, s.y / 1.6)) - 0.5) * 2.0;
-      color = mix(painted, color, step(1.9, m.light));` },
+      color = mix(painted, color, max(step(1.9, m.light), step(raw.r + raw.g + raw.b, 1e-5)));` },
 
   // Extended difference of Gaussians along the flow. Source: Garrett Gunnell (Acerola), AcerolaFX_DifferenceOfGaussians.fx,
   // MIT; method by Winnemoeller, Kyprianidis and Olsen 2012. Kept: wide blur 1.6 times the narrow one, (1 + p) * narrow
@@ -73,7 +75,7 @@ export const BORROWED_LAYERS = {
       vec2 blur = vec2(0.0), weights = vec2(0.0);
       for (int j = -1; j <= 1; j++) for (int i = -4; i <= 4; i++) {
         float x = float(i) * 0.75;
-        vec4 c = inkAt(m.px + (across * x + down * float(j) * 1.6) * size * uPixel);
+        vec4 c = inkAt(m.px + (across * x + down * float(j) * 1.6) * size * uPixel); if (c.r + c.g + c.b < 1e-5) c = vec4(1.0);   // empty sky is blank paper
         vec2 w = exp(-x * x / (2.0 * vec2(1.0, 2.56))) * (j == 0 ? 1.0 : 0.5);
         blur += mix(brightness(c.rgb), min(c.a, 1.0), byLight) * w; weights += w;
       }
@@ -103,7 +105,7 @@ export const BORROWED_LAYERS = {
   // `gain`, plates slip separately, black is held back by `black`. 17 reads.
   plates: { group: 'screen', about: 'Printed in four inks: whole round dots, never cut', params: { size: [6, 2.5, 40], gain: [0.25, 0, 1], shade: [0.8, 0, 1], black: [0.7, 0, 1], slip: [0.8, 0, 12], uneven: [0.1, 0, 0.5] }, tints: { paper: '#fbf3df', shadow: '#5c55a8' },
     glsl: `color = paper * (1.0 - uneven * 0.35 * noise(p / 1.8));
-      vec3 air = clamp(m.base / max(inkAt(m.px).rgb, vec3(0.04)), 0.0, 2.0);   // the scene's light colours
+      vec3 raw = inkAt(m.px).rgb, air = raw.r + raw.g + raw.b < 1e-5 ? vec3(1.0) : clamp(m.base / max(raw, vec3(0.04)), 0.0, 2.0);   // the scene's light colours
       for (int plate = 0; plate < 4; plate++) {
         float angle = plate == 0 ? 0.2618 : plate == 1 ? 1.309 : plate == 2 ? 0.0 : 0.7854;
         vec3 own = vec3(plate == 0, plate == 1, plate == 2);
@@ -111,7 +113,7 @@ export const BORROWED_LAYERS = {
         vec2 g = turn(p - off, angle) / size, low = floor(g - 0.5) + 0.5; float field = 0.0, melt = mix(30.0, 7.0, gain);
         for (int i = 0; i < 4; i++) {
           vec2 c = low + vec2(i & 1, i >> 1); vec4 s = inkAt(turn(c * size, -angle) * uPixel);
-          vec3 lit = clamp(s.rgb * air * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.25, 0.6, s.a)), shade), 0.0, 1.0);
+          vec3 lit = clamp((s.r + s.g + s.b < 1e-5 ? m.base : s.rgb * air) * mix(vec3(1.0), mix(shadow, vec3(1.0), smoothstep(0.25, 0.6, s.a)), shade), 0.0, 1.0);
           vec3 need = 1.0 - lit; float k = min(need.r, min(need.g, need.b)) * black;
           float cover = clamp(plate == 3 ? k : (dot(need, own) - k) / max(1.0 - k, 0.05), 0.0, 1.0);
           float r = sqrt(cover / PI) * mix(1.0, 1.32, smoothstep(0.6, 0.95, cover)) * (1.0 + uneven * (hash(c + float(plate) * 7.0) - 0.5));
@@ -126,16 +128,15 @@ export const BORROWED_LAYERS = {
   // and in the three.js halftone; written from scratch. Each dot reads the light at its own centre, so it stays round
   // where the light changes, and it never crosses the figure's edge. 18 reads.
   wetDots: { group: 'screen', about: 'Whole dots that run into each other', params: { size: [9, 3, 50], angle: [0.5, -1.6, 1.6], from: [0.6, 0, 1], to: [1, 0, 1], most: [0.8, 0, 1], melt: [0.5, 0, 1], own: [0.35, 0, 1] }, tints: { ink: '#fff7db' },
-    glsl: `vec2 g = turn(q, angle) / size, home = floor(g); float hard = mix(40.0, 7.0, melt), field = 0.0, nearest = 0.0; vec3 fresh = m.base;
+    glsl: `vec2 g = turn(q, angle) / size, home = floor(g); float hard = mix(40.0, 7.0, melt), field = 0.0, there;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
         vec2 c = home + vec2(x, y) + 0.5, at = m.px + (turn(c * size, -angle) - q) * uPixel;
-        if (float(isFigure(shapeAt(at).z)) != m.figure) continue;
-        vec4 s = inkAt(at); float amount = ${amountFor('s.a')} * most * step(s.a, 1.01);
-        float pull = step(0.01, amount) * exp(hard * (sqrt(amount) * 0.68 - distance(g, c)));
-        field += pull; if (pull > nearest) { nearest = pull; fresh = s.rgb; }
+        there = shapeAt(at).z; if (float(isFigure(there)) != m.figure || there > SKY * 0.9) continue;
+        float light = inkAt(at).a, amount = ${amountFor('light')} * most * step(light, 1.01);
+        field += step(0.01, amount) * exp(hard * (sqrt(amount) * 0.68 - distance(g, c)));
       }
       float soft = 0.7 / (size * uPixel);
-      color = mix(color, mix(ink, fresh, own), smoothstep(-soft, soft, log(max(field, 1e-6)) / hard) * uDots);` },
+      color = mix(color, mix(ink, color, own), smoothstep(-soft, soft, log(max(field, 1e-6)) / hard) * uDots * step(m.light, 1.01));` },
 
   // Surface-stable fractal dots. Idea: Rune Skovbo Johansen, Dither3D (MPL-2.0, so no code used). Written from scratch:
   // his 3D texture and brightness ramp are replaced by a formula. Points sit on a grid whose spacing halves in steps;
@@ -144,7 +145,7 @@ export const BORROWED_LAYERS = {
     glsl: `${ON_SURFACE}
       float amount = ${amountFor('m.light')} * most * step(m.light, 1.01), level = log2(size * least / UNIT), whole = min(floor(level), -1.0);
       float crowd = clamp(4.0 * exp2(-2.0 * (level - whole)), 1.0, 4.0), wide = UNIT * exp2(whole), mark = 0.0;   // crowd: dots per 2 x 2 places
-      wide *= 0.5; vec2 g = turn(on, PI / 4.0) / wide, home = floor(g + 0.5); mat2 flow = mat2(cos(PI / 4.0), sin(PI / 4.0), -sin(PI / 4.0), cos(PI / 4.0)) * per / wide;
+      vec2 g = turn(on, PI / 4.0) / wide, home = floor(g + 0.5); mat2 flow = mat2(cos(PI / 4.0), sin(PI / 4.0), -sin(PI / 4.0), cos(PI / 4.0)) * per / wide;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
         vec2 c = home + vec2(x, y), odd = mod(c, 2.0), d = g - c;
         float rank = odd.x + odd.y < 0.5 ? 0.0 : odd.x + odd.y > 1.5 ? 1.0 : odd.x > 0.5 ? 2.0 : 3.0;
@@ -158,7 +159,7 @@ export const BORROWED_LAYERS = {
   // stay in every darker tone) and the halving grid of the layer above. No code used. 5 reads.
   stuckHatch: { group: 'pen', about: 'Pen strokes stay on the surface; more grow in as it comes near', params: { gap: [7, 2, 40], ...DARK, cross: [1, 0, 1], long_: [9, 2, 40], rough: [0.5, 0, 1] }, tints: { ink: '#2a1148' },
     glsl: `${ON_SURFACE}
-      float amount = ${amountFor('m.light')}, level = log2(gap * least / UNIT), whole = min(floor(level), -1.0), wide = UNIT * exp2(whole) * 0.5, crowd = clamp(2.0 * exp2(whole - level), 1.0, 2.0), mark = 0.0;
+      float amount = ${amountFor('m.light')}, level = log2(gap * least / UNIT), whole = min(floor(level), -1.0), wide = UNIT * exp2(whole), crowd = clamp(2.0 * exp2(whole - level), 1.0, 2.0), mark = 0.0;
       for (int set_ = 0; set_ < 2; set_++) {
         float dark = set_ == 0 ? amount : smoothstep(0.55, 1.15, amount) * cross;
         if (dark < 0.02) continue;
@@ -182,7 +183,7 @@ export const BORROWED_LAYERS = {
       for (int i = 0; i < 16; i++) {
         float r = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.399963, w = 1.0 - r * 0.7;
         vec2 at = m.px + vec2(cos(a), sin(a)) * r * size * uPixel; vec4 s = shapeAt(at);
-        dark += w * step(inkAt(at).a, edge); crossed += w * step(0.06, abs(s.z - mine.z) / mine.z + 3.0 * abs(s.w - mine.w)); weights += w;
+        dark += w * step(inkAt(at).a, edge) * step(s.z, SKY * 0.9); crossed += w * step(0.06, abs(s.z - mine.z) / mine.z + 3.0 * abs(s.w - mine.w)); weights += w;
       }
       float near_ = max(dark, crossed * 1.3 * lines * uLines * (1.0 - m.far)) / weights;
       float vein = noise(turn(q, 0.5) / vec2(size * 0.7, 1.5) + uStep * creep) * 0.5 + noise(turn(q, -0.9) / vec2(size * 0.5, 1.3)) * 0.5;
