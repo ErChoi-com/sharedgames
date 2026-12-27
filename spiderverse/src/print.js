@@ -26,6 +26,8 @@ out float vDepth;
 out vec3 vPlaced;
 out float vAlong;
 in vec2 along;       // metres along a limb, and 1 where a mesh has it
+in float corner;     // baked shade in the corners of a mesh, 0 where it has none
+out float vCorner;
 uniform float uLean;
 void main() {
   #include <beginnormal_vertex>
@@ -45,6 +47,7 @@ void main() {
   vec4 view = viewMatrix * world;
   vRest = position;
   vRestNormal = normal;
+  vCorner = corner;
   vAlong = along.y > 0.5 ? along.x : abs(normal.y) > 0.7 ? position.z : position.y;
   // Box instances are scaled unevenly; dividing by the squared scale keeps their normals right.
   vec3 scale2 = vec3(dot(model[0], model[0]), dot(model[1], model[1]), dot(model[2], model[2]));
@@ -101,6 +104,7 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
       in float vDepth;
       in vec3 vPlaced;
       in float vAlong;
+      in float vCorner;
       uniform float uSunOn, uSunDepth, uSunWidth;
       uniform vec3 uSun;
       uniform mat4 uSunView;
@@ -173,7 +177,7 @@ export function inkMaterial(surface, uniforms = {}, side = THREE.FrontSide) {
         float light = dot(n, key) * 0.5 + 0.5;
         // Painted, not lit: daubs push the shadow edge about, and paint runs cool in shade and warm in light.
         float edge = daub(brushAt / brushSize) - 0.5;
-        light = clamp(light + edge * 0.42 * uPaint, 0.0, 1.0);
+        light = clamp(light + edge * 0.42 * uPaint - vCorner * 0.45, 0.0, 1.0);
         float sunEdge = 0.0;
         if (uSunOn > 0.5) {
           vec3 facing = normalize(vNormalWorld);

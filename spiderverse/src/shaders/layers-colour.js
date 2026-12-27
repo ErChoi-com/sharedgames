@@ -49,7 +49,7 @@ export const COLOUR_LAYERS = {
   lampLight: { group: 'tone', about: 'Coloured light from lamps and the second light, in broken strokes', params: { power: [0.9, 0, 2], steps_: [4, 1, 12], size: [18, 5, 90], own: [0.5, 0, 1] },
     glsl: `vec3 b = strokes(q, size, 2.2, 0.5, 0.8); float much = max(m.lit.r, max(m.lit.g, m.lit.b));
       if (much > 0.02) { float level = floor(clamp(much, 0.0, 1.0) * steps_ + b.x * 0.9) / steps_; vec3 tint_ = m.lit / much;
-        color = mix(color, mix(tint_ * (0.30 + 0.75 * brightness(m.base)), m.base * tint_ * 1.7 + tint_ * 0.10, own), clamp(level * power * (1.0 - 0.6 * smoothstep(0.45, 0.8, m.light)), 0.0, 1.0)); }` },
+        color = mix(color, mix(tint_ * (0.30 + 0.75 * brightness(m.base)), m.base * tint_ * 1.7 + tint_ * 0.10, own), clamp(level * power * (1.0 - 0.9 * smoothstep(0.42, 0.62, m.light)), 0.0, 1.0)); }` },
   shine: { group: 'tone', about: 'One hard, brushed highlight where light bounces to the eye', params: { edge: [0.35, 0.02, 1], rough: [0.25, 0, 1], power: [0.85, 0, 1] }, tints: { light: '#fffaf0' },
     glsl: 'color = mix(color, light, step(edge, m.shine + (strokes(q, 12.0, 2.4, -0.9, 1.0).x - 0.5) * rough * step(0.05, m.shine)) * power);' },
   core: { group: 'tone', about: 'Solid black in the deepest shade', params: { edge: [0.1, 0, 1] }, tints: { ink: '#120a26' },

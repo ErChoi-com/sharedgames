@@ -53,6 +53,9 @@ void facade(Face f, inout vec3 color, inout float glow, inout float id) {
     vec3 lamp = hash(vec2(storey, bay + 9.0)) < 0.5 ? uLampA : fract(seed * 13.0) < 0.5 ? uLampB : uLampC;
     vec3 seen = w.y < -half_.y ? pale : mix(wall, pale, 0.5);
     float shine = 0.0;
+    // The bricks end here: no relief and no lines of theirs on the frame or the glass.
+    n = normalize(mix(n, f.flat_, shown));
+    id = mix(id, uId, step(0.5, shown));
     if (hole < 0.0) {
       seen = room(w / half_ * 0.5 + 0.5, vec3(half_ * 2.0, 2.4), sightInto(f), seed * 91.0, lit ? lamp : uPane * 1.2, shine);
       if (!lit) {

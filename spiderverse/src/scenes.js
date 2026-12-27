@@ -70,6 +70,20 @@ export const SCENES = {
     props: [['street-lamp', [-2.3, 0, -4], 80]],
     cast: [{ who: 'mechanic', stance: 'stand', at: [0, 0, 0], turn: -32 }],
   },
+  // Things alone, close to the camera, to judge materials and line.
+  street: {
+    world: 'print', focus: [0.2, 0.8, 0], lean: 0.004,
+    camera: { from: [-1.9, 0.75, 4.4], to: [0.5, 1.15, 0], fov: 50, roll: -4 },
+    script: { key: '#ffc890', shade: '#43309a', rim: '#fff1c8', rimSide: [0.75, 0.5], airLow: '#ff9d86', airHigh: '#3a62b8', reach: 120, sun: [0.8, 0.55, 0.6], sunSize: 30,
+      fill: { from: [-0.8, 0.2, 0.5], color: '#2f52d8' }, lamps: [{ at: [-2.6, 2.2, -1.6], color: '#ff3f92', reach: 5, power: 0.9 }] },
+    blocks: [
+      { surface: 'asphalt', size: [60, 0.1, 80], at: [0, -0.1, -20] },
+      { surface: 'brick', size: [14, 16, 6], at: [-6, 0, -9.5], settings: { uBays: 3 } },
+      { surface: 'graffiti', size: [7, 5, 1], at: [6.4, 0, -7] },
+      { surface: 'concrete', size: [16, 40, 10], at: [9, 0, -34], settings: { uBays: 3.2, uCracks: 0.2 } },
+    ],
+    props: [['taxi', [0.9, 0, -1.6], 62], ['hydrant', [-1.5, 0, 0.7], 20], ['scooter', [3.6, 0, 0.6], -40], ['mailbox', [-2.9, 0, -2.6], 30], ['trash-can', [-1.6, 0, -3.6], 0], ['street-lamp', [4.2, 0, -3.8], 200]],
+  },
   // One blow, five drawings: change `impact` to see each palette.
   impact: {
     world: 'print', focus: [0, 1.4, 0], effects: { impact: 3, burst: 0.7 },

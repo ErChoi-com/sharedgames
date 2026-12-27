@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CAST } from './cast.js';
 import { Figure } from './figure.js';
-import { propModel } from './kit/material.js';
+import { finishedProp, loadFinished } from './kit/finished.js';
 import { LOOKS as STACKS } from './looks.js';
 import { EXAMPLES } from './nodes/examples.js';
 import { PrintRenderer, setLean } from './print.js';
@@ -58,7 +58,7 @@ function stageOf(name) {
     const spec = SCENES[name];
     const stage = new THREE.Scene();
     for (const item of spec.blocks ?? []) stage.add(block(item));
-    for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(propModel(prop), at, turn, size));
+    for (const [prop, at, turn, size] of spec.props ?? []) stage.add(turned(finishedProp(prop), at, turn, size));
     for (const person of spec.cast ?? []) stage.add(standing(person));
     stages.set(name, stage);
   }
@@ -104,6 +104,7 @@ function show(name, asked, askedFigure) {
   print.dropTargets();
 }
 
+await loadFinished(Object.values(SCENES).flatMap(({ props = [] }) => props.map(([name]) => name)));
 show(query.get('scene') ?? Object.keys(SCENES)[0], query.get('world'), query.get('figure'));
 window.bench = show;   // for scripts that draw many pictures
 document.body.dataset.ready = '';
